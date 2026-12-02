@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="MirmeHub: catálogo rápido de hormigas con máquina experta que acumula cartas por pregunta." />
+  <meta name="description" content="MirmeHub: catálogo rápido de hormigas con máquina experta acumuladora y consulta web." />
   <title>MirmeHub — Máquina Acumuladora de Hormigas</title>
   <style>
     :root {
@@ -201,13 +201,82 @@
       color: var(--muted);
     }
 
-    select {
+    select,
+    input[type="text"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.85rem;
+      padding: 7px 9px;
+      font-size: 0.86rem;
+    }
+
+    .fabrica-carta {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .fabrica-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .fabrica-titulo {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .fabrica-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #invNombre {
+      flex: 1;
+      min-width: 210px;
+      background: var(--bg);
+    }
+
+    .btn-primario {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-primario:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #invEstado {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.1em;
+    }
+
+    #invLineaCodigo {
+      width: 100%;
+      margin-top: 6px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.82rem;
+      resize: vertical;
     }
 
     .lista {
@@ -301,12 +370,12 @@
     <header>
       <div>
         <h1>MirmeHub</h1>
-        <p class="subtitulo">Acumula cartas de hormigas pregunta por pregunta según especie o rasgo</p>
+        <p class="subtitulo">Máquina experta que acumula cartas por pregunta y consulta Wikipedia al crear fichas</p>
       </div>
       <div id="totalBase" class="estado"></div>
     </header>
 
-    <section class="maquina" aria-label="Máquina acumuladora de cartas de hormigas">
+    <section class="maquina" aria-label="Máquina acumuladora y creadora de cartas de hormigas">
       <div class="maquina-top">
         <span class="maquina-titulo">🐜 Máquina Acumuladora Experta</span>
         <span id="estadoFiltro" class="estado">Listo</span>
@@ -352,7 +421,47 @@
             Vaciar acumuladas
           </button>
         </div>
-        <span id="contadorAcumuladas" class="estado">Cartas acumuladas: 0</span>
+        <span id="contadorAcumuladas" class="estado">Cartas acumuladas en mazo: 0</span>
+      </div>
+
+      <div class="fabrica-carta">
+        <div class="fabrica-head">
+          <span class="fabrica-titulo">🌐 Investigar en Wikipedia y crear carta nueva</span>
+          <span class="estado">Busca resumen en ES/EN y arma ficha</span>
+        </div>
+
+        <div class="fabrica-form">
+          <input
+            id="invNombre"
+            type="text"
+            placeholder="Nombre de especie (ej: Camponotus distinguendus)"
+            autocomplete="off"
+          />
+          <select id="invDieta" aria-label="Dieta">
+            <option value="melaza, néctar e insectos">Dieta: Melaza / Néctar / Insectos</option>
+            <option value="semillas, insectos y néctar">Dieta: Semillas / Granívora</option>
+            <option value="cultiva hongos de hojas y restos vegetales">Dieta: Hongos / Cortadora</option>
+            <option value="depredadora de insectos y artrópodos">Dieta: Depredadora / Presas</option>
+          </select>
+          <select id="invNido" aria-label="Lugar de nido">
+            <option value="suelo, bajo piedras o madera">Nido: Suelo / Piedras / Madera</option>
+            <option value="madera, troncos o ramas">Nido: Madera / Troncos</option>
+            <option value="suelo profundo o galerías">Nido: Suelo / Galerías</option>
+            <option value="hojarasca o suelo húmedo">Nido: Hojarasca</option>
+          </select>
+          <button id="btnCrearCarta" type="button" class="btn-primario">
+            Crear carta nueva
+          </button>
+        </div>
+
+        <div id="invEstado"></div>
+
+        <textarea
+          id="invLineaCodigo"
+          rows="2"
+          readonly
+          placeholder="Aquí aparece la línea lista para copiar a ESPECIES..."
+        ></textarea>
       </div>
     </section>
 
@@ -421,6 +530,42 @@
       tamano: ["grande", "gran tamano", "robusta", "muy grande", "larga", "cabezones"]
     };
 
+    const GENERO_A_SUBFAMILIA = {
+      camponotus: "Formicinae",
+      formica: "Formicinae",
+      lasius: "Formicinae",
+      cataglyphis: "Formicinae",
+      polyrhachis: "Formicinae",
+      oecophylla: "Formicinae",
+      prenolepis: "Formicinae",
+      brachymyrmex: "Formicinae",
+      pheidole: "Myrmicinae",
+      messor: "Myrmicinae",
+      pogonomyrmex: "Myrmicinae",
+      solenopsis: "Myrmicinae",
+      crematogaster: "Myrmicinae",
+      tetramorium: "Myrmicinae",
+      myrmica: "Myrmicinae",
+      atta: "Myrmicinae",
+      acromyrmex: "Myrmicinae",
+      cephalotes: "Myrmicinae",
+      aphaenogaster: "Myrmicinae",
+      linepithema: "Dolichoderinae",
+      tapinoma: "Dolichoderinae",
+      dorymyrmex: "Dolichoderinae",
+      iridomyrmex: "Dolichoderinae",
+      azteca: "Dolichoderinae",
+      odontomachus: "Ponerinae",
+      dinoponera: "Ponerinae",
+      neoponera: "Ponerinae",
+      harpegnathos: "Ponerinae",
+      eciton: "Dorylinae",
+      neivamyrmex: "Dorylinae",
+      pseudomyrmex: "Pseudomyrmecinae",
+      ectatomma: "Ectatomminae",
+      stigmatomma: "Amblyoponinae"
+    };
+
     const buscador = document.getElementById("buscador");
     const btnLimpiar = document.getElementById("btnLimpiar");
     const chips = Array.from(document.querySelectorAll("#chipsRasgos .chip"));
@@ -428,6 +573,12 @@
     const btnModoAcumular = document.getElementById("btnModoAcumular");
     const btnVaciarAcumuladas = document.getElementById("btnVaciarAcumuladas");
     const contadorAcumuladasEl = document.getElementById("contadorAcumuladas");
+    const invNombre = document.getElementById("invNombre");
+    const invDieta = document.getElementById("invDieta");
+    const invNido = document.getElementById("invNido");
+    const invEstado = document.getElementById("invEstado");
+    const invLineaCodigo = document.getElementById("invLineaCodigo");
+    const btnCrearCarta = document.getElementById("btnCrearCarta");
     const listaEl = document.getElementById("lista");
     const estadoFiltroEl = document.getElementById("estadoFiltro");
     const totalBaseEl = document.getElementById("totalBase");
@@ -436,11 +587,11 @@
     let rasgoActivo = "";
     let extraMostradas = 0;
     let modoAcumular = true;
-
-    // Guarda el orden de acumulación: clave especie -> { especie, origenPregunta }
     const mazoAcumulado = new Map();
 
-    totalBaseEl.textContent = `${ESPECIES.length} especies en base`;
+    function actualizarTotalBase() {
+      totalBaseEl.textContent = `${ESPECIES.length} especies en base`;
+    }
 
     function normalizar(texto) {
       return String(texto || "")
@@ -517,6 +668,63 @@
       return coincidencias.map((item) => ({ item, pregunta: etiquetaPreguntaActual() }));
     }
 
+    function investigarSubfamilia(nombreCientifico, extractoWeb = "") {
+      const genero = normalizar(nombreCientifico).split(/\s+/)[0] || "";
+      if (GENERO_A_SUBFAMILIA[genero]) {
+        return GENERO_A_SUBFAMILIA[genero];
+      }
+      const subfamiliasConocidas = Object.values(GENERO_A_SUBFAMILIA);
+      const encontrada = subfamiliasConocidas.find((sf) =>
+        normalizar(extractoWeb).includes(normalizar(sf))
+      );
+      return encontrada || "Subfamilia por confirmar";
+    }
+
+    async function consultarResumenWiki(termino, idioma) {
+      const url = `https://${idioma}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termino)}`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data || !data.extract || data.type === "disambiguation") return null;
+      return String(data.extract).trim();
+    }
+
+    async function investigarEnWeb(nombre) {
+      const genero = (nombre.trim().split(/\s+/)[0] || "").trim();
+      const intentos = [
+        [nombre, "es"],
+        [nombre, "en"],
+        [genero, "en"],
+        [genero, "es"]
+      ];
+
+      for (const [consulta, lang] of intentos) {
+        if (!consulta) continue;
+        try {
+          const extracto = await consultarResumenWiki(consulta, lang);
+          if (extracto) {
+            const corto = extracto.length > 170 ? `${extracto.slice(0, 167).trim()}...` : extracto;
+            return { extracto: corto, fuente: `Wikipedia (${lang.toUpperCase()}: ${consulta})` };
+          }
+        } catch (err) {
+          // Si falla la red en un intento, se prueba el siguiente o el respaldo local
+        }
+      }
+      return null;
+    }
+
+    function armarRasgos(subfamilia, nido, dieta, extractoWeb) {
+      const baseHabitat = `Nido en ${nido}, dieta de ${dieta}`;
+      if (extractoWeb) {
+        return `${baseHabitat}. Resumen: ${extractoWeb}`;
+      }
+      return `Generala y obreras de ${subfamilia}, ${baseHabitat}`;
+    }
+
+    function escaparComillas(txt) {
+      return String(txt).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    }
+
     function renderizar() {
       const coincidencias = obtenerCoincidencias();
       registrarEnMazo(coincidencias);
@@ -531,7 +739,7 @@
       if (visibles.length === 0) {
         const vacio = document.createElement("div");
         vacio.className = "vacio";
-        vacio.textContent = "No hay cartas para mostrar con esa pregunta. Prueba con otra especie o rasgo.";
+        vacio.textContent = "No hay cartas para mostrar con esa consulta. Prueba con otra especie, rasgo o crea una nueva.";
         listaEl.appendChild(vacio);
       } else {
         const fragment = document.createDocumentFragment();
@@ -634,6 +842,48 @@
       renderizar();
     });
 
+    btnCrearCarta.addEventListener("click", async () => {
+      const nombre = (invNombre.value || "").trim();
+      if (!nombre) {
+        invNombre.focus();
+        return;
+      }
+
+      btnCrearCarta.disabled = true;
+      invEstado.textContent = `Consultando información para "${nombre}"...`;
+
+      const resultadoWeb = await investigarEnWeb(nombre);
+      const extractoWeb = resultadoWeb ? resultadoWeb.extracto : "";
+      const subfamilia = investigarSubfamilia(nombre, extractoWeb);
+      const nido = invNido.value;
+      const dieta = invDieta.value;
+      const rasgos = armarRasgos(subfamilia, nido, dieta, extractoWeb);
+      const nuevaEspecie = [nombre, subfamilia, rasgos];
+
+      const yaExiste = ESPECIES.some(
+        (esp) => normalizar(esp[0]) === normalizar(nombre)
+      );
+      if (!yaExiste) {
+        ESPECIES.unshift(nuevaEspecie);
+        actualizarTotalBase();
+      }
+
+      mazoAcumulado.set(nombre, {
+        item: nuevaEspecie,
+        pregunta: resultadoWeb ? "Web + Ficha" : "Ficha local"
+      });
+
+      invLineaCodigo.value = `["${escaparComillas(nombre)}", "${escaparComillas(subfamilia)}", "${escaparComillas(rasgos)}"],`;
+      invEstado.textContent = resultadoWeb
+        ? `Carta creada con datos de ${resultadoWeb.fuente}.`
+        : "Sin datos externos encontrados; carta creada con ficha local de respaldo.";
+      invNombre.value = "";
+      extraMostradas = 0;
+      btnCrearCarta.disabled = false;
+      renderizar();
+    });
+
+    actualizarTotalBase();
     renderizar();
   </script>
 </body>
