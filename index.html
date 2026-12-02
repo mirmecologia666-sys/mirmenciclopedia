@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="MirmeHub: máquina de hormigas en blanco con foto, alimentación, vuelo nupcial, minijuego y Top oficial al 100%." />
+  <meta name="description" content="MirmeHub: máquina de hormigas en blanco con foto, alimentación, vuelo nupcial, minijuego y Top oficial a las 22.000 especies." />
   <title>MirmeHub — Máquina y Minijuego de Hormigas</title>
   <style>
     :root {
@@ -340,8 +340,8 @@
     }
 
     .btn-primario:disabled {
-      opacity: 0.6;
-      cursor: wait;
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     #invEstado {
@@ -474,12 +474,20 @@
 
     .podio-final {
       margin-top: 16px;
+      border-color: var(--border);
+    }
+
+    .podio-final.activo {
       border-color: var(--ok);
     }
 
     .podio-titulo {
       margin: 0 0 6px;
       font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .podio-final.activo .podio-titulo {
       color: var(--ok);
     }
 
@@ -506,19 +514,19 @@
     <header>
       <div>
         <h1>MirmeHub</h1>
-        <p class="subtitulo">Base en blanco: escribe la especie y la máquina arma foto, alimentación, vuelo nupcial, juego y Top oficial al 100%</p>
+        <p class="subtitulo">Base en blanco: el Top oficial se anuncia al llegar a las 22.000 especies descubiertas</p>
       </div>
       <div id="totalBase" class="estado"></div>
     </header>
 
     <section class="panel-juego" aria-label="Minijuego de descubrir tarjetas y Top oficial">
       <div class="juego-top">
-        <span class="juego-titulo">🏆 Minijuego: Descubre todas las especies (100% para el Top oficial)</span>
-        <span id="progresoJuego" class="estado">Descubiertas: 0 / 0 (0%) · Consultas: 0</span>
+        <span class="juego-titulo">🏆 Minijuego: Top oficial anunciado a las 22.000 especies descubiertas</span>
+        <span id="progresoJuego" class="estado">Descubiertas: 0 / 22.000 (0%) · Consultas: 0</span>
       </div>
 
       <p class="regla-juego">
-        Cómo se gana: descubre <strong>todas</strong> las especies creadas (<strong>100%</strong>). Cuando estén todas descubiertas, se proclama el <strong>Top oficial</strong> y tu apodo aparecerá <strong>al final</strong>.
+        Regla del Top oficial: cuando estén las <strong>22.000 especies descubiertas</strong> se anunciará el <strong>Top oficial</strong> y se habilitará el registro de tu apodo al final.
       </p>
 
       <div class="barra-progreso">
@@ -526,7 +534,7 @@
       </div>
 
       <div id="avisoVictoria" class="aviso-victoria">
-        🎉 ¡Todas las especies descubiertas (100%)! Se ha proclamado el <strong>Top oficial</strong>: guarda tu apodo para que aparezca al final y en el ranking.
+        🎉 ¡Se anunciará el <strong>TOP OFICIAL</strong>! Llegaste a las 22.000 especies descubiertas: registra tu apodo para que aparezca al final.
       </div>
 
       <div class="juego-controles">
@@ -540,8 +548,8 @@
             placeholder="Tu apodo para el Top oficial"
             maxlength="24"
           />
-          <button id="btnGuardarTop" type="button" class="btn-primario">
-            Registrar en Top
+          <button id="btnGuardarTop" type="button" class="btn-primario" disabled>
+            Faltan 22.000 para Top oficial
           </button>
         </div>
 
@@ -556,7 +564,7 @@
       </div>
 
       <div class="top-box">
-        <span id="etiquetaTop" class="estado"><strong>Top provisional</strong> (se vuelve Top oficial al descubrir todas las especies):</span>
+        <span id="etiquetaTop" class="estado"><strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan 22.000):</span>
         <ol id="listaTop" class="top-lista"></ol>
       </div>
     </section>
@@ -663,18 +671,19 @@
       <button id="btnMasCartas" type="button" class="btn-mas" style="display:none;">Mostrar más cartas</button>
     </div>
 
-    <section id="podioFinal" class="podio-final" aria-label="Top oficial al completar todas las especies">
-      <h2 id="tituloPodioFinal" class="podio-titulo">🏁 Final de partida — Top oficial (100% descubierto)</h2>
+    <section id="podioFinal" class="podio-final" aria-label="Top oficial al completar las 22.000 especies">
+      <h2 id="tituloPodioFinal" class="podio-titulo">🔒 Final de partida — Top oficial pendiente (22.000 especies)</h2>
       <p id="estadoFinal" class="estado">
-        Cuando estén todas las especies descubiertas (100%), se proclamará el Top oficial y tu apodo aparecerá aquí al final.
+        El Top oficial se anunciará cuando estén las 22.000 especies descubiertas (faltan 22.000).
       </p>
       <ol id="listaGanadoresFinal" class="podio-lista"></ol>
     </section>
   </div>
 
   <script>
-    const CLAVE_DESCUBIERTAS = "mirmehub_vacio_foto_descubiertas_v2";
-    const CLAVE_TOP = "mirmehub_vacio_foto_top_v2";
+    const CLAVE_DESCUBIERTAS = "mirmehub_22000_descubiertas_v1";
+    const CLAVE_TOP = "mirmehub_22000_top_v1";
+    const META_TOP_OFICIAL = 22000;
 
     // Empieza completamente vacío: tú escribes el nombre y la máquina lo arma
     // [Nombre científico, Subfamilia, Rasgos, Ubicación, ComoComen, VueloNupcial, FotoUrl]
@@ -769,6 +778,7 @@
     const btnLimpiarTop = document.getElementById("btnLimpiarTop");
     const etiquetaTopEl = document.getElementById("etiquetaTop");
     const listaTopEl = document.getElementById("listaTop");
+    const podioFinalEl = document.getElementById("podioFinal");
     const tituloPodioFinalEl = document.getElementById("tituloPodioFinal");
     const estadoFinalEl = document.getElementById("estadoFinal");
     const listaGanadoresFinalEl = document.getElementById("listaGanadoresFinal");
@@ -815,7 +825,7 @@
       try {
         const raw = localStorage.getItem(CLAVE_TOP);
         const arr = JSON.parse(raw || "[]");
-        return Array.isArray(arr) ? arr : [];
+        return Array.isArray(arr) ? arr.filter((item) => item && item.oficial === true && Number(item.descubiertas) >= META_TOP_OFICIAL) : [];
       } catch (e) {
         return [];
       }
@@ -828,82 +838,86 @@
     }
 
     function obtenerEstadoCompletitud() {
-      const totalUnicos = new Set(ESPECIES.map((e) => normalizar(e[0]))).size;
       const descubiertasValidas = Array.from(descubiertasSet).filter((clave) =>
         ESPECIES.some((e) => normalizar(e[0]) === clave)
       ).length;
-      const pct = totalUnicos > 0 ? Math.min(100, Math.round((descubiertasValidas / totalUnicos) * 100)) : 0;
-      const todasDescubiertas = totalUnicos > 0 && descubiertasValidas >= totalUnicos;
-      return { totalUnicos, descubiertasValidas, pct, todasDescubiertas };
+      const faltan = Math.max(0, META_TOP_OFICIAL - descubiertasValidas);
+      const pct = Math.min(100, Math.round((descubiertasValidas / META_TOP_OFICIAL) * 100));
+      const topOficialAnunciado = descubiertasValidas >= META_TOP_OFICIAL;
+      return { descubiertasValidas, faltan, pct, topOficialAnunciado };
     }
 
     function actualizarJuegoUI() {
-      const { totalUnicos, descubiertasValidas, pct, todasDescubiertas } = obtenerEstadoCompletitud();
+      const { descubiertasValidas, faltan, pct, topOficialAnunciado } = obtenerEstadoCompletitud();
 
-      progresoJuegoEl.textContent = `Descubiertas: ${descubiertasValidas} / ${totalUnicos} (${pct}%) · Consultas: ${consultasHechas}`;
+      progresoJuegoEl.textContent = `Descubiertas: ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} (${pct}%) · Consultas: ${consultasHechas}`;
       barraRellenoEl.style.width = `${pct}%`;
-      barraRellenoEl.classList.toggle("ganado", todasDescubiertas);
-      avisoVictoriaEl.style.display = todasDescubiertas ? "block" : "none";
-      etiquetaTopEl.innerHTML = todasDescubiertas
-        ? "<strong>🏆 TOP OFICIAL</strong> (todas las especies descubiertas — ordenado por % y menos consultas):"
-        : "<strong>Top provisional</strong> (cuando estén todas las especies descubiertas se dirá el Top oficial):";
+      barraRellenoEl.classList.toggle("ganado", topOficialAnunciado);
+      avisoVictoriaEl.style.display = topOficialAnunciado ? "block" : "none";
+
+      btnGuardarTop.disabled = !topOficialAnunciado;
+      btnGuardarTop.textContent = topOficialAnunciado
+        ? "Guardar en Top oficial"
+        : `Faltan ${faltan.toLocaleString("es-CL")} para Top oficial`;
+
+      etiquetaTopEl.innerHTML = topOficialAnunciado
+        ? "<strong>🏆 TOP OFICIAL ANUNCIADO</strong> (22.000 especies descubiertas — ordenado por menos consultas):"
+        : `<strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan ${faltan.toLocaleString("es-CL")}):`;
 
       renderizarTop();
     }
 
-    function renderizarFinalGanadores(top, todasDescubiertas) {
-      const oficiales = top.filter((entry) => entry.oficial);
+    function renderizarFinalGanadores(top, topOficialAnunciado, faltan) {
       listaGanadoresFinalEl.textContent = "";
+      podioFinalEl.classList.toggle("activo", topOficialAnunciado || top.length > 0);
 
-      if (!todasDescubiertas && !oficiales.length) {
-        tituloPodioFinalEl.textContent = "🏁 Final de partida — Top oficial pendiente (100% descubierto)";
-        estadoFinalEl.textContent = "Aún faltan especies por descubrir. Cuando estén todas descubiertas (100%), aquí se dirá el Top oficial.";
+      if (!topOficialAnunciado && !top.length) {
+        tituloPodioFinalEl.textContent = "🔒 Final de partida — Top oficial pendiente (22.000 especies)";
+        estadoFinalEl.textContent = `El Top oficial se anunciará cuando estén las 22.000 especies descubiertas (faltan ${faltan.toLocaleString("es-CL")}).`;
         return;
       }
 
-      tituloPodioFinalEl.textContent = "🏆 Final de partida — Top oficial";
-      if (!oficiales.length) {
-        estadoFinalEl.textContent = "¡Todas las especies están descubiertas! Guarda tu apodo para entrar al Top oficial.";
+      tituloPodioFinalEl.textContent = "🏆 Final de partida — Top oficial anunciado (22.000 especies)";
+      if (!top.length) {
+        estadoFinalEl.textContent = "¡Se anuncia el Top oficial! Escribe tu apodo arriba y guárdalo para que aparezca aquí al final.";
         return;
       }
 
-      estadoFinalEl.textContent = "Top oficial de jugadores que completaron todas las especies:";
-      oficiales.slice(0, 5).forEach((entry, idx) => {
+      estadoFinalEl.textContent = "Top oficial anunciado (22.000 especies descubiertas):";
+      top.slice(0, 5).forEach((entry, idx) => {
         const li = document.createElement("li");
-        li.textContent = `#${idx + 1} ${entry.nombre} — ${entry.pct}% (${entry.descubiertas}/${entry.total}) en ${entry.consultas} consultas [TOP OFICIAL]`;
+        li.textContent = `#${idx + 1} ${entry.nombre} — ${Number(entry.descubiertas).toLocaleString("es-CL")} especies descubiertas en ${entry.consultas} consultas`;
         listaGanadoresFinalEl.appendChild(li);
       });
     }
 
     function renderizarTop() {
-      const { todasDescubiertas } = obtenerEstadoCompletitud();
+      const { faltan, topOficialAnunciado } = obtenerEstadoCompletitud();
       const top = cargarTop().sort((a, b) => {
-        if (Boolean(b.oficial) !== Boolean(a.oficial)) return b.oficial ? 1 : -1;
-        if (b.pct !== a.pct) return b.pct - a.pct;
+        if (b.descubiertas !== a.descubiertas) return b.descubiertas - a.descubiertas;
         return a.consultas - b.consultas;
       });
 
       listaTopEl.textContent = "";
       if (!top.length) {
         const li = document.createElement("li");
-        li.textContent = todasDescubiertas
-          ? "Ya están todas descubiertas: guarda tu apodo para inaugurar el Top oficial."
-          : "Aún no hay registros. Al descubrir todas las especies se proclamará el Top oficial.";
+        li.textContent = topOficialAnunciado
+          ? "¡Se anuncia el Top oficial! Guarda tu apodo para registrarlo."
+          : `Sin Top oficial aún: se anuncia cuando estén las 22.000 especies descubiertas (faltan ${faltan.toLocaleString("es-CL")}).`;
         listaTopEl.appendChild(li);
       } else {
-        top.slice(0, 5).forEach((entry) => {
+        top.slice(0, 5).forEach((entry, idx) => {
           const li = document.createElement("li");
-          const marca = entry.oficial ? "🏆 TOP OFICIAL" : "Provisional";
-          li.textContent = `${entry.nombre} — ${entry.pct}% (${entry.descubiertas}/${entry.total}) en ${entry.consultas} consultas [${marca}]`;
+          li.textContent = `#${idx + 1} ${entry.nombre} — ${Number(entry.descubiertas).toLocaleString("es-CL")} especies descubiertas en ${entry.consultas} consultas [TOP OFICIAL]`;
           listaTopEl.appendChild(li);
         });
       }
 
-      renderizarFinalGanadores(top, todasDescubiertas);
+      renderizarFinalGanadores(top, topOficialAnunciado, faltan);
     }
 
     function actualizarTotalBase() {
-      totalBaseEl.textContent = `${ESPECIES.length} especies creadas`;
+      totalBaseEl.textContent = `${ESPECIES.length.toLocaleString("es-CL")} especies creadas`;
       actualizarJuegoUI();
     }
 
@@ -1275,17 +1289,17 @@
     });
 
     btnGuardarTop.addEventListener("click", () => {
+      const { descubiertasValidas, topOficialAnunciado } = obtenerEstadoCompletitud();
+      if (!topOficialAnunciado) return;
+
       const apodo = (jugadorNombreInput.value || "").trim() || "Explorador";
-      const { totalUnicos, descubiertasValidas, pct, todasDescubiertas } = obtenerEstadoCompletitud();
       const top = cargarTop();
 
       top.push({
         nombre: apodo,
-        pct,
         descubiertas: descubiertasValidas,
-        total: totalUnicos,
         consultas: Math.max(1, consultasHechas),
-        oficial: todasDescubiertas
+        oficial: true
       });
 
       guardarTopLista(top);
@@ -1377,7 +1391,6 @@
     });
 
     actualizarTotalBase();
-    renderizarTop();
     renderizar();
   </script>
 </body>
