@@ -1,1 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MirmeHub — Enciclopedia de Especies</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #ff6a00;
+      --border: #262b36;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .contenedor {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .estado {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .grilla {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .tarjeta {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .nombre {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .subfamilia {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .rasgo {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .vacio {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <h1>MirmeHub</h1>
+      <span id="estadoCarga">Cargando catálogo...</span>
+    </header>
+
+    <div class="controles">
+      <input id="buscador" type="search" placeholder="Buscar especie, subfamilia o rasgo..." autocomplete="off" />
+      <select id="filtroSubfamilia">
+        <option value="todas">Todas las subfamilias</option>
+      </select>
+    </div>
+
+    <div class="estado">
+      <span id="contador">0 especies cargadas</span>
+      <span id="infoBloque">Catálogo MirmeHub</span>
+    </div>
+
+    <main id="catalogo" class="grilla"></main>
+  </div>
+
+  <iframe id="frameEspecies" src="especies_mirmehub.html" style="display:none;"></iframe>
+
+  <script>
+    const ESPECIES_100 = [
+      ["Camponotus morosus", "Formicinae", "Hormiga carpintera nativa de Chile; suele anidar bajo piedras o madera."],
+      ["Camponotus chilensis", "Formicinae", "Carpintera grande del sur de Sudamérica; hábitos terrestres y arbóreos."],
+      ["Camponotus pennsylvanicus", "Formicinae", "Carpintera negra norteamericana; excava galerías en madera húmeda."],
+      ["Camponotus floridanus", "Formicinae", "Carpintera de Florida muy estudiada en colonias y cuidado de cría."],
+      ["Camponotus nicobarensis", "Formicinae", "Especie asiática de crecimiento rápido y dieta omnívora."],
+      ["Camponotus substitutus", "Formicinae", "Carpintera sudamericana presente en zonas abiertas y matorrales."],
+      ["Camponotus punctulatus", "Formicinae", "Frecuente en pastizales y suelos abiertos del cono sur."],
+      ["Formica rufa", "Formicinae", "Hormiga roja de bosque; construye grandes domos de acículas."],
+      ["Formica polyctena", "Formicinae", "Forma colonias poligínicas muy pobladas en bosques templados."],
+      ["Lasius niger", "Formicinae", "Muy común en suelos urbanos y jardines; cría pulgones."],
+      ["Lasius flavus", "Formicinae", "Amarillenta e hipogea; pasa gran parte del tiempo bajo tierra."],
+      ["Cataglyphis bicolor", "Formicinae", "Hormiga del desierto adaptada a altas temperaturas y orientación solar."],
+      ["Polyrhachis dives", "Formicinae", "Arborícola asiática conocida por tejer nidos con seda de larvas."],
+      ["Oecophylla smaragdina", "Formicinae", "Hormiga tejedora arborícola; une hojas usando seda larval."],
+      ["Brachymyrmex cordemoyi", "Formicinae", "Pequeña hormiga de hábitos omnívoros y nidos discretos."],
+      ["Prenolepis imparis", "Formicinae", "Activa en temperaturas frescas; almacena reservas en obreras repletes."],
+      ["Pogonomyrmex barbatus", "Myrmicinae", "Cosechadora de semillas de zonas áridas con picadura potente."],
+      ["Messor barbarus", "Myrmicinae", "Cosechadora mediterránea; almacena semillas en cámaras secas."],
+      ["Messor structor", "Myrmicinae", "Cosechadora granívora con castas de obreras de distintos tamaños."],
+      ["Solenopsis invicta", "Myrmicinae", "Hormiga de fuego invasora; nidos en montículos y dieta variada."],
+      ["Solenopsis geminata", "Myrmicinae", "Hormiga de fuego tropical; recolecta semillas e insectos."],
+      ["Pheidole pallidula", "Myrmicinae", "Dimórfica con soldados de cabeza grande; muy adaptable."],
+      ["Pheidole megacephala", "Myrmicinae", "Especie muy extendida en regiones cálidas y suelos perturbados."],
+      ["Atta cephalotes", "Myrmicinae", "Cortadora de hojas neotropical; cultiva hongo en nidos subterráneos."],
+      ["Atta sexdens", "Myrmicinae", "Cortadora de hojas con colonias enormes y cámaras fúngicas."],
+      ["Acromyrmex lundi", "Myrmicinae", "Cortadora de hojas sudamericana; usa restos vegetales para el hongo."],
+      ["Crematogaster scutellaris", "Myrmicinae", "Gáster en forma de corazón; suele anidar en madera y cortezas."],
+      ["Crematogaster lineolata", "Myrmicinae", "Levanta el gáster al defenderse; frecuente en bosques y bordes."],
+      ["Tetramorium immigrans", "Myrmicinae", "Omnívora y resistente; común en suelos urbanos y pedregosos."],
+      ["Myrmica rubra", "Myrmicinae", "De zonas húmedas y frescas; suele habitar bajo piedras y musgo."],
+      ["Aphaenogaster senilis", "Myrmicinae", "Omnívora y carroñera de suelos mediterráneos y matorrales."],
+      ["Monomorium pharaonis", "Myrmicinae", "Pequeña especie de colonias múltiples y alta movilidad."],
+      ["Linepithema humile", "Dolichoderinae", "Hormiga argentina; colonias interconectadas y dieta azucarada/proteica."],
+      ["Tapinoma sessile", "Dolichoderinae", "Pequeña dolicoderina de olor característico al ser aplastada."],
+      ["Dolichoderus quadripunctatus", "Dolichoderinae", "Arborícola con manchas claras en el gáster; habita en madera."],
+      ["Iridomyrmex purpureus", "Dolichoderinae", "Hormiga de carne australiana; forma senderos persistentes."],
+      ["Azteca chartifex", "Dolichoderinae", "Arborícola neotropical; construye nidos de cartón vegetal."],
+      ["Dorymyrmex bicolor", "Dolichoderinae", "Ágil y de zonas abiertas o arenosas; forrajea rápido."],
+      ["Odontomachus bauri", "Ponerinae", "Mandíbulas trampa de cierre rápido para capturar presas."],
+      ["Odontomachus haematodus", "Ponerinae", "Ponerina neotropical con salto defensivo mediante mandíbulas."],
+      ["Harpegnathos saltator", "Ponerinae", "Capaz de saltar y reorganizar jerarquías reproductivas en la colonia."],
+      ["Pachycondyla harpax", "Ponerinae", "Depredadora de artrópodos con nidos bajo troncos o piedras."],
+      ["Neoponera villosa", "Ponerinae", "Ponerina grande de hábitos depredadores y nidos en madera o suelo."],
+      ["Eciton burchellii", "Dorylinae", "Hormiga legionaria neotropical; realiza incursiones grupales."],
+      ["Dorylus molesta", "Dorylinae", "Legionaria africana con obreras y soldados de gran tamaño."],
+      ["Labidus coecus", "Dorylinae", "Legionaria subterránea y superficial con rutas cubiertas."],
+      ["Paraponera clavata", "Paraponerinae", "Conocida como hormiga bala; gran tamaño y hábitos arborícolas."],
+      ["Dinoponera gigantea", "Ponerinae", "Una de las hormigas más grandes del mundo; colonias pequeñas."],
+      ["Myrmecia gulosa", "Myrmeciinae", "Hormiga bulldog australiana de gran visión y picadura potente."],
+      ["Nothomyrmecia macrops", "Myrmeciinae", "Linaje australiano singular asociado a bosques de eucaliptos."],
+      ["Pseudomyrmex gracilis", "Pseudomyrmecinae", "Esbelta y arborícola; muy ágil sobre plantas y arbustos."],
+      ["Cephalotes atratus", "Myrmicinae", "Hormiga tortuga arborícola capaz de planear al caer de árboles."],
+      ["Carebara diversa", "Myrmicinae", "Marcado dimorfismo entre obreras diminutas y soldados gigantes."],
+      ["Trachymyrmex septentrionalis", "Myrmicinae", "Cultivadora de hongos de suelos arenosos."],
+      ["Cyphomyrmex rimosus", "Myrmicinae", "Pequeña cultivadora de hongos con nidos compactos."],
+      ["Wasmannia auropunctata", "Myrmicinae", "Pequeña especie tropical de hábitos omnívoros."],
+      ["Eurhopalothrix heliscata", "Myrmicinae", "Críptica y de hojarasca; depredadora especializada."],
+      ["Strumigenys rostrata", "Myrmicinae", "Pequeña depredadora de colémbolos con mandíbulas alargadas."],
+      ["Bruchomyrma acutidens", "Myrmicinae", "Especie sudamericana de suelos y hojarasca."],
+      ["Hylomyrma balzani", "Myrmicinae", "Habita en hojarasca y suelo de regiones neotropicales."],
+      ["Daceton armigerum", "Myrmicinae", "Arborícola con mandíbulas largas y caza por emboscada."],
+      ["Basiceros militaris", "Myrmicinae", "Camuflaje con partículas de suelo adheridas al cuerpo."],
+      ["Proceratium micrommatum", "Proceratiinae", "Críptica y subterránea; especializada en huevos de artrópodos."],
+      ["Discothyrea testacea", "Proceratiinae", "Muy pequeña y de hojarasca; dieta especializada."],
+      ["Amblyopone australis", "Amblyoponinae", "Antigua subfamilia con hábitos crípticos y depredadores."],
+      ["Stigmatomma pallipes", "Amblyoponinae", "De suelos y troncos húmedos; obreras discretas."],
+      ["Leptanilla revelierei", "Leptanillinae", "Diminuta y subterránea; colonias pequeñas en el suelo."],
+      ["Aenictus rotundatus", "Dorylinae", "Legionaria asiática de desplazamientos en columna."],
+      ["Cerapachys sulcinodis", "Dorylinae", "Depredadora especializada en otras hormigas y sus crías."],
+      ["Platythyrea punctata", "Ponerinae", "Arborícola de regiones cálidas; movimientos rápidos."],
+      ["Anochetus emarginatus", "Ponerinae", "Posee mandíbulas de disparo rápido para cazar."],
+      ["Bothroponera soror", "Ponerinae", "Ponerina robusta de suelos y madera en descomposición."],
+      ["Brachyponera lutea", "Ponerinae", "Común en suelos y jardines; nidos bajo piedras o troncos."],
+      ["Hypoponera opacior", "Ponerinae", "Pequeña ponerina de suelos húmedos y hojarasca."],
+      ["Ponera coarctata", "Ponerinae", "Críptica y de pequeño tamaño; habita en suelo y hojarasca."],
+      ["Cryptopone gilva", "Ponerinae", "De hábitos subterráneos y bajo cortezas o troncos."],
+      ["Centromyrmex alfaroi", "Ponerinae", "Asociada a ambientes húmedos y suelos ricos en materia orgánica."],
+      [" Ectatomma tuberculatum", "Ectatomminae", "Omnívora y frecuente en vegetación y suelos tropicales."],
+      ["Gnamptogenys striatula", "Ectatomminae", "De movimientos ágiles en hojarasca y suelo."],
+      ["Typhlomyrmex rogenhoferi", "Ectatomminae", "De hábitos subterráneos y troncos podridos."],
+      ["Heteroponera carinifrons", "Heteroponerinae", "Presente en ambientes templados y bosques del sur."],
+      ["Acanthomyrmex ferox", "Myrmicinae", "Soldados de cabeza enorme; almacena semillas y restos vegetales."],
+      ["Meranoplus bicolor", "Myrmicinae", "Escudo cefálico y torácico marcado; recolectora de semillas."],
+      ["Triglyphothrix striatidens", "Myrmicinae", "Cuerpo con pilosidad ramificada; de suelos y vegetación."],
+      ["Cardiocondyla wroughtonii", "Myrmicinae", "Pequeña y adaptable; con machos alados y sin alas."],
+      ["Vollenhovia emeryi", "Myrmicinae", "Arborícola y de madera en descomposición."],
+      ["Temnothorax nylanderi", "Myrmicinae", "Anida en bellotas, ramitas huecas o grietas de corteza."],
+      ["Leptothorax acervorum", "Myrmicinae", "De bosques frescos y zonas altas; nidos en madera o piedras."],
+      ["Harpagoxenus sublaevis", "Myrmicinae", "Especie de hábitos esclavistas sobre colonias de Leptothorax."],
+      ["Strongylognathus testaceus", "Myrmicinae", "Asociada a nidos de Tetramorium en zonas abiertas."],
+      ["Polyergus rufescens", "Formicinae", "Conocida como hormiga amazona; depende de Formica para cría."],
+      ["Rossomyrmex minuchae", "Formicinae", "De zonas áridas y esteparias; hábitos parasitarios sociales."],
+      ["Myrmecocystus mexicanus", "Formicinae", "Conocida como hormiga mielera; almacena néctar en obreras repletes."],
+      ["Camponotus sericeus", "Formicinae", "Brillo sedoso en el gáster; de zonas secas y matorrales."],
+      ["Camponotus consobrinus", "Formicinae", "Carpintera australiana con castas variables y actividad nocturna."],
+      ["Camponotus herculeanus", "Formicinae", "Carpintera de bosques fríos y zonas montañosas."],
+      ["Camponotus ligniperda", "Formicinae", "Gran carpintera europea; nidos en troncos y raíces."],
+      ["Camponotus vagus", "Formicinae", "Negra y vellosa; anida en madera seca o bajo piedras."],
+      ["Camponotus aethiops", "Formicinae", "De laderas soleadas y suelos pedregosos."],
+      ["Camponotus sylvaticus", "Formicinae", "De matorrales y zonas abiertas; forrajeo diurno y nocturno."]
+    ];
+
+    const ESPECIES_400_NUEVAS = [];
+    const ESPECIES_MIRMEHUB = [
+      ...ESPECIES_100,
+      ...ESPECIES_400_NUEVAS
+    ];
+
+    const elBuscador = document.getElementById("buscador");
+    const elFiltro = document.getElementById("filtroSubfamilia");
+    const elContador = document.getElementById("contador");
+    const elInfoBloque = document.getElementById("infoBloque");
+    const elEstadoCarga = document.getElementById("estadoCarga");
+    const elCatalogo = document.getElementById("catalogo");
+    const frameEspecies = document.getElementById("frameEspecies");
+
+    let especiesSeguras = [];
+
+    function normalizarEspecies(fuente) {
+      if (!Array.isArray(fuente)) return [];
+      const limpias = [];
+
+      for (const item of fuente) {
+        if (!Array.isArray(item)) continue;
+        const nombre = typeof item[0] === "string" ? item[0].trim() : "";
+        if (!nombre) continue;
+
+        const subfamilia = typeof item[1] === "string" && item[1].trim()
+          ? item[1].trim()
+          : "Sin subfamilia";
+
+        const rasgo = typeof item[2] === "string" && item[2].trim()
+          ? item[2].trim()
+          : "Hábitat por confirmar";
+
+        limpias.push([nombre, subfamilia, rasgo]);
+      }
+
+      return limpias;
+    }
+
+    function actualizarSubfamilias() {
+      const seleccionActual = elFiltro.value || "todas";
+      const subfamilias = [...new Set(especiesSeguras.map((e) => e[1]))].sort((a, b) =>
+        a.localeCompare(b, "es")
+      );
+
+      elFiltro.textContent = "";
+
+      const opTodas = document.createElement("option");
+      opTodas.value = "todas";
+      opTodas.textContent = "Todas las subfamilias";
+      elFiltro.appendChild(opTodas);
+
+      for (const sub of subfamilias) {
+        const op = document.createElement("option");
+        op.value = sub;
+        op.textContent = sub;
+        elFiltro.appendChild(op);
+      }
+
+      elFiltro.value = subfamilias.includes(seleccionActual) ? seleccionActual : "todas";
+    }
+
+    function renderizar() {
+      const texto = (elBuscador.value || "").trim().toLowerCase();
+      const subSeleccionada = elFiltro.value || "todas";
+
+      const filtradas = especiesSeguras.filter(([nombre, subfamilia, rasgo]) => {
+        const coincideSub = subSeleccionada === "todas" || subfamilia === subSeleccionada;
+        const coincideTexto =
+          !texto ||
+          nombre.toLowerCase().includes(texto) ||
+          subfamilia.toLowerCase().includes(texto) ||
+          rasgo.toLowerCase().includes(texto);
+        return coincideSub && coincideTexto;
+      });
+
+      elContador.textContent = `${filtradas.length} de ${especiesSeguras.length} especies mostradas`;
+      elInfoBloque.textContent = especiesSeguras.length > 0 ? "Catálogo activo" : "Sin especies todavía";
+      elCatalogo.textContent = "";
+
+      if (filtradas.length === 0) {
+        const vacio = document.createElement("div");
+        vacio.className = "vacio";
+        vacio.textContent =
+          especiesSeguras.length === 0
+            ? "Sin especies todavía."
+            : "No se encontraron especies con ese filtro.";
+        elCatalogo.appendChild(vacio);
+        return;
+      }
+
+      const fragmento = document.createDocumentFragment();
+
+      for (const [nombre, subfamilia, rasgo] of filtradas) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta";
+
+        const elNombre = document.createElement("div");
+        elNombre.className = "nombre";
+        elNombre.textContent = nombre;
+
+        const elSub = document.createElement("span");
+        elSub.className = "subfamilia";
+        elSub.textContent = subfamilia;
+
+        const elRasgo = document.createElement("p");
+        elRasgo.className = "rasgo";
+        elRasgo.textContent = rasgo;
+
+        tarjeta.appendChild(elNombre);
+        tarjeta.appendChild(elSub);
+        tarjeta.appendChild(elRasgo);
+        fragmento.appendChild(tarjeta);
+      }
+
+      elCatalogo.appendChild(fragmento);
+    }
+
+    function aplicarDatos(lista) {
+      especiesSeguras = normalizarEspecies(lista);
+      window.ESPECIES_MIRMEHUB_SEGURAS = especiesSeguras;
+      actualizarSubfamilias();
+      renderizar();
+      elEstadoCarga.textContent =
+        especiesSeguras.length > 0 ? "Catálogo listo" : "Sin especies cargadas";
+    }
+
+    function leerDesdeIframe() {
+      if (!frameEspecies || !frameEspecies.contentWindow) return;
+      try {
+        const win = frameEspecies.contentWindow;
+        const combinadas = Array.isArray(win.ESPECIES_MIRMEHUB) && win.ESPECIES_MIRMEHUB.length > 0
+          ? win.ESPECIES_MIRMEHUB
+          : [
+              ...(Array.isArray(win.ESPECIES_100) ? win.ESPECIES_100 : []),
+              ...(Array.isArray(win.ESPECIES_400_NUEVAS) ? win.ESPECIES_400_NUEVAS : [])
+            ];
+
+        if (combinadas.length > combinandoActual()) {
+          aplicarDatos([...especiesSeguras, ...combinadas]);
+        }
+      } catch (err) {
+        // Si el iframe no expone variables o no existe, mantiene las especies cargadas
+      }
+    }
+
+    function combinandoActual() {
+      return especiesSeguras.length;
+    }
+
+    elBuscador.addEventListener("input", renderizar);
+    elFiltro.addEventListener("change", renderizar);
+
+    if (frameEspecies) {
+      frameEspecies.addEventListener("load", leerDesdeIframe);
+    }
+
+    aplicarDatos(ESPECIES_MIRMEHUB);
+  </script>
+</body>
+</html>
