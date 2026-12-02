@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MirmeHub: catálogo rápido de hormigas con máquina experta que acumula cartas por pregunta." />
+  <title>MirmeHub — Máquina Acumuladora de Hormigas</title>
+  <style>
+    :root {
+      --bg: #0f1217;
+      --panel: #171b22;
+      --panel-2: #1f2530;
+      --text: #f3f6fa;
+      --muted: #9aa5b8;
+      --accent: #ff6a00;
+      --accent-text: #111318;
+      --border: #2a3140;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .contenedor {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .subtitulo {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .maquina {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .maquina-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .maquina-titulo {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .estado {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .fila-buscar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+    }
+
+    .fila-buscar:focus-within {
+      border-color: var(--accent);
+    }
+
+    .lupa {
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    #buscador {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 10px 4px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    #btnLimpiar {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    #btnLimpiar:hover {
+      color: var(--text);
+    }
+
+    .controles-extra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chip.activa {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .barra-acumulacion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .botones-mazo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-secundario {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-secundario.activo {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .limite-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    .lista {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .carta {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .carta-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .especie {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .pregunta-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .subfamilia {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .rasgos {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #d6dde8;
+    }
+
+    .acciones-lista {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-mas {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vacio {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <div>
+        <h1>MirmeHub</h1>
+        <p class="subtitulo">Acumula cartas de hormigas pregunta por pregunta según especie o rasgo</p>
+      </div>
+      <div id="totalBase" class="estado"></div>
+    </header>
+
+    <section class="maquina" aria-label="Máquina acumuladora de cartas de hormigas">
+      <div class="maquina-top">
+        <span class="maquina-titulo">🐜 Máquina Acumuladora Experta</span>
+        <span id="estadoFiltro" class="estado">Listo</span>
+      </div>
+
+      <div class="fila-buscar">
+        <span class="lupa" aria-hidden="true">🔍</span>
+        <input
+          id="buscador"
+          type="search"
+          placeholder="Pregunta especie o rasgo (ej: camponotus, generala, soldado, madera, hongos)..."
+          autocomplete="off"
+        />
+        <button id="btnLimpiar" type="button" aria-label="Limpiar búsqueda actual" title="Limpiar búsqueda">×</button>
+      </div>
+
+      <div class="controles-extra">
+        <div class="chips" id="chipsRasgos">
+          <button type="button" class="chip" data-rasgo="generala">Generala / Reina</button>
+          <button type="button" class="chip" data-rasgo="soldado">Soldado / Mayor</button>
+          <button type="button" class="chip" data-rasgo="madera">Madera / Tronco</button>
+          <button type="button" class="chip" data-rasgo="suelo">Suelo / Tierra</button>
+          <button type="button" class="chip" data-rasgo="dieta">Dieta / Melaza / Presas</button>
+          <button type="button" class="chip" data-rasgo="tamano">Tamaño grande</button>
+        </div>
+
+        <div class="limite-box">
+          <label for="limiteCartas">Ver por consulta:</label>
+          <select id="limiteCartas">
+            <option value="20" selected>20 cartas</option>
+            <option value="50">50 cartas</option>
+            <option value="9999">Todas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="barra-acumulacion">
+        <div class="botones-mazo">
+          <button id="btnModoAcumular" type="button" class="btn-secundario activo">
+            Acumular por pregunta: ON
+          </button>
+          <button id="btnVaciarAcumuladas" type="button" class="btn-secundario">
+            Vaciar acumuladas
+          </button>
+        </div>
+        <span id="contadorAcumuladas" class="estado">Cartas acumuladas: 0</span>
+      </div>
+    </section>
+
+    <main id="lista" class="lista"></main>
+
+    <div class="acciones-lista">
+      <button id="btnMasCartas" type="button" class="btn-mas" style="display:none;">Mostrar más cartas</button>
+    </div>
+  </div>
+
+  <script>
+    const ESPECIES = [
+      ["Camponotus morosus", "Formicinae", "Generala grande, obreras y soldados, nido en suelo o bajo piedras, dieta de melaza y pequeños insectos"],
+      ["Camponotus chilensis", "Formicinae", "Generala robusta, obreras polimórficas con soldados, nido en madera o ramas, melaza y néctar"],
+      ["Camponotus pennsylvanicus", "Formicinae", "Hormiga carpintera grande, generala claustral, nido en madera húmeda o troncos, melaza e insectos"],
+      ["Camponotus rufipes", "Formicinae", "Gran tamaño, soldados marcados, nido en madera o tierra, melaza y artrópodos"],
+      ["Camponotus mus", "Formicinae", "Tamaño mediano a grande, generala activa, nido en suelo o madera, melaza e insectos"],
+      ["Formica rufa", "Formicinae", "Generala de fundación dependiente, obreras numerosas, túmulos de acículas y madera, melaza y presas"],
+      ["Formica polyctena", "Formicinae", "Colonias muy grandes, generalas múltiples, bosques y madera, melaza e insectos"],
+      ["Lasius niger", "Formicinae", "Generala claustral común, suelo o bajo piedras, cría pulgones por melaza y captura presas pequeñas"],
+      ["Lasius flavus", "Formicinae", "Subterránea y de suelo, color amarillento, nido en tierra o praderas, melaza de raíces"],
+      ["Lasius fuliginosus", "Formicinae", "Obreras negras brillantes, nido en madera vieja con cartón, melaza"],
+      ["Cataglyphis bicolor", "Formicinae", "Patas largas, desierto y suelo caliente, carroñera e insectívora veloz"],
+      ["Polyrhachis dives", "Formicinae", "Espinas en el tórax, nido arbóreo o en madera y seda, melaza e insectos"],
+      ["Oecophylla smaragdina", "Formicinae", "Hormiga tejedora arbórea, usa larvas con seda para unir hojas, depredadora y melaza"],
+      ["Prenolepis imparis", "Formicinae", "Tolera frío y suelo húmedo, generala claustral, melaza y néctar"],
+      ["Brachymyrmex patagonicus", "Formicinae", "Tamaño pequeño, suelo o macetas, melaza y néctar"],
+      ["Pheidole pallidula", "Myrmicinae", "Soldados cabezones muy marcados, nido en suelo o piedras, semillas, insectos y melaza"],
+      ["Pheidole megacephala", "Myrmicinae", "Soldados grandes, suelo o hojarasca, omnívora e insectívora"],
+      ["Messor barbarus", "Myrmicinae", "Granívora cosechadora de semillas, soldados grandes, galerías profundas en suelo seco"],
+      ["Messor structor", "Myrmicinae", "Semillas y suelo, generala con fundación variada, colonias amplias"],
+      ["Pogonomyrmex barbatus", "Myrmicinae", "Cosechadora de semillas, nido en suelo abierto con gravilla, picadura potente"],
+      ["Solenopsis invicta", "Myrmicinae", "Suelo y montículos, omnívora con preferencia por insectos, dulces y semillas"],
+      ["Solenopsis geminata", "Myrmicinae", "Soldados de cabeza ancha, suelo abierto, semillas e insectos"],
+      ["Crematogaster scutellaris", "Myrmicinae", "Gáster en forma de corazón, nido en madera o corcho, melaza e insectos"],
+      ["Crematogaster lineolata", "Myrmicinae", "Madera o agallas y suelo, melaza e insectos"],
+      ["Tetramorium immigrans", "Myrmicinae", "Suelo, veredas o piedras, omnívora, semillas, insectos y dulces"],
+      ["Myrmica rubra", "Myrmicinae", "Suelo húmedo y hojarasca, generala semiclaustral, insectos y melaza"],
+      ["Atta cephalotes", "Myrmicinae", "Cortadora de hojas, soldados grandes defensores, cultiva hongos en cámaras de suelo"],
+      ["Acromyrmex lobicornis", "Myrmicinae", "Cortadora de hojas y pastos, cultiva hongos en nidos de suelo o hojarasca"],
+      ["Cephalotes atratus", "Myrmicinae", "Cabeza escudo, planeadora arbórea en madera y troncos, polen, melaza e insectos"],
+      ["Aphaenogaster senilis", "Myrmicinae", "Suelo o bajo piedras, omnívora, semillas e insectos"],
+      ["Linepithema humile", "Dolichoderinae", "Tamaño pequeño, suelo o madera y bordes húmedos, melaza, néctar e insectos"],
+      ["Tapinoma sessile", "Dolichoderinae", "Suelo, madera o piedras, olor característico al aplastarse, melaza e insectos"],
+      ["Dorymyrmex bicolor", "Dolichoderinae", "Suelo arenoso o abierto, ágil, néctar, melaza y carroña"],
+      ["Iridomyrmex purpureus", "Dolichoderinae", "Suelo y gravilla, obreras activas, melaza, néctar e insectos"],
+      ["Azteca chartifex", "Dolichoderinae", "Arbórea en madera y ramas, nidos de cartón, melaza e insectos"],
+      ["Odontomachus bauri", "Ponerinae", "Mandíbulas trampa de cierre rápido, suelo o hojarasca, depredadora de insectos"],
+      ["Odontomachus haematodus", "Ponerinae", "Mandíbulas resorte, suelo y madera podrida, depredadora"],
+      ["Dinoponera australis", "Ponerinae", "Tamaño muy grande, suelo y hojarasca, depredadora e insectívora"],
+      ["Neoponera apicalis", "Ponerinae", "Gran tamaño, hojarasca y madera, depredadora de artrópodos"],
+      ["Harpegnathos saltator", "Ponerinae", "Capaz de saltar, depredadora de insectos, dinámica reproductiva especial"],
+      ["Eciton burchellii", "Dorylinae", "Hormiga legionaria nómada, soldados de mandíbulas largas, caza en columnas"],
+      ["Neivamyrmex nigrescens", "Dorylinae", "Legionaria subterránea o de suelo, caza otras hormigas y larvas"],
+      ["Pseudomyrmex gracilis", "Pseudomyrmecinae", "Cuerpo esbelto, arbórea en ramas y tallos huecos, néctar e insectos"],
+      ["Ectatomma tuberculatum", "Ectatomminae", "Suelo o base de plantas, depredadora y recolectora de néctar/melaza"],
+      ["Stigmatomma pallipes", "Amblyoponinae", "Suelo profundo y hojarasca, depredadora especializada"]
+    ];
+
+    const SINONIMOS_EXPERTOS = {
+      generala: ["generala", "reina", "gine", "fundacion", "claustral", "semiclaustral", "reproductiva"],
+      soldado: ["soldado", "mayor", "cabezona", "cabezones", "mandibula", "mandibulas", "defensa", "defensores"],
+      madera: ["madera", "tronco", "troncos", "rama", "ramas", "carpintera", "corcho", "arborea", "hojas"],
+      suelo: ["suelo", "tierra", "subterranea", "piedra", "piedras", "gravilla", "hojarasca", "pradera"],
+      dieta: ["dieta", "melaza", "nectar", "dulce", "dulces", "azucar", "insecto", "insectos", "presa", "presas", "semilla", "semillas", "hongo", "hongos", "polen"],
+      tamano: ["grande", "gran tamano", "robusta", "muy grande", "larga", "cabezones"]
+    };
+
+    const buscador = document.getElementById("buscador");
+    const btnLimpiar = document.getElementById("btnLimpiar");
+    const chips = Array.from(document.querySelectorAll("#chipsRasgos .chip"));
+    const limiteSelect = document.getElementById("limiteCartas");
+    const btnModoAcumular = document.getElementById("btnModoAcumular");
+    const btnVaciarAcumuladas = document.getElementById("btnVaciarAcumuladas");
+    const contadorAcumuladasEl = document.getElementById("contadorAcumuladas");
+    const listaEl = document.getElementById("lista");
+    const estadoFiltroEl = document.getElementById("estadoFiltro");
+    const totalBaseEl = document.getElementById("totalBase");
+    const btnMasCartas = document.getElementById("btnMasCartas");
+
+    let rasgoActivo = "";
+    let extraMostradas = 0;
+    let modoAcumular = true;
+
+    // Guarda el orden de acumulación: clave especie -> { especie, origenPregunta }
+    const mazoAcumulado = new Map();
+
+    totalBaseEl.textContent = `${ESPECIES.length} especies en base`;
+
+    function normalizar(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function expandirPalabra(palabra) {
+      const limp = normalizar(palabra);
+      for (const variantes of Object.values(SINONIMOS_EXPERTOS)) {
+        const normalizadas = variantes.map(normalizar);
+        if (normalizadas.includes(limp)) {
+          return normalizadas;
+        }
+      }
+      return [limp];
+    }
+
+    function tieneFiltroActivo() {
+      return Boolean(buscador.value.trim() || rasgoActivo);
+    }
+
+    function etiquetaPreguntaActual() {
+      const partes = [];
+      if (rasgoActivo) partes.push(rasgoActivo);
+      if (buscador.value.trim()) partes.push(buscador.value.trim());
+      return partes.join(" · ") || "Todas";
+    }
+
+    function obtenerCoincidencias() {
+      const texto = buscador.value;
+      const palabras = normalizar(texto).split(/\s+/).filter(Boolean);
+
+      return ESPECIES.filter(([nombre, subfamilia, rasgos]) => {
+        const textoFicha = normalizar(`${nombre} ${subfamilia} ${rasgos}`);
+
+        if (rasgoActivo && SINONIMOS_EXPERTOS[rasgoActivo]) {
+          const clavesGrupo = SINONIMOS_EXPERTOS[rasgoActivo].map(normalizar);
+          if (!clavesGrupo.some((clave) => textoFicha.includes(clave))) {
+            return false;
+          }
+        }
+
+        return palabras.every((pal) => {
+          const variantes = expandirPalabra(pal);
+          return variantes.some((v) => textoFicha.includes(v));
+        });
+      });
+    }
+
+    function registrarEnMazo(coincidencias) {
+      if (!modoAcumular || !tieneFiltroActivo()) return;
+      const etiqueta = etiquetaPreguntaActual();
+
+      for (const item of coincidencias) {
+        const clave = item[0];
+        if (!mazoAcumulado.has(clave)) {
+          mazoAcumulado.set(clave, { item, pregunta: etiqueta });
+        }
+      }
+    }
+
+    function obtenerListaParaMostrar(coincidencias) {
+      if (modoAcumular && mazoAcumulado.size > 0) {
+        const combinadas = Array.from(mazoAcumulado.values());
+        if (tieneFiltroActivo()) {
+          const setCoincidencias = new Set(coincidencias.map((c) => c[0]));
+          return combinadas.filter((entry) => setCoincidencias.has(entry.item[0]));
+        }
+        return combinadas;
+      }
+      return coincidencias.map((item) => ({ item, pregunta: etiquetaPreguntaActual() }));
+    }
+
+    function renderizar() {
+      const coincidencias = obtenerCoincidencias();
+      registrarEnMazo(coincidencias);
+
+      const pool = obtenerListaParaMostrar(coincidencias);
+      const limiteBase = Number(limiteSelect.value) || 20;
+      const maxVisible = limiteBase + extraMostradas;
+      const visibles = pool.slice(0, maxVisible);
+
+      listaEl.textContent = "";
+
+      if (visibles.length === 0) {
+        const vacio = document.createElement("div");
+        vacio.className = "vacio";
+        vacio.textContent = "No hay cartas para mostrar con esa pregunta. Prueba con otra especie o rasgo.";
+        listaEl.appendChild(vacio);
+      } else {
+        const fragment = document.createDocumentFragment();
+
+        for (const { item, pregunta } of visibles) {
+          const [nombre, subfamilia, rasgos] = item;
+
+          const card = document.createElement("article");
+          card.className = "carta";
+
+          const head = document.createElement("div");
+          head.className = "carta-head";
+
+          const titulo = document.createElement("div");
+          titulo.className = "especie";
+          titulo.textContent = nombre;
+
+          const tagPregunta = document.createElement("span");
+          tagPregunta.className = "pregunta-tag";
+          tagPregunta.textContent = `Pregunta: ${pregunta}`;
+
+          const badge = document.createElement("span");
+          badge.className = "subfamilia";
+          badge.textContent = subfamilia;
+
+          const desc = document.createElement("p");
+          desc.className = "rasgos";
+          desc.textContent = rasgos;
+
+          head.appendChild(titulo);
+          head.appendChild(tagPregunta);
+          card.appendChild(head);
+          card.appendChild(badge);
+          card.appendChild(desc);
+          fragment.appendChild(card);
+        }
+
+        listaEl.appendChild(fragment);
+      }
+
+      contadorAcumuladasEl.textContent = `Cartas acumuladas en mazo: ${mazoAcumulado.size}`;
+      estadoFiltroEl.textContent = `Mostrando ${visibles.length} de ${pool.length}`;
+
+      if (pool.length > visibles.length) {
+        const restantes = pool.length - visibles.length;
+        btnMasCartas.style.display = "inline-block";
+        btnMasCartas.textContent = `Mostrar más cartas (${restantes} más disponibles)`;
+      } else {
+        btnMasCartas.style.display = "none";
+      }
+    }
+
+    buscador.addEventListener("input", () => {
+      extraMostradas = 0;
+      renderizar();
+    });
+
+    btnLimpiar.addEventListener("click", () => {
+      buscador.value = "";
+      rasgoActivo = "";
+      extraMostradas = 0;
+      chips.forEach((c) => c.classList.remove("activa"));
+      renderizar();
+      buscador.focus();
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const r = chip.dataset.rasgo || "";
+        const eraActiva = rasgoActivo === r;
+        chips.forEach((c) => c.classList.remove("activa"));
+        rasgoActivo = eraActiva ? "" : r;
+        if (!eraActiva) chip.classList.add("activa");
+        extraMostradas = 0;
+        renderizar();
+      });
+    });
+
+    btnModoAcumular.addEventListener("click", () => {
+      modoAcumular = !modoAcumular;
+      btnModoAcumular.classList.toggle("activo", modoAcumular);
+      btnModoAcumular.textContent = `Acumular por pregunta: ${modoAcumular ? "ON" : "OFF"}`;
+      extraMostradas = 0;
+      renderizar();
+    });
+
+    btnVaciarAcumuladas.addEventListener("click", () => {
+      mazoAcumulado.clear();
+      extraMostradas = 0;
+      renderizar();
+    });
+
+    limiteSelect.addEventListener("change", () => {
+      extraMostradas = 0;
+      renderizar();
+    });
+
+    btnMasCartas.addEventListener("click", () => {
+      extraMostradas += 20;
+      renderizar();
+    });
+
+    renderizar();
+  </script>
+</body>
+</html>
