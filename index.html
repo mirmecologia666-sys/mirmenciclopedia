@@ -1,9 +1,9 @@
-v<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mirmenciclopedia — Máquina Generadora hasta 22.000</title>
+  <title>Mirmenciclopedia — Enciclopedia y Modo Competitivo Separados</title>
   <style>
     :root {
       --bg: #0f1217;
@@ -294,7 +294,7 @@ v<!DOCTYPE html>
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Modo Enciclopedia: máquina generadora hasta 22.000, preguntas y descubrimientos reales</p>
+        <p id="subtituloSeccion" class="subtitulo">Modo Enciclopedia: fichas completas, preguntas de mirmecología y descubrimientos reales</p>
       </div>
       <div class="selector-modo" role="tablist" aria-label="Elegir sección">
         <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
@@ -302,7 +302,7 @@ v<!DOCTYPE html>
       </div>
     </header>
 
-    <section class="qa-box" aria-label="Preguntas sobre hormigas y mirmecología">
+    <section id="bloqueEnciclopedia" class="qa-box" aria-label="Enciclopedia y preguntas sobre hormigas">
       <div class="qa-titulo">💬 Pregunta sobre hormigas y mirmecología</div>
       <div class="chips-preguntas" id="chipsPreguntas">
         <button type="button" class="chip-p" data-p="¿Cómo fundan colonia las reinas?">Fundación de colonia</button>
@@ -323,6 +323,40 @@ v<!DOCTYPE html>
       <div id="respuestaPregunta" class="respuesta-qa">
         <p>Escribe una pregunta o pulsa uno de los temas rápidos para consultar mirmecología y tus fichas guardadas.</p>
       </div>
+
+      <div class="feed-otros">
+        <strong>🤝 Descubrimientos reales de otros jugadores en la enciclopedia:</strong>
+        <ul id="listaOtros"></ul>
+      </div>
+    </section>
+
+    <section id="bloqueCompetitivo" class="panel" style="display:none;" aria-label="Modo Competitivo">
+      <div class="fila-controles" style="justify-content:space-between; margin-bottom:4px;">
+        <strong id="estadoMetaComp">Descubiertas: 0 / 22.000 · Faltan: 22.000</strong>
+        <span id="contadorConsultas" class="sub">Consultas competitivas: 0</span>
+      </div>
+      <div class="barra-meta">
+        <div id="barraRelleno" class="barra-relleno"></div>
+      </div>
+      <div class="fila-controles">
+        <button id="btnRegistrarTop" type="button" class="primario" disabled>
+          Faltan 22.000 para Top oficial
+        </button>
+        <span id="estadoTopComp" class="sub">Top oficial pendiente (se anuncia al llegar a 22.000 especies descubiertas).</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jugador</th>
+            <th>Descubiertas</th>
+            <th>Faltan para 22.000</th>
+            <th>Consultas</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
     </section>
 
     <section class="panel">
@@ -346,40 +380,6 @@ v<!DOCTYPE html>
 
       <div id="msgEstado" class="mensaje">
         10 fichas iniciales listas. Usa la máquina abajo para crear una especie o generar lotes hasta las 22.000.
-      </div>
-
-      <div id="bloqueCompetitivo" style="display:none;">
-        <div class="fila-controles" style="justify-content:space-between; margin-bottom:4px;">
-          <strong id="estadoMetaComp">Descubiertas: 0 / 22.000 · Faltan: 22.000</strong>
-          <span id="contadorConsultas" class="sub">Consultas competitivas: 0</span>
-        </div>
-        <div class="barra-meta">
-          <div id="barraRelleno" class="barra-relleno"></div>
-        </div>
-        <div class="fila-controles">
-          <button id="btnRegistrarTop" type="button" class="primario" disabled>
-            Faltan 22.000 para Top oficial
-          </button>
-          <span id="estadoTopComp" class="sub">Top oficial pendiente (se anuncia al llegar a 22.000 especies descubiertas).</span>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Jugador</th>
-              <th>Descubiertas</th>
-              <th>Faltan para 22.000</th>
-              <th>Consultas</th>
-            </tr>
-          </thead>
-          <tbody id="cuerpoTabla"></tbody>
-        </table>
-      </div>
-
-      <div id="bloqueEnciclopedia" class="feed-otros">
-        <strong>🤝 Descubrimientos reales de otros jugadores en la enciclopedia:</strong>
-        <ul id="listaOtros"></ul>
       </div>
     </section>
 
@@ -409,9 +409,10 @@ v<!DOCTYPE html>
   <script>
     const META = 22000;
     const LIMITE_DOM_CARTAS = 30;
-    const CLAVE_LOCAL = "mirmenciclopedia_fichas_completas_v3";
+    const CLAVE_LOCAL = "mirmenciclopedia_fichas_completas_v5";
     const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_url_v1";
     const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v1";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_activa_v1";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const FICHAS_INICIALES = [
@@ -602,13 +603,14 @@ v<!DOCTYPE html>
       GENEROS_GENERADOR.map(([g, sf]) => [g.toLowerCase(), sf])
     );
 
-    let seccionActual = "enciclopedia";
+    let seccionActual = "enciclopedia"; // "enciclopedia" | "competitivo"
     let endpointUrl = localStorage.getItem(CLAVE_ENDPOINT) || "";
-    let identidad = { correo: "", apodo: "" };
+    let identidad = cargarSesion();
     let soloOtros = false;
     let consultasCompetitivas = 0;
-    let contadorGeneracion = 1;
+    let timerConsulta = null;
     let descubrimientos = cargarLocal();
+    let contadorGeneracion = calcularSiguienteNumero(descubrimientos);
 
     const tabEnciclopedia = document.getElementById("tabEnciclopedia");
     const tabCompetitivo = document.getElementById("tabCompetitivo");
@@ -653,18 +655,58 @@ v<!DOCTYPE html>
     const listaCartas = document.getElementById("listaCartas");
 
     inputEndpoint.value = endpointUrl;
+    if (identidad.correo) inputCorreo.value = identidad.correo;
+    if (identidad.apodo) inputApodo.value = identidad.apodo;
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function normalizar(str) {
       return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     }
 
     function tieneInsulto(texto) {
-      const lim = normalizar(texto);
-      return INSULTOS.some((p) => lim.includes(p));
+      const palabras = normalizar(texto).split(/[^a-z0-9]+/).filter(Boolean);
+      return palabras.some((p) => INSULTOS.includes(p));
+    }
+
+    function calcularSiguienteNumero(lista) {
+      let maxNum = 0;
+      for (const item of lista) {
+        if (!item || !item.especie) continue;
+        const m = String(item.especie).match(/#(\d+)\s*$/);
+        if (m) {
+          const n = Number(m[1]);
+          if (Number.isFinite(n) && n > maxNum) maxNum = n;
+        }
+      }
+      return maxNum + 1;
+    }
+
+    function cargarSesion() {
+      try {
+        const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+        if (s && s.correo && s.apodo && !tieneInsulto(s.apodo)) {
+          return { correo: String(s.correo), apodo: String(s.apodo) };
+        }
+      } catch {}
+      return { correo: "", apodo: "" };
+    }
+
+    function guardarSesion(ses) {
+      try {
+        localStorage.setItem(CLAVE_SESION, JSON.stringify(ses));
+      } catch {}
     }
 
     function crearImagenRespaldo(nombre) {
-      const seguro = String(nombre || "Hormiga").replace(/[<>&"]/g, "");
+      const seguro = escapeHTML(nombre || "Hormiga");
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="96" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
@@ -745,23 +787,23 @@ v<!DOCTYPE html>
 
       if (fichasCoincidentes.length > 0) {
         fichasCoincidentes.slice(0, 2).forEach((f) => {
-          partes.push(`<p><strong>Ficha (${f.especie} — ${f.subfamilia || "Formicidae"}):</strong> ${f.info || ""}</p>`);
-          if (f.alimentacion) partes.push(`<p>🍽️ <strong>Alimentación:</strong> ${f.alimentacion}</p>`);
-          if (f.vueloNupcial) partes.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${f.vueloNupcial}</p>`);
-          if (f.ubicacion) partes.push(`<p>📍 <strong>Ubicación:</strong> ${f.ubicacion}</p>`);
-          if (f.nido) partes.push(`<p>🏡 <strong>Nido y notas:</strong> ${f.nido}</p>`);
+          partes.push(`<p><strong>Ficha (${escapeHTML(f.especie)} — ${escapeHTML(f.subfamilia || "Formicidae")}):</strong> ${escapeHTML(f.info || "")}</p>`);
+          if (f.alimentacion) partes.push(`<p>🍽️ <strong>Alimentación:</strong> ${escapeHTML(f.alimentacion)}</p>`);
+          if (f.vueloNupcial) partes.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${escapeHTML(f.vueloNupcial)}</p>`);
+          if (f.ubicacion) partes.push(`<p>📍 <strong>Ubicación:</strong> ${escapeHTML(f.ubicacion)}</p>`);
+          if (f.nido) partes.push(`<p>🏡 <strong>Nido y notas:</strong> ${escapeHTML(f.nido)}</p>`);
         });
       }
 
       if (temasCoincidentes.length > 0) {
         temasCoincidentes.slice(0, 3).forEach((t) => {
-          partes.push(`<p>🔬 <strong>Mirmecología:</strong> ${t.respuesta}</p>`);
+          partes.push(`<p>🔬 <strong>Mirmecología:</strong> ${escapeHTML(t.respuesta)}</p>`);
         });
       }
 
       if (partes.length === 0) {
         partes.push(
-          `<p>No encontré un dato exacto para "${pregunta}" en las fichas actuales ni en los temas base. Prueba consultar por <strong>alimentación</strong>, <strong>vuelo nupcial</strong>, <strong>fundación de colonia</strong>, <strong>feromonas</strong>, <strong>cría</strong>, <strong>nidos</strong>, <strong>humedad</strong> o una especie en particular.</p>`
+          `<p>No encontré un dato exacto para "<strong>${escapeHTML(pregunta)}</strong>" en las fichas actuales ni en los temas base. Prueba consultar por <strong>alimentación</strong>, <strong>vuelo nupcial</strong>, <strong>fundación de colonia</strong>, <strong>feromonas</strong>, <strong>cría</strong>, <strong>nidos</strong>, <strong>humedad</strong> o una especie en particular.</p>`
         );
       }
 
@@ -878,7 +920,7 @@ v<!DOCTYPE html>
       bloqueCompetitivo.style.display = esComp ? "block" : "none";
       subtituloSeccion.textContent = esComp
         ? "Modo Competitivo: meta de 22.000 especies, consultas, ranking y Top oficial"
-        : "Modo Enciclopedia: máquina generadora hasta 22.000, preguntas y descubrimientos reales";
+        : "Modo Enciclopedia: fichas completas, preguntas de mirmecología y descubrimientos reales";
       render();
     }
 
@@ -921,6 +963,7 @@ v<!DOCTYPE html>
       guardarIdentidades(db);
 
       identidad = { correo, apodo };
+      guardarSesion(identidad);
       setMsg(`Identidad vinculada como "${apodo}".`, "ok");
       render();
     });
@@ -1025,6 +1068,7 @@ v<!DOCTYPE html>
         const data = await res.json();
         const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
         descubrimientos = lista.filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo));
+        contadorGeneracion = calcularSiguienteNumero(descubrimientos);
         guardarLocal();
         setMsg(`Sincronizado (${descubrimientos.length} registros).`, "ok");
       } catch (err) {
@@ -1037,7 +1081,11 @@ v<!DOCTYPE html>
 
     inputFiltro.addEventListener("input", () => {
       if (seccionActual === "competitivo" && inputFiltro.value.trim()) {
-        consultasCompetitivas += 1;
+        clearTimeout(timerConsulta);
+        timerConsulta = setTimeout(() => {
+          consultasCompetitivas += 1;
+          render();
+        }, 400);
       }
       render();
     });
@@ -1097,7 +1145,7 @@ v<!DOCTYPE html>
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>#${idx + 1}</td>
-            <td><strong>${fila.apodo}</strong></td>
+            <td><strong>${escapeHTML(fila.apodo)}</strong></td>
             <td>${fila.cantidad.toLocaleString("es-CL")}</td>
             <td>${faltan.toLocaleString("es-CL")}</td>
             <td>${consultasCompetitivas}</td>
@@ -1122,31 +1170,31 @@ v<!DOCTYPE html>
         return;
       }
 
-      visibles.forEach((item) => {
+      visibles.forEach((item, idx) => {
         const card = document.createElement("article");
         card.className = "carta";
         const imgSrc = item.foto || crearImagenRespaldo(item.especie);
         const infoTexto = item.info || "Información de la especie registrada.";
 
-        const detallesEnciclopedia = seccionActual === "enciclopedia"
+        const detallesModo = seccionActual === "enciclopedia"
           ? `
-            <p class="dato">ℹ️ Descripción: ${infoTexto}</p>
-            <p class="dato">🍽️ Alimentación: ${item.alimentacion || "Omnívora: líquidos azucarados e insectos."}</p>
-            <p class="dato">🪽 Vuelo nupcial: ${item.vueloNupcial || "Primavera a verano."}</p>
-            <p class="dato">📍 Ubicación: ${item.ubicacion || "Por confirmar."}</p>
-            <p class="dato">🏡 Nido y notas: ${item.nido || "Por confirmar."}</p>
+            <p class="dato">ℹ️ Descripción: ${escapeHTML(infoTexto)}</p>
+            <p class="dato">🍽️ Alimentación: ${escapeHTML(item.alimentacion || "Omnívora: líquidos azucarados e insectos.")}</p>
+            <p class="dato">🪽 Vuelo nupcial: ${escapeHTML(item.vueloNupcial || "Primavera a verano.")}</p>
+            <p class="dato">📍 Ubicación: ${escapeHTML(item.ubicacion || "Por confirmar.")}</p>
+            <p class="dato">🏡 Nido y notas: ${escapeHTML(item.nido || "Por confirmar.")}</p>
           `
           : `
-            <p class="dato">ℹ️ Descripción: ${infoTexto}</p>
-            <p class="dato">Modo Competitivo · Faltan ${faltanGlobal.toLocaleString("es-CL")} para 22.000</p>
+            <p class="dato">⚔️ Registro competitivo #${idx + 1} de ${total.toLocaleString("es-CL")} (meta 22.000 · faltan ${faltanGlobal.toLocaleString("es-CL")})</p>
+            <p class="dato">🔬 Subfamilia válida: ${escapeHTML(item.subfamilia || "Formicidae")}</p>
           `;
 
         card.innerHTML = `
-          <img class="foto-especie" src="${imgSrc}" alt="Foto de ${item.especie}" loading="lazy" />
-          <div class="especie">${item.especie}</div>
-          <span class="badge-sub">${item.subfamilia || "Formicidae"}</span>
-          ${detallesEnciclopedia}
-          <div class="descubridor">${esDeOtroJugador(item) ? `🤝 Descubierta por otro jugador: ${item.apodo}` : `🧭 Descubierta por: ${item.apodo}`}</div>
+          <img class="foto-especie" src="${escapeHTML(imgSrc)}" alt="Foto de ${escapeHTML(item.especie)}" loading="lazy" />
+          <div class="especie">${escapeHTML(item.especie)}</div>
+          <span class="badge-sub">${escapeHTML(item.subfamilia || "Formicidae")}</span>
+          ${detallesModo}
+          <div class="descubridor">${esDeOtroJugador(item) ? `🤝 Descubierta por otro jugador: ${escapeHTML(item.apodo)}` : `🧭 Descubierta por: ${escapeHTML(item.apodo)}`}</div>
         `;
 
         const imgEl = card.querySelector("img");
