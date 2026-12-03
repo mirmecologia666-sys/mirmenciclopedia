@@ -176,17 +176,23 @@
       font-weight: 600;
     }
 
-    .top-box {
+    .top-box,
+    .feed-otros-box {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
-    .top-lista {
+    .top-lista,
+    .feed-otros-lista {
       margin: 6px 0 0;
       padding-left: 20px;
       font-size: 0.85rem;
       color: #d6dde8;
+    }
+
+    .feed-otros-lista li {
+      margin-bottom: 4px;
     }
 
     .clasificacion-box {
@@ -570,6 +576,7 @@
 
     .descubridor-tag.por-otro {
       color: #8ef5b8;
+      font-weight: 600;
     }
 
     .acciones-lista {
@@ -664,6 +671,9 @@
           <button id="btnModoJuego" type="button" class="btn-secundario activo">
             Modo juego: ON (ocultas hasta descubrir)
           </button>
+          <button id="btnFiltroOtros" type="button" class="btn-secundario">
+            Ver: Todas las descubiertas
+          </button>
           <input
             id="jugadorCorreo"
             type="email"
@@ -696,6 +706,11 @@
 
       <div id="mensajeIdentidad" class="mensaje-validacion">
         Ingresa tu correo y apodo único para asociar tus descubrimientos y evitar insultos.
+      </div>
+
+      <div class="feed-otros-box" aria-label="Descubrimientos recientes de otros jugadores">
+        <span id="etiquetaFeedOtros" class="estado"><strong>🤝 Descubrimientos de otros jugadores:</strong></span>
+        <ul id="listaFeedOtros" class="feed-otros-lista"></ul>
       </div>
 
       <div class="top-box">
@@ -838,15 +853,12 @@
   </div>
 
   <script>
-    const CLAVE_DESCUBIERTAS = "mirmenciclopedia_22000_descubiertas_v1";
+    const CLAVE_ESPECIES = "mirmenciclopedia_22000_especies_v1";
+    const CLAVE_DESCUBIERTAS = "mirmenciclopedia_22000_descubiertas_v2";
     const CLAVE_TOP = "mirmenciclopedia_22000_top_v1";
     const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v1";
     const META_TOP_OFICIAL = 22000;
     const CLAVE_ADMIN_TOP = "mirme2026";
-
-    // Empieza completamente vacío: tú escribes el nombre y la máquina lo arma
-    // [Nombre científico, Subfamilia, Rasgos, Ubicación, ComoComen, VueloNupcial, FotoUrl]
-    const ESPECIES = [];
 
     const PALABRAS_INSULTANTES = [
       "weon", "hueon", "weona", "hueona", "conchetumare", "ctm", "culiao", "culia", "ql",
@@ -942,6 +954,7 @@
     const barraRellenoEl = document.getElementById("barraRelleno");
     const avisoVictoriaEl = document.getElementById("avisoVictoria");
     const btnModoJuego = document.getElementById("btnModoJuego");
+    const btnFiltroOtros = document.getElementById("btnFiltroOtros");
     const jugadorCorreoInput = document.getElementById("jugadorCorreo");
     const jugadorNombreInput = document.getElementById("jugadorNombre");
     const btnVincularIdentidad = document.getElementById("btnVincularIdentidad");
@@ -949,6 +962,8 @@
     const btnGuardarTop = document.getElementById("btnGuardarTop");
     const btnReiniciarPartida = document.getElementById("btnReiniciarPartida");
     const btnLimpiarTop = document.getElementById("btnLimpiarTop");
+    const etiquetaFeedOtrosEl = document.getElementById("etiquetaFeedOtros");
+    const listaFeedOtrosEl = document.getElementById("listaFeedOtros");
     const etiquetaTopEl = document.getElementById("etiquetaTop");
     const listaTopEl = document.getElementById("listaTop");
     const resumenClasificacionEl = document.getElementById("resumenClasificacion");
@@ -962,10 +977,12 @@
     let extraMostradas = 0;
     let modoAcumular = true;
     let modoJuego = true;
+    let soloOtrosJugadores = false;
     let consultasHechas = 0;
     let adminDesbloqueado = false;
     let identidadActiva = { correo: "", apodo: "" };
     const mazoAcumulado = new Map();
+    const ESPECIES = cargarEspecies();
     const descubiertasMap = new Map(cargarDescubiertas());
 
     function normalizar(texto) {
@@ -1003,6 +1020,22 @@
 
     function esCorreoValido(correo) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(correo || "").trim());
+    }
+
+    function cargarEspecies() {
+      try {
+        const raw = localStorage.getItem(CLAVE_ESPECIES);
+        const arr = JSON.parse(raw || "[]");
+        return Array.isArray(arr) ? arr.filter((e) => Array.isArray(e) && e[0]) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function guardarEspecies() {
+      try {
+        localStorage.setItem(CLAVE_ESPECIES, JSON.stringify(ESPECIES));
+      } catch (e) {}
     }
 
     function cargarIdentidades() {
@@ -1088,7 +1121,17 @@
       if (identidadActiva.apodo) return identidadActiva.apodo;
       const candidato = String(jugadorNombreInput.value || "").trim();
       if (candidato && !contieneInsulto(candidato)) return candidato;
-      return "Otro jugador";
+      return "Explorador invitado";
+    }
+
+    function esDescubrimientoDeOtroJugador(metaDescubierta) {
+      if (!metaDescubierta || !metaDescubierta.apodo) return false;
+      const quienNorm = normalizar(metaDescubierta.apodo);
+      if (!quienNorm || quienNorm === "explorador invitado") return Boolean(metaDescubierta.porOtro);
+      if (identidadActiva.apodo) {
+        return quienNorm !== normalizar(identidadActiva.apodo);
+      }
+      return true;
     }
 
     function verificarPermisoAdmin() {
@@ -1116,13 +1159,20 @@
         return parsed.map((entry) => {
           if (Array.isArray(entry) && entry.length >= 2) {
             const meta = typeof entry[1] === "object" && entry[1] ? entry[1] : {};
-            const apodoLimpio = contieneInsulto(meta.apodo) ? "Otro jugador" : (meta.apodo || "Otro jugador");
+            const apodoLimpio = contieneInsulto(meta.apodo) ? "Explorador invitado" : (meta.apodo || "Explorador invitado");
             return [normalizar(entry[0]), {
+              nombreOriginal: meta.nombreOriginal || entry[0],
               apodo: apodoLimpio,
-              porOtro: Boolean(meta.porOtro)
+              porOtro: Boolean(meta.porOtro),
+              timestamp: Number(meta.timestamp) || Date.now()
             }];
           }
-          return [normalizar(entry), { apodo: "Otro jugador", porOtro: true }];
+          return [normalizar(entry), {
+            nombreOriginal: entry,
+            apodo: "Explorador invitado",
+            porOtro: true,
+            timestamp: Date.now()
+          }];
         }).filter(([k]) => Boolean(k));
       } catch (e) {
         return [];
@@ -1154,13 +1204,35 @@
     }
 
     function obtenerEstadoCompletitud() {
-      const descubiertasValidas = Array.from(descubiertasMap.keys()).filter((clave) =>
-        ESPECIES.some((e) => normalizar(e[0]) === clave)
-      ).length;
+      const descubiertasValidas = descubiertasMap.size;
       const faltan = Math.max(0, META_TOP_OFICIAL - descubiertasValidas);
       const pct = Math.min(100, Math.round((descubiertasValidas / META_TOP_OFICIAL) * 100));
       const topOficialAnunciado = descubiertasValidas >= META_TOP_OFICIAL;
       return { descubiertasValidas, faltan, pct, topOficialAnunciado };
+    }
+
+    function renderizarFeedOtros() {
+      listaFeedOtrosEl.textContent = "";
+      const items = Array.from(descubiertasMap.entries())
+        .map(([clave, meta]) => ({ clave, ...meta }))
+        .filter((entry) => esDescubrimientoDeOtroJugador(entry))
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      etiquetaFeedOtrosEl.innerHTML = `<strong>🤝 Descubrimientos de otros jugadores (${items.length}):</strong>`;
+
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "Aún no aparecen descubrimientos de otros jugadores en este registro. Cuando otro jugador o sesión descubra especies, se mostrarán aquí.";
+        listaFeedOtrosEl.appendChild(li);
+        return;
+      }
+
+      items.slice(0, 8).forEach((entry) => {
+        const li = document.createElement("li");
+        const especieMostrar = entry.nombreOriginal || entry.clave;
+        li.textContent = `${especieMostrar} — descubierta por ${entry.apodo}`;
+        listaFeedOtrosEl.appendChild(li);
+      });
     }
 
     function construirFilasClasificacion(topOficialAnunciado) {
@@ -1184,9 +1256,8 @@
         return fila;
       }
 
-      for (const [claveEspecie, meta] of descubiertasMap.entries()) {
-        if (!ESPECIES.some((e) => normalizar(e[0]) === claveEspecie)) continue;
-        const apodo = (meta && meta.apodo) || "Otro jugador";
+      for (const meta of descubiertasMap.values()) {
+        const apodo = (meta && meta.apodo) || "Explorador invitado";
         const fila = asegurarFila(apodo, consultasHechas, topOficialAnunciado);
         if (fila) fila.descubiertas += 1;
       }
@@ -1285,6 +1356,7 @@
         ? "<strong>🏆 TOP OFICIAL ANUNCIADO</strong> (22.000 especies descubiertas — ordenado por menos consultas):"
         : `<strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan ${faltan.toLocaleString("es-CL")}):`;
 
+      renderizarFeedOtros();
       renderizarTop();
       renderizarClasificacion(topOficialAnunciado, faltan);
     }
@@ -1356,11 +1428,12 @@
     }
 
     function tieneFiltroActivo() {
-      return Boolean(buscador.value.trim() || rasgoActivo);
+      return Boolean(buscador.value.trim() || rasgoActivo || soloOtrosJugadores);
     }
 
     function etiquetaPreguntaActual() {
       const partes = [];
+      if (soloOtrosJugadores) partes.push("Descubiertas por otros");
       if (rasgoActivo) partes.push(rasgoActivo);
       if (buscador.value.trim()) partes.push(buscador.value.trim());
       return partes.join(" · ") || "Todas";
@@ -1383,6 +1456,12 @@
 
       return ESPECIES.filter(([nombre, subfamilia, rasgos, ubicacion = "", comoComen = "", vueloNupcial = ""]) => {
         const nombreNorm = normalizar(nombre);
+        const metaDesc = descubiertasMap.get(nombreNorm);
+
+        if (soloOtrosJugadores && !esDescubrimientoDeOtroJugador(metaDesc)) {
+          return false;
+        }
+
         const textoFicha = normalizar(`${nombre} ${subfamilia} ${rasgos} ${ubicacion} ${comoComen} ${vueloNupcial}`);
 
         if (rasgoActivo && SINONIMOS_EXPERTOS[rasgoActivo]) {
@@ -1408,7 +1487,7 @@
     }
 
     function registrarDescubiertas(coincidencias) {
-      if (!tieneFiltroActivo()) return;
+      if (!tieneFiltroActivo() || soloOtrosJugadores) return;
       let cambio = false;
       const descubridor = obtenerApodoDescubridorActual();
 
@@ -1416,8 +1495,10 @@
         const clave = normalizar(item[0]);
         if (!descubiertasMap.has(clave)) {
           descubiertasMap.set(clave, {
+            nombreOriginal: item[0],
             apodo: descubridor,
-            porOtro: Boolean(identidadActiva.apodo && normalizar(identidadActiva.apodo) !== normalizar(descubridor))
+            porOtro: !identidadActiva.apodo,
+            timestamp: Date.now()
           });
           cambio = true;
         }
@@ -1568,9 +1649,11 @@
       if (visibles.length === 0) {
         const vacio = document.createElement("div");
         vacio.className = "vacio";
-        vacio.textContent = ESPECIES.length === 0
-          ? "La base está en blanco: escribe una especie arriba y pulsa 'Investigar y crear carta' para generar tu primera ficha con foto."
-          : "No hay cartas para mostrar con esa consulta. Prueba otro filtro o crea una especie nueva.";
+        vacio.textContent = soloOtrosJugadores
+          ? "No hay especies descubiertas por otros jugadores con este filtro."
+          : ESPECIES.length === 0
+            ? "La base está en blanco: escribe una especie arriba y pulsa 'Investigar y crear carta' para generar tu primera ficha con foto."
+            : "No hay cartas para mostrar con esa consulta. Prueba otro filtro o crea una especie nueva.";
         listaEl.appendChild(vacio);
       } else {
         const fragment = document.createDocumentFragment();
@@ -1652,14 +1735,10 @@
 
           const pDescubridor = document.createElement("p");
           const quien = (metaDescubierta && metaDescubierta.apodo) || obtenerApodoDescubridorActual();
-          const esDeOtro = Boolean(
-            metaDescubierta &&
-            identidadActiva.apodo &&
-            normalizar(metaDescubierta.apodo) !== normalizar(identidadActiva.apodo)
-          );
+          const esDeOtro = esDescubrimientoDeOtroJugador(metaDescubierta);
           pDescubridor.className = esDeOtro ? "descubridor-tag por-otro" : "descubridor-tag";
           pDescubridor.textContent = estaDescubierta
-            ? (esDeOtro ? `🤝 Descubierta por otra persona: ${quien}` : `🧭 Descubierta por: ${quien}`)
+            ? (esDeOtro ? `🤝 Descubierta por otro jugador: ${quien}` : `🧭 Descubierta por: ${quien}`)
             : "🧭 Descubierta por: pendiente";
 
           card.appendChild(badge);
@@ -1702,6 +1781,9 @@
     btnLimpiar.addEventListener("click", () => {
       buscador.value = "";
       rasgoActivo = "";
+      soloOtrosJugadores = false;
+      btnFiltroOtros.classList.remove("activo");
+      btnFiltroOtros.textContent = "Ver: Todas las descubiertas";
       extraMostradas = 0;
       chips.forEach((c) => c.classList.remove("activa"));
       renderizar();
@@ -1727,6 +1809,16 @@
       btnModoJuego.textContent = modoJuego
         ? "Modo juego: ON (ocultas hasta descubrir)"
         : "Modo enciclopedia: OFF (todas visibles)";
+      renderizar();
+    });
+
+    btnFiltroOtros.addEventListener("click", () => {
+      soloOtrosJugadores = !soloOtrosJugadores;
+      btnFiltroOtros.classList.toggle("activo", soloOtrosJugadores);
+      btnFiltroOtros.textContent = soloOtrosJugadores
+        ? "Ver: Solo descubiertas por otros"
+        : "Ver: Todas las descubiertas";
+      extraMostradas = 0;
       renderizar();
     });
 
@@ -1833,13 +1925,16 @@
       );
       if (!yaExiste) {
         ESPECIES.unshift(nuevaEspecie);
+        guardarEspecies();
         actualizarTotalBase();
       }
 
       const descubridor = obtenerApodoDescubridorActual();
       descubiertasMap.set(normalizar(nombre), {
+        nombreOriginal: nombre,
         apodo: descubridor,
-        porOtro: Boolean(identidadActiva.apodo && normalizar(identidadActiva.apodo) !== normalizar(descubridor))
+        porOtro: !identidadActiva.apodo,
+        timestamp: Date.now()
       });
       guardarDescubiertas();
 
@@ -1860,7 +1955,13 @@
     });
 
     window.addEventListener("storage", (e) => {
-      if (e.key === CLAVE_DESCUBIERTAS) {
+      if (e.key === CLAVE_ESPECIES) {
+        const frescas = cargarEspecies();
+        ESPECIES.length = 0;
+        ESPECIES.push(...frescas);
+        actualizarTotalBase();
+        renderizar();
+      } else if (e.key === CLAVE_DESCUBIERTAS) {
         descubiertasMap.clear();
         for (const [k, v] of cargarDescubiertas()) {
           descubiertasMap.set(k, v);
