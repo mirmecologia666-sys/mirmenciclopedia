@@ -324,7 +324,7 @@
   <div class="contenedor">
     <header>
       <div>
-        <h1 id="tituloApp" title="Tip: prueba escribir 'generala' o 'ajedrez'">Mirmenciclopedia</h1>
+        <h1 id="tituloApp" title="Tip: prueba escribir 'reina' o 'ajedrez'">Mirmenciclopedia</h1>
         <p class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
       </div>
     </header>
@@ -386,6 +386,10 @@
 
     <section id="seccionAjedrez" class="bloque" style="display: none;">
       <h2 class="titulo-bloque">♟️ Easter Egg: Ajedrez de Géneros de Formicidae</h2>
+      <div class="fila">
+        <button id="btnModo2J" type="button" class="activo">👥 2 Jugadores</button>
+        <button id="btnModoIA" type="button">🤖 Contra la Máquina</button>
+      </div>
       <p id="estadoAjedrez" class="sub" style="margin: 0 0 10px;">Cada pieza usa un género distinto de la familia Formicidae. Toca una hormiga y luego una casilla válida.</p>
       <div class="ajedrez-wrap">
         <div id="tableroAjedrez" class="tablero-ajedrez" role="grid" aria-label="Tablero de ajedrez de hormigas"></div>
@@ -397,7 +401,7 @@
             <button id="btnAplicarGeneroBando" type="button">Aplicar a turno actual</button>
           </div>
           <p style="margin-top: 10px;"><strong>Aspecto y movimiento por género distinto:</strong></p>
-          <p class="dato">👑G <strong><em>Camponotus</em>:</strong> Generala — 1 casilla en cualquier dirección.</p>
+          <p class="dato">👑R <strong><em>Camponotus</em>:</strong> Reina fundadora — 1 casilla en cualquier dirección.</p>
           <p class="dato">🛡️D <strong><em>Pogonomyrmex</em>:</strong> Mayor cosechadora — recta y diagonal.</p>
           <p class="dato">🧱T <strong><em>Formica</em> / <em>Lasius</em>:</strong> Carpintera — fila y columna.</p>
           <p class="dato">⚡A <strong><em>Linepithema</em> / <em>Temnothorax</em>:</strong> Exploradora — diagonal.</p>
@@ -448,12 +452,12 @@
 
   <script>
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v28";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v28";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v28";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v28";
-    const CLAVE_EGGS = "mirmenciclopedia_eggs_v28";
-    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v28";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v30";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v30";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v30";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v30";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v30";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v30";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -476,7 +480,7 @@
     ];
 
     const ASPECTOS_POR_GENERO = {
-      Camponotus: { sigla: "G", icono: "👑", rol: "Generala", movimiento: "rey", escala: 1.08, detalle: "corona" },
+      Camponotus: { sigla: "R", icono: "👑", rol: "Reina fundadora", movimiento: "rey", escala: 1.08, detalle: "corona" },
       Pogonomyrmex: { sigla: "D", icono: "🛡️", rol: "Mayor cosechadora", movimiento: "dama", escala: 1.02, detalle: "escudo" },
       Formica: { sigla: "T", icono: "🧱", rol: "Carpintera", movimiento: "torre", escala: 0.98, detalle: "bloque" },
       Lasius: { sigla: "T", icono: "🪵", rol: "Lignícola", movimiento: "torre", escala: 0.94, detalle: "bloque" },
@@ -523,12 +527,12 @@
     ];
 
     const FICHA_EASTER_EGG = {
-      especie: "Generala (Reina secreta)",
+      especie: "Reina (Fundadora secreta)",
       subfamilia: "Formicidae · Easter Egg",
-      info: "¡Encontraste el easter egg! La generala es quien inicia la colonia tras el vuelo nupcial y cuida la primera cría.",
+      info: "¡Encontraste el easter egg! La reina fundadora inicia la colonia tras el vuelo nupcial y cuida la primera cría.",
       alimentacion: "Reservas propias en fundación claustral o alimento recolectado en semiclaustral.",
       vueloNupcial: "Tras fecundarse, se desprende de las alas y busca refugio seguro.",
-      ubicacion: "Cualquier rincón de Mirmenciclopedia cuando escribes 'generala'.",
+      ubicacion: "Cualquier rincón de Mirmenciclopedia cuando escribes 'reina'.",
       nido: "Cámara inicial protegida con humedad estable.",
       apodo: "EasterEggMirme"
     };
@@ -596,6 +600,7 @@
     let correlativo = obtenerSiguienteCorrelativo(fichas);
     let clicsTitulo = 0;
     let ajedrezActivo = false;
+    let modoAjedrez = "2j";
     let turnoAjedrez = "a";
     let seleccionAjedrez = null;
     let mensajeAjedrez = "";
@@ -628,6 +633,8 @@
     const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
     const seccionAjedrez = document.getElementById("seccionAjedrez");
+    const btnModo2J = document.getElementById("btnModo2J");
+    const btnModoIA = document.getElementById("btnModoIA");
     const tableroAjedrezEl = document.getElementById("tableroAjedrez");
     const estadoAjedrez = document.getElementById("estadoAjedrez");
     const selectGeneroAjedrez = document.getElementById("selectGeneroAjedrez");
@@ -812,8 +819,8 @@
 
     function renderEggsJugador() {
       const tieneAjedrez = eggsDesbloqueados.includes("ajedrez");
-      const tieneGenerala = eggsDesbloqueados.includes("generala");
-      seccionEasterEggsJugador.style.display = (tieneAjedrez || tieneGenerala) ? "block" : "none";
+      const tieneReina = eggsDesbloqueados.includes("reina");
+      seccionEasterEggsJugador.style.display = (tieneAjedrez || tieneReina) ? "block" : "none";
       botonesEasterEggsJugador.innerHTML = "";
 
       if (tieneAjedrez) {
@@ -829,16 +836,16 @@
         botonesEasterEggsJugador.appendChild(btnAje);
       }
 
-      if (tieneGenerala) {
-        const btnGen = document.createElement("button");
-        btnGen.type = "button";
-        btnGen.textContent = "👑 Ver ficha Generala";
-        btnGen.addEventListener("click", () => {
-          inputFiltro.value = "generala";
+      if (tieneReina) {
+        const btnReina = document.createElement("button");
+        btnReina.type = "button";
+        btnReina.textContent = "👑 Ver ficha Reina";
+        btnReina.addEventListener("click", () => {
+          inputFiltro.value = "reina";
           render();
           listaCartas.scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
-        botonesEasterEggsJugador.appendChild(btnGen);
+        botonesEasterEggsJugador.appendChild(btnReina);
       }
     }
 
@@ -962,13 +969,99 @@
       return grid;
     }
 
+    function ejecutarMovimiento(fromR, fromC, toR, toC) {
+      let origen = tableroAjedrezEstado[fromR][fromC];
+      const objetivo = tableroAjedrezEstado[toR][toC];
+      let corono = false;
+
+      if (origen.movimiento === "peon" && ((origen.bando === "a" && toR === 0) || (origen.bando === "b" && toR === 7))) {
+        origen = crearPiezaPorGenero(origen.bando, "Pogonomyrmex");
+        corono = true;
+      }
+
+      tableroAjedrezEstado[toR][toC] = origen;
+      tableroAjedrezEstado[fromR][fromC] = null;
+      seleccionAjedrez = null;
+
+      if (objetivo && objetivo.movimiento === "rey") {
+        mensajeAjedrez = `¡${origen.genero} capturó a la Reina rival! Fin de la partida.`;
+      } else if (corono) {
+        mensajeAjedrez = `¡Obrera coronó a género Pogonomyrmex (Mayor cosechadora)!`;
+      } else if (objetivo) {
+        mensajeAjedrez = `${origen.genero} capturó a ${objetivo.genero}.`;
+      } else {
+        mensajeAjedrez = `${origen.genero} avanzó.`;
+      }
+
+      turnoAjedrez = turnoAjedrez === "a" ? "b" : "a";
+    }
+
+    function valorPieza(pieza) {
+      if (!pieza) return 0;
+      if (pieza.movimiento === "rey") return 100;
+      if (pieza.movimiento === "dama") return 9;
+      if (pieza.movimiento === "torre") return 5;
+      if (pieza.movimiento === "alfil" || pieza.movimiento === "caballo") return 3;
+      return 1;
+    }
+
+    function jugarTurnoMaquina() {
+      if (modoAjedrez !== "ia" || turnoAjedrez !== "b") return;
+      const jugadas = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = tableroAjedrezEstado[r][c];
+          if (!p || p.bando !== "b") continue;
+          const dests = obtenerMovimientosValidos(tableroAjedrezEstado, r, c);
+          for (const d of dests) {
+            const cap = tableroAjedrezEstado[d.r][d.c];
+            const score = cap ? valorPieza(cap) * 10 : Math.random();
+            jugadas.push({ fromR: r, fromC: c, toR: d.r, toC: d.c, score });
+          }
+        }
+      }
+      if (jugadas.length === 0) return;
+      jugadas.sort((a, b) => b.score - a.score);
+      const mejorScore = jugadas[0].score;
+      const empatadas = jugadas.filter((j) => Math.abs(j.score - mejorScore) < 0.001);
+      const elegida = empatadas[Math.floor(Math.random() * empatadas.length)];
+      ejecutarMovimiento(elegida.fromR, elegida.fromC, elegida.toR, elegida.toC);
+      mensajeAjedrez = `Máquina: ${mensajeAjedrez}`;
+    }
+
+    function actualizarBotonesModo() {
+      btnModo2J.classList.toggle("activo", modoAjedrez === "2j");
+      btnModoIA.classList.toggle("activo", modoAjedrez === "ia");
+    }
+
+    btnModo2J.addEventListener("click", () => {
+      modoAjedrez = "2j";
+      actualizarBotonesModo();
+      tableroAjedrezEstado = crearTableroInicial();
+      turnoAjedrez = "a";
+      seleccionAjedrez = null;
+      mensajeAjedrez = "Modo 2 Jugadores activado.";
+      renderAjedrez();
+    });
+
+    btnModoIA.addEventListener("click", () => {
+      modoAjedrez = "ia";
+      actualizarBotonesModo();
+      tableroAjedrezEstado = crearTableroInicial();
+      turnoAjedrez = "a";
+      seleccionAjedrez = null;
+      mensajeAjedrez = "Modo Contra la Máquina activado. Empiezas con Colonia Verde.";
+      renderAjedrez();
+    });
+
     function renderAjedrez() {
       seccionAjedrez.style.display = ajedrezActivo ? "block" : "none";
       if (!ajedrezActivo) return;
+      actualizarBotonesModo();
 
-      const baseTurno = turnoAjedrez === "a"
-        ? "Turno de Colonia Verde."
-        : "Turno de Colonia Naranja.";
+      const baseTurno = modoAjedrez === "ia"
+        ? (turnoAjedrez === "a" ? "Tu turno (Colonia Verde)." : "Turno de la Máquina (Colonia Naranja).")
+        : (turnoAjedrez === "a" ? "Turno de Colonia Verde." : "Turno de Colonia Naranja.");
       estadoAjedrez.textContent = mensajeAjedrez ? `${baseTurno} ${mensajeAjedrez}` : `${baseTurno} Cada pieza usa un género distinto de Formicidae.`;
 
       const movsValidos = seleccionAjedrez
@@ -996,6 +1089,8 @@
           }
 
           btn.addEventListener("click", () => {
+            if (modoAjedrez === "ia" && turnoAjedrez === "b") return;
+
             if (!seleccionAjedrez) {
               if (!pieza || pieza.bando !== turnoAjedrez) return;
               seleccionAjedrez = { r, c };
@@ -1023,31 +1118,15 @@
               return;
             }
 
-            let origen = tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c];
-            const objetivo = tableroAjedrezEstado[r][c];
-            let corono = false;
-
-            if (origen.movimiento === "peon" && ((origen.bando === "a" && r === 0) || (origen.bando === "b" && r === 7))) {
-              origen = crearPiezaPorGenero(origen.bando, "Pogonomyrmex");
-              corono = true;
-            }
-
-            tableroAjedrezEstado[r][c] = origen;
-            tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c] = null;
-            seleccionAjedrez = null;
-
-            if (objetivo && objetivo.movimiento === "rey") {
-              mensajeAjedrez = `¡${origen.genero} capturó a la Generala rival! Fin de la partida.`;
-            } else if (corono) {
-              mensajeAjedrez = `¡Obrera coronó a género Pogonomyrmex (Mayor cosechadora)!`;
-            } else if (objetivo) {
-              mensajeAjedrez = `${origen.genero} capturó a ${objetivo.genero}.`;
-            } else {
-              mensajeAjedrez = `${origen.genero} avanzó.`;
-            }
-
-            turnoAjedrez = turnoAjedrez === "a" ? "b" : "a";
+            ejecutarMovimiento(seleccionAjedrez.r, seleccionAjedrez.c, r, c);
             renderAjedrez();
+
+            if (modoAjedrez === "ia" && turnoAjedrez === "b") {
+              setTimeout(() => {
+                jugarTurnoMaquina();
+                renderAjedrez();
+              }, 220);
+            }
           });
 
           tableroAjedrezEl.appendChild(btn);
@@ -1097,9 +1176,9 @@
       clicsTitulo += 1;
       if (clicsTitulo >= 5) {
         clicsTitulo = 0;
-        desbloquearEgg("generala");
-        inputFiltro.value = "generala";
-        setMsg("✨ Easter egg desbloqueado y guardado: ficha secreta de Generala.", "ok");
+        desbloquearEgg("reina");
+        inputFiltro.value = "reina";
+        setMsg("✨ Easter egg desbloqueado y guardado: ficha secreta de Reina.", "ok");
         render();
       }
     });
@@ -1422,8 +1501,8 @@
         return;
       }
 
-      if (q.includes("generala")) {
-        desbloquearEgg("generala");
+      if (q.includes("reina")) {
+        desbloquearEgg("reina");
         respuestaPregunta.innerHTML = `
           <p>✨ <strong>Easter egg guardado:</strong> ${esc(FICHA_EASTER_EGG.info)}</p>
           <p>🪽 <strong>Vuelo nupcial:</strong> ${esc(FICHA_EASTER_EGG.vueloNupcial)}</p>
@@ -1538,8 +1617,8 @@
       if (norm(inputFiltro.value).includes("ajedrez")) {
         activarAjedrezDesdeFiltro();
       }
-      if (norm(inputFiltro.value).includes("generala")) {
-        desbloquearEgg("generala");
+      if (norm(inputFiltro.value).includes("reina")) {
+        desbloquearEgg("reina");
       }
       render();
     });
@@ -1657,8 +1736,8 @@
         ajedrezActivo = true;
         renderAjedrez();
       }
-      if (val.includes("generala")) {
-        desbloquearEgg("generala");
+      if (val.includes("reina")) {
+        desbloquearEgg("reina");
       }
       render();
     });
@@ -1668,8 +1747,8 @@
       if (e.key === "Enter" && val.includes("ajedrez")) {
         activarAjedrezDesdeFiltro();
       }
-      if (e.key === "Enter" && val.includes("generala")) {
-        desbloquearEgg("generala");
+      if (e.key === "Enter" && val.includes("reina")) {
+        desbloquearEgg("reina");
       }
       render();
     });
@@ -1696,7 +1775,7 @@
 
       const q = norm(inputFiltro.value);
       const genFiltro = norm(generoSeleccionado);
-      const incluirEasterEgg = q.includes("generala");
+      const incluirEasterEgg = q.includes("reina");
       const listaConEgg = incluirEasterEgg ? [FICHA_EASTER_EGG].concat(fichas) : fichas;
 
       const coincideFiltro = (item) => {
