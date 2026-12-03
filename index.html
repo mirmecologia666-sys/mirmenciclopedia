@@ -402,11 +402,11 @@
   <script>
     const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v14";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v14";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v14";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v14";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v14";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v15";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v15";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v15";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v15";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v15";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -604,7 +604,12 @@
       msgEstado.className = tipo ? `mensaje ${tipo}` : "mensaje";
     }
 
-    // --- SOLO CAMBIO EN LA FOTO: ilustración base + intento de foto real en canvas ---
+    function obtenerGenero(especie) {
+      const partes = String(especie || "").trim().split(/\s+/);
+      return partes[0] || "";
+    }
+
+    // --- SOLO AJUSTE DE FOTOS: especie -> género -> subfamilia -> ilustración ---
     function dibujarIlustracion(canvas, especie, subfamilia) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -677,27 +682,37 @@
       cargarFotoEnCanvas(canvas, especie, subfamilia);
     }
 
-    async function cargarFotoEnCanvas(canvas, especie, subfamilia) {
-      const clave = norm(especie);
-      if (!clave || clave.includes("#")) return;
-
-      let urlFoto = cacheFotosWiki.get(clave);
-      if (urlFoto === undefined) {
-        urlFoto = null;
-        const limpia = String(especie).trim();
-        for (const lang of ["es", "en"]) {
+    async function buscarFotoWikiCandidatos(candidatos) {
+      for (const term of candidatos) {
+        if (!term) continue;
+        for (const lang of ["en", "es"]) {
           try {
-            const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(limpia)}`);
+            const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
             if (!r.ok) continue;
             const d = await r.json();
             const src = d?.thumbnail?.source || d?.originalimage?.source || "";
             if (src && d?.type !== "disambiguation") {
-              urlFoto = src;
-              break;
+              return src;
             }
           } catch {}
         }
-        cacheFotosWiki.set(clave, urlFoto);
+      }
+      return null;
+    }
+
+    async function cargarFotoEnCanvas(canvas, especie, subfamilia) {
+      const especieLimpia = String(especie || "").replace(/#\d+\s*$/, "").trim();
+      const generoLimpio = obtenerGenero(especieLimpia);
+      const subLimpia = String(subfamilia || "").trim();
+      const claveCache = `${norm(especieLimpia)}|${norm(generoLimpio)}|${norm(subLimpia)}`;
+
+      let urlFoto = cacheFotosWiki.get(claveCache);
+      if (urlFoto === undefined) {
+        const candidatos = [especieLimpia, generoLimpio, subLimpia, "Formicidae"]
+          .map((x) => x.trim())
+          .filter(Boolean);
+        urlFoto = await buscarFotoWikiCandidatos(candidatos);
+        cacheFotosWiki.set(claveCache, urlFoto || null);
       }
 
       if (!urlFoto || !canvas.isConnected) return;
@@ -730,7 +745,7 @@
       };
       img.src = urlFoto;
     }
-    // --- FIN DEL CAMBIO EN LA FOTO ---
+    // --- FIN DEL AJUSTE DE FOTOS ---
 
     function obtenerSiguienteCorrelativo(lista) {
       let max = 0;
@@ -794,11 +809,6 @@
 
     function guardarIdentidades(db) {
       try { localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db)); } catch {}
-    }
-
-    function obtenerGenero(especie) {
-      const partes = String(especie || "").trim().split(/\s+/);
-      return partes[0] || "";
     }
 
     function inferirSubfamilia(especie) {
