@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="MirmeHub: máquina de hormigas en blanco con foto, alimentación, vuelo nupcial, minijuego y Top oficial a las 22.000 especies." />
-  <title>MirmeHub — Máquina y Minijuego de Hormigas</title>
+  <meta name="description" content="Mirmenciclopedia: máquina de hormigas en blanco con foto, alimentación, vuelo nupcial, minijuego y Top oficial a las 22.000 especies." />
+  <title>Mirmenciclopedia — Máquina y Minijuego de Hormigas</title>
   <style>
     :root {
       --bg: #0f1217;
@@ -16,6 +16,7 @@
       --accent-text: #111318;
       --border: #2a3140;
       --ok: #2ecc71;
+      --warn: #e74c3c;
     }
 
     * {
@@ -133,6 +134,23 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+
+    .mensaje-validacion {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      min-height: 1.2em;
+      color: var(--muted);
+    }
+
+    .mensaje-validacion.error {
+      color: #ff8a80;
+      font-weight: 600;
+    }
+
+    .mensaje-validacion.ok {
+      color: #8ef5b8;
+      font-weight: 600;
     }
 
     .top-box {
@@ -286,7 +304,8 @@
     }
 
     select,
-    input[type="text"] {
+    input[type="text"],
+    input[type="email"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -449,10 +468,15 @@
       color: #d6dde8;
     }
 
-    .ubicacion {
+    .ubicacion,
+    .descubridor-tag {
       margin: 0;
       font-size: 0.82rem;
       color: var(--muted);
+    }
+
+    .descubridor-tag.por-otro {
+      color: #8ef5b8;
     }
 
     .acciones-lista {
@@ -513,7 +537,7 @@
   <div class="contenedor">
     <header>
       <div>
-        <h1>MirmeHub</h1>
+        <h1>Mirmenciclopedia</h1>
         <p class="subtitulo">Base en blanco: el Top oficial se anuncia al llegar a las 22.000 especies descubiertas</p>
       </div>
       <div id="totalBase" class="estado"></div>
@@ -526,7 +550,7 @@
       </div>
 
       <p class="regla-juego">
-        Regla del Top oficial: cuando estén las <strong>22.000 especies descubiertas</strong> se anunciará el <strong>Top oficial</strong> y se habilitará el registro de tu apodo al final.
+        Regla del Top oficial: cuando estén las <strong>22.000 especies descubiertas</strong> se anunciará el <strong>Top oficial</strong> y se habilitará el registro de tu apodo al final. Cada <strong>correo</strong> tiene un <strong>apodo único</strong> sin insultos, y las especies descubiertas se muestran con su descubridor.
       </p>
 
       <div class="barra-progreso">
@@ -543,11 +567,20 @@
             Modo juego: ON (ocultas hasta descubrir)
           </button>
           <input
+            id="jugadorCorreo"
+            type="email"
+            placeholder="Tu correo (ej: nombre@correo.cl)"
+            maxlength="80"
+          />
+          <input
             id="jugadorNombre"
             type="text"
-            placeholder="Tu apodo para el Top oficial"
+            placeholder="Tu apodo único (sin insultos)"
             maxlength="24"
           />
+          <button id="btnVincularIdentidad" type="button" class="btn-secundario">
+            Vincular correo y apodo
+          </button>
           <button id="btnGuardarTop" type="button" class="btn-primario" disabled>
             Faltan 22.000 para Top oficial
           </button>
@@ -561,6 +594,10 @@
             🔒 Borrar Top
           </button>
         </div>
+      </div>
+
+      <div id="mensajeIdentidad" class="mensaje-validacion">
+        Ingresa tu correo y apodo único para asociar tus descubrimientos y evitar insultos.
       </div>
 
       <div class="top-box">
@@ -681,14 +718,24 @@
   </div>
 
   <script>
-    const CLAVE_DESCUBIERTAS = "mirmehub_22000_descubiertas_v1";
-    const CLAVE_TOP = "mirmehub_22000_top_v1";
+    const CLAVE_DESCUBIERTAS = "mirmenciclopedia_22000_descubiertas_v1";
+    const CLAVE_TOP = "mirmenciclopedia_22000_top_v1";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v1";
     const META_TOP_OFICIAL = 22000;
     const CLAVE_ADMIN_TOP = "mirme2026";
 
     // Empieza completamente vacío: tú escribes el nombre y la máquina lo arma
     // [Nombre científico, Subfamilia, Rasgos, Ubicación, ComoComen, VueloNupcial, FotoUrl]
     const ESPECIES = [];
+
+    const PALABRAS_INSULTANTES = [
+      "weon", "hueon", "weona", "hueona", "conchetumare", "ctm", "culiao", "culia", "ql",
+      "maricon", "maraka", "maraca", "perra", "puta", "puto", "zorra", "mierda", "bastardo",
+      "imbecil", "idiota", "estupido", "estupida", "tonto", "tonta", "pendejo", "pendeja",
+      "malparido", "gonorrea", "cabron", "cabrona", "gilipollas", "subnormal", "retardado",
+      "basura", "escoria", "asqueroso", "asquerosa", "maldito", "maldita", "fuck", "bitch",
+      "asshole", "shit", "dick", "whore", "slut", "nazi", "hitler"
+    ];
 
     const SINONIMOS_EXPERTOS = {
       alimentacion: ["alimentacion", "comer", "comen", "dieta", "melaza", "nectar", "semilla", "semillas", "hongo", "hongos", "presa", "presas", "omnivora", "depredadora", "trofalaxia"],
@@ -773,7 +820,10 @@
     const barraRellenoEl = document.getElementById("barraRelleno");
     const avisoVictoriaEl = document.getElementById("avisoVictoria");
     const btnModoJuego = document.getElementById("btnModoJuego");
+    const jugadorCorreoInput = document.getElementById("jugadorCorreo");
     const jugadorNombreInput = document.getElementById("jugadorNombre");
+    const btnVincularIdentidad = document.getElementById("btnVincularIdentidad");
+    const mensajeIdentidadEl = document.getElementById("mensajeIdentidad");
     const btnGuardarTop = document.getElementById("btnGuardarTop");
     const btnReiniciarPartida = document.getElementById("btnReiniciarPartida");
     const btnLimpiarTop = document.getElementById("btnLimpiarTop");
@@ -790,8 +840,9 @@
     let modoJuego = true;
     let consultasHechas = 0;
     let adminDesbloqueado = false;
+    let identidadActiva = { correo: "", apodo: "" };
     const mazoAcumulado = new Map();
-    const descubiertasSet = new Set(cargarDescubiertas());
+    const descubiertasMap = new Map(cargarDescubiertas());
 
     function normalizar(texto) {
       return String(texto || "")
@@ -799,6 +850,120 @@
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
+    }
+
+    function normalizarLeetspeak(texto) {
+      return normalizar(texto)
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/5/g, "s")
+        .replace(/7/g, "t")
+        .replace(/@/g, "a")
+        .replace(/\$/g, "s")
+        .replace(/(.)\1{2,}/g, "$1$1");
+    }
+
+    function contieneInsulto(apodo) {
+      const limpio = normalizarLeetspeak(apodo);
+      const compactado = limpio.replace(/[^a-z0-9]/g, "");
+      const palabras = limpio.split(/[^a-z0-9]+/).filter(Boolean);
+
+      return PALABRAS_INSULTANTES.some((insulto) => {
+        const insNorm = normalizarLeetspeak(insulto).replace(/[^a-z0-9]/g, "");
+        if (!insNorm) return false;
+        return palabras.includes(insNorm) || compactado.includes(insNorm);
+      });
+    }
+
+    function esCorreoValido(correo) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(correo || "").trim());
+    }
+
+    function cargarIdentidades() {
+      try {
+        const raw = localStorage.getItem(CLAVE_IDENTIDADES);
+        const obj = JSON.parse(raw || "{}");
+        return {
+          correoToApodo: obj.correoToApodo && typeof obj.correoToApodo === "object" ? obj.correoToApodo : {},
+          apodoToCorreo: obj.apodoToCorreo && typeof obj.apodoToCorreo === "object" ? obj.apodoToCorreo : {}
+        };
+      } catch (e) {
+        return { correoToApodo: {}, apodoToCorreo: {} };
+      }
+    }
+
+    function guardarIdentidades(db) {
+      try {
+        localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function mostrarMensajeIdentidad(texto, tipo = "") {
+      mensajeIdentidadEl.textContent = texto;
+      mensajeIdentidadEl.className = tipo ? `mensaje-validacion ${tipo}` : "mensaje-validacion";
+    }
+
+    function vincularIdentidad(correoRaw, apodoRaw) {
+      const correo = normalizar(correoRaw);
+      const apodo = String(apodoRaw || "").trim();
+      const apodoClave = normalizar(apodo);
+
+      if (!esCorreoValido(correo)) {
+        mostrarMensajeIdentidad("Ingresa un correo válido (ej: nombre@correo.cl).", "error");
+        return false;
+      }
+      if (!apodo || apodoClave.length < 2) {
+        mostrarMensajeIdentidad("Escribe un apodo de al menos 2 caracteres.", "error");
+        return false;
+      }
+      if (contieneInsulto(apodo)) {
+        mostrarMensajeIdentidad("Ese apodo contiene términos insultantes o bloqueados. Elige otro.", "error");
+        return false;
+      }
+
+      const db = cargarIdentidades();
+      const apodoAsignadoAlCorreo = db.correoToApodo[correo];
+      const correoAsignadoAlApodo = db.apodoToCorreo[apodoClave];
+
+      if (apodoAsignadoAlCorreo && normalizar(apodoAsignadoAlCorreo) !== apodoClave) {
+        mostrarMensajeIdentidad(
+          `El correo ${correo} ya tiene vinculado el apodo único "${apodoAsignadoAlCorreo}".`,
+          "error"
+        );
+        jugadorNombreInput.value = apodoAsignadoAlCorreo;
+        return false;
+      }
+
+      if (correoAsignadoAlApodo && correoAsignadoAlApodo !== correo) {
+        mostrarMensajeIdentidad(
+          `El apodo "${apodo}" ya está tomado por otro correo.`,
+          "error"
+        );
+        return false;
+      }
+
+      db.correoToApodo[correo] = apodo;
+      db.apodoToCorreo[apodoClave] = correo;
+      guardarIdentidades(db);
+
+      identidadActiva = { correo, apodo };
+      jugadorCorreoInput.value = correo;
+      jugadorNombreInput.value = apodo;
+      mostrarMensajeIdentidad(
+        `Identidad activa: correo ${correo} vinculado al apodo único "${apodo}". Tus descubrimientos quedarán firmados por ${apodo}.`,
+        "ok"
+      );
+      renderizar();
+      return true;
+    }
+
+    function obtenerApodoDescubridorActual() {
+      if (identidadActiva.apodo) return identidadActiva.apodo;
+      const candidato = String(jugadorNombreInput.value || "").trim();
+      if (candidato && !contieneInsulto(candidato)) return candidato;
+      return "Otro jugador";
     }
 
     function verificarPermisoAdmin() {
@@ -814,15 +979,26 @@
 
     function crearImagenRespaldo(nombre) {
       const seguro = String(nombre || "Hormiga").replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="98" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 MirmeHub</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="98" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
 
     function cargarDescubiertas() {
       try {
         const raw = localStorage.getItem(CLAVE_DESCUBIERTAS);
-        const arr = JSON.parse(raw || "[]");
-        return Array.isArray(arr) ? arr.map(normalizar) : [];
+        const parsed = JSON.parse(raw || "[]");
+        if (!Array.isArray(parsed)) return [];
+        return parsed.map((entry) => {
+          if (Array.isArray(entry) && entry.length >= 2) {
+            const meta = typeof entry[1] === "object" && entry[1] ? entry[1] : {};
+            const apodoLimpio = contieneInsulto(meta.apodo) ? "Otro jugador" : (meta.apodo || "Otro jugador");
+            return [normalizar(entry[0]), {
+              apodo: apodoLimpio,
+              porOtro: Boolean(meta.porOtro)
+            }];
+          }
+          return [normalizar(entry), { apodo: "Otro jugador", porOtro: true }];
+        }).filter(([k]) => Boolean(k));
       } catch (e) {
         return [];
       }
@@ -830,7 +1006,7 @@
 
     function guardarDescubiertas() {
       try {
-        localStorage.setItem(CLAVE_DESCUBIERTAS, JSON.stringify(Array.from(descubiertasSet)));
+        localStorage.setItem(CLAVE_DESCUBIERTAS, JSON.stringify(Array.from(descubiertasMap.entries())));
       } catch (e) {}
     }
 
@@ -838,7 +1014,9 @@
       try {
         const raw = localStorage.getItem(CLAVE_TOP);
         const arr = JSON.parse(raw || "[]");
-        return Array.isArray(arr) ? arr.filter((item) => item && item.oficial === true && Number(item.descubiertas) >= META_TOP_OFICIAL) : [];
+        return Array.isArray(arr)
+          ? arr.filter((item) => item && item.oficial === true && Number(item.descubiertas) >= META_TOP_OFICIAL && !contieneInsulto(item.nombre))
+          : [];
       } catch (e) {
         return [];
       }
@@ -851,7 +1029,7 @@
     }
 
     function obtenerEstadoCompletitud() {
-      const descubiertasValidas = Array.from(descubiertasSet).filter((clave) =>
+      const descubiertasValidas = Array.from(descubiertasMap.keys()).filter((clave) =>
         ESPECIES.some((e) => normalizar(e[0]) === clave)
       ).length;
       const faltan = Math.max(0, META_TOP_OFICIAL - descubiertasValidas);
@@ -1000,10 +1178,15 @@
     function registrarDescubiertas(coincidencias) {
       if (!tieneFiltroActivo()) return;
       let cambio = false;
+      const descubridor = obtenerApodoDescubridorActual();
+
       for (const item of coincidencias) {
         const clave = normalizar(item[0]);
-        if (!descubiertasSet.has(clave)) {
-          descubiertasSet.add(clave);
+        if (!descubiertasMap.has(clave)) {
+          descubiertasMap.set(clave, {
+            apodo: descubridor,
+            porOtro: Boolean(identidadActiva.apodo && normalizar(identidadActiva.apodo) !== normalizar(descubridor))
+          });
           cambio = true;
         }
       }
@@ -1171,7 +1354,8 @@
             fotoUrl = ""
           ] = item;
 
-          const estaDescubierta = !modoJuego || descubiertasSet.has(normalizar(nombre));
+          const metaDescubierta = descubiertasMap.get(normalizar(nombre));
+          const estaDescubierta = !modoJuego || Boolean(metaDescubierta);
 
           const card = document.createElement("article");
           card.className = estaDescubierta ? "carta" : "carta bloqueada";
@@ -1234,11 +1418,24 @@
           ubi.className = "ubicacion";
           ubi.textContent = estaDescubierta ? `📍 ${ubicacion}` : "📍 Ubicación oculta";
 
+          const pDescubridor = document.createElement("p");
+          const quien = (metaDescubierta && metaDescubierta.apodo) || obtenerApodoDescubridorActual();
+          const esDeOtro = Boolean(
+            metaDescubierta &&
+            identidadActiva.apodo &&
+            normalizar(metaDescubierta.apodo) !== normalizar(identidadActiva.apodo)
+          );
+          pDescubridor.className = esDeOtro ? "descubridor-tag por-otro" : "descubridor-tag";
+          pDescubridor.textContent = estaDescubierta
+            ? (esDeOtro ? `🤝 Descubierta por otra persona: ${quien}` : `🧭 Descubierta por: ${quien}`)
+            : "🧭 Descubierta por: pendiente";
+
           card.appendChild(badge);
           card.appendChild(desc);
           card.appendChild(pComer);
           card.appendChild(pVuelo);
           card.appendChild(ubi);
+          card.appendChild(pDescubridor);
           fragment.appendChild(card);
         }
 
@@ -1301,11 +1498,25 @@
       renderizar();
     });
 
+    btnVincularIdentidad.addEventListener("click", () => {
+      vincularIdentidad(jugadorCorreoInput.value, jugadorNombreInput.value);
+    });
+
+    jugadorNombreInput.addEventListener("input", () => {
+      const val = jugadorNombreInput.value;
+      if (val && contieneInsulto(val)) {
+        mostrarMensajeIdentidad("Ese apodo contiene términos insultantes o bloqueados. Cambia el apodo.", "error");
+      }
+    });
+
     btnGuardarTop.addEventListener("click", () => {
       const { descubiertasValidas, topOficialAnunciado } = obtenerEstadoCompletitud();
       if (!topOficialAnunciado) return;
 
-      const apodo = (jugadorNombreInput.value || "").trim() || "Explorador";
+      const vinculadoOk = vincularIdentidad(jugadorCorreoInput.value, jugadorNombreInput.value);
+      if (!vinculadoOk) return;
+
+      const apodo = identidadActiva.apodo;
       const top = cargarTop();
 
       top.push({
@@ -1321,7 +1532,7 @@
 
     btnReiniciarPartida.addEventListener("click", () => {
       if (!verificarPermisoAdmin()) return;
-      descubiertasSet.clear();
+      descubiertasMap.clear();
       consultasHechas = 0;
       guardarDescubiertas();
       actualizarJuegoUI();
@@ -1365,6 +1576,11 @@
         return;
       }
 
+      if (jugadorNombreInput.value.trim() && contieneInsulto(jugadorNombreInput.value)) {
+        mostrarMensajeIdentidad("Corrige tu apodo antes de registrar descubrimientos.", "error");
+        return;
+      }
+
       btnCrearCarta.disabled = true;
       invEstado.textContent = `Investigando "${nombre}" (foto, alimentación, vuelo nupcial y ficha)...`;
 
@@ -1386,7 +1602,11 @@
         actualizarTotalBase();
       }
 
-      descubiertasSet.add(normalizar(nombre));
+      const descubridor = obtenerApodoDescubridorActual();
+      descubiertasMap.set(normalizar(nombre), {
+        apodo: descubridor,
+        porOtro: Boolean(identidadActiva.apodo && normalizar(identidadActiva.apodo) !== normalizar(descubridor))
+      });
       guardarDescubiertas();
 
       mazoAcumulado.set(nombre, {
