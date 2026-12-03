@@ -47,21 +47,13 @@
       margin: 0;
       font-size: 1.55rem;
       color: var(--accent);
+      user-select: none;
     }
 
     .subtitulo {
       margin: 2px 0 0;
       color: var(--muted);
       font-size: 0.9rem;
-    }
-
-    .selector-modo {
-      display: flex;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 6px;
-      border-radius: 10px;
     }
 
     .bloque {
@@ -93,6 +85,7 @@
     input[type="email"],
     input[type="url"],
     input[type="search"],
+    textarea,
     select {
       background: var(--panel-2);
       color: var(--text);
@@ -100,6 +93,13 @@
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
     }
 
     button {
@@ -182,25 +182,6 @@
       font-weight: 600;
     }
 
-    .barra-meta {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0 10px;
-    }
-
-    .barra-relleno {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .barra-relleno.completa { background: var(--ok); }
-
     .feed-otros {
       margin-top: 12px;
       padding-top: 10px;
@@ -215,20 +196,29 @@
 
     .feed-otros li { margin-bottom: 4px; color: #d7ffe7; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
+    .lista-opiniones {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 10px;
     }
 
-    th, td {
+    .opinion-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 8px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
     }
 
-    th { background: var(--panel-2); color: var(--accent); }
+    .opinion-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
 
     .lista {
       display: grid;
@@ -282,22 +272,69 @@
     }
 
     .sub { font-size: 0.82rem; color: var(--muted); }
+
+    .ajedrez-wrap {
+      display: grid;
+      grid-template-columns: minmax(300px, 448px) 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .ajedrez-wrap { grid-template-columns: 1fr; }
+    }
+
+    .tablero-ajedrez {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .casilla {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 0.72rem;
+      line-height: 1.05;
+      text-align: center;
+      min-height: 50px;
+    }
+
+    .casilla.clara { background: #262e3d; color: #f3f6fa; }
+    .casilla.oscura { background: #161b24; color: #f3f6fa; }
+    .casilla.seleccionada { outline: 3px solid var(--accent); z-index: 1; }
+    .casilla.valida { box-shadow: inset 0 0 0 2px #2ecc71; background: #1e352a; }
+    .casilla.valida-captura { box-shadow: inset 0 0 0 2px #ff8a80; background: #3b2025; }
+    .casilla.bando-a { border-bottom: 2px solid #8ef5b8; }
+    .casilla.bando-b { border-bottom: 2px solid #ff8c3b; }
+
+    .pieza-svg { width: 32px; height: 24px; display: block; }
+    .pieza-genero { font-size: 0.56rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
   <div class="contenedor">
     <header>
       <div>
-        <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
-      </div>
-      <div class="selector-modo" role="tablist" aria-label="Elegir modo">
-        <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
-        <button id="tabCompetitivo" type="button">⚔️ Modo Competitivo</button>
+        <h1 id="tituloApp" title="Tip: prueba escribir 'generala' o 'ajedrez'">Mirmenciclopedia</h1>
+        <p class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
       </div>
     </header>
 
-    <section id="vistaEnciclopedia" class="bloque">
+    <section id="seccionEasterEggsJugador" class="bloque" style="display: none;">
+      <h2 class="titulo-bloque">✨ Tus Easter Eggs Desbloqueados (Elección directa)</h2>
+      <div id="botonesEasterEggsJugador" class="fila"></div>
+    </section>
+
+    <section class="bloque">
       <h2 class="titulo-bloque">💬 Preguntas sobre hormigas y mirmecología</h2>
       <div class="chips" id="chipsPreguntas">
         <button type="button" class="chip" data-p="¿Cómo fundan colonia las reinas?">Fundación de colonia</button>
@@ -318,36 +355,6 @@
         <strong>🤝 Descubrimientos de otros jugadores:</strong>
         <ul id="listaOtros"></ul>
       </div>
-    </section>
-
-    <section id="vistaCompetitivo" class="bloque" style="display: none;">
-      <h2 class="titulo-bloque">⚔️ Meta Competitiva (desde cero · meta 22.000 especies)</h2>
-      <div class="fila" style="justify-content: space-between;">
-        <strong id="estadoMetaComp">Descubiertas: 0 / 22.000 · Faltan: 22.000</strong>
-        <span id="contadorConsultas" class="sub">Consultas competitivas: 0</span>
-      </div>
-      <div class="barra-meta">
-        <div id="barraRelleno" class="barra-relleno"></div>
-      </div>
-      <div class="fila">
-        <button id="btnSumarUnoComp" type="button" class="primario">+1 especie (solo nombre)</button>
-        <button id="btnRegistrarTop" type="button" class="primario" disabled>Faltan 22.000 para Top oficial</button>
-        <button id="btnReiniciarComp" type="button">Reiniciar competitivo a 0</button>
-        <span id="estadoTopComp" class="sub">Top oficial disponible al llegar a 22.000 especies.</span>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Jugador</th>
-            <th>Descubiertas</th>
-            <th>Faltan</th>
-            <th>Consultas</th>
-          </tr>
-        </thead>
-        <tbody id="cuerpoTabla"></tbody>
-      </table>
     </section>
 
     <section class="bloque">
@@ -377,9 +384,36 @@
       </div>
     </section>
 
-    <section id="seccionMaquina" class="bloque">
-      <h2 id="tituloMaquina" class="titulo-bloque">🤖 Máquina de especies</h2>
-      <div id="filaManualEspecie" class="fila">
+    <section id="seccionAjedrez" class="bloque" style="display: none;">
+      <h2 class="titulo-bloque">♟️ Easter Egg: Ajedrez de Géneros de Formicidae</h2>
+      <p id="estadoAjedrez" class="sub" style="margin: 0 0 10px;">Cada pieza usa un género distinto de la familia Formicidae. Toca una hormiga y luego una casilla válida.</p>
+      <div class="ajedrez-wrap">
+        <div id="tableroAjedrez" class="tablero-ajedrez" role="grid" aria-label="Tablero de ajedrez de hormigas"></div>
+        <div class="respuesta">
+          <p><strong>Elegir género para pieza seleccionada o bando:</strong></p>
+          <div class="fila" style="margin-top: 6px;">
+            <select id="selectGeneroAjedrez" aria-label="Elegir género para el aspecto de la pieza"></select>
+            <button id="btnAplicarGeneroPieza" type="button" class="primario">Aplicar a pieza</button>
+            <button id="btnAplicarGeneroBando" type="button">Aplicar a turno actual</button>
+          </div>
+          <p style="margin-top: 10px;"><strong>Aspecto y movimiento por género distinto:</strong></p>
+          <p class="dato">👑G <strong><em>Camponotus</em>:</strong> Generala — 1 casilla en cualquier dirección.</p>
+          <p class="dato">🛡️D <strong><em>Pogonomyrmex</em>:</strong> Mayor cosechadora — recta y diagonal.</p>
+          <p class="dato">🧱T <strong><em>Formica</em> / <em>Lasius</em>:</strong> Carpintera — fila y columna.</p>
+          <p class="dato">⚡A <strong><em>Linepithema</em> / <em>Temnothorax</em>:</strong> Exploradora — diagonal.</p>
+          <p class="dato">🏃C <strong><em>Odontomachus</em> / <em>Myrmica</em>:</strong> Saltarina — salto en "L".</p>
+          <p class="dato">🐜O <strong><em>Pheidole</em> / <em>Solenopsis</em>:</strong> Obrera — avanza y come en diagonal; corona a <em>Pogonomyrmex</em>.</p>
+          <div class="fila" style="margin-top: 10px;">
+            <button id="btnReiniciarAjedrez" type="button" class="primario">Reiniciar tablero</button>
+            <button id="btnCerrarAjedrez" type="button">Cerrar ajedrez</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <h2 class="titulo-bloque">🤖 Máquina de especies</h2>
+      <div class="fila">
         <input id="inputEspecie" type="text" placeholder="Especie (ej: Camponotus chilensis)" style="flex: 1; min-width: 200px;" />
         <input id="inputSubfamilia" type="text" placeholder="Subfamilia (opcional)" />
         <input id="inputAlimentacion" type="text" placeholder="Alimentación" />
@@ -388,29 +422,38 @@
         <input id="inputNido" type="text" placeholder="Nido / notas" />
         <button id="btnAgregarEspecie" type="button" class="primario">Guardar especie</button>
       </div>
-      <div id="filaGeneracionLote" class="fila">
+      <div class="fila">
         <button id="btnGen100" type="button">+100 especies</button>
         <button id="btnGen1000" type="button">+1.000 especies</button>
-        <button id="btnGen22000" type="button" class="primario">Completar hasta 22.000</button>
         <span id="contadorMostradas" class="sub">Mostrando todas las cartas</span>
       </div>
-      <p id="avisoCompetitivoBloqueado" class="sub" style="display: none; margin: 0;">
-        Modo Competitivo: suma de a 1 nombre con el botón de arriba (sin lotes automáticos ni fichas completas).
-      </p>
     </section>
 
     <div id="advertenciaRendimiento" class="advertencia" role="alert"></div>
     <main id="listaCartas" class="lista"></main>
+
+    <section class="bloque" style="margin-top: 14px;">
+      <h2 class="titulo-bloque">📬 Buzón de opiniones e ideas</h2>
+      <p class="sub" style="margin: 0 0 8px;">¿Se te ocurre qué agregar a Mirmenciclopedia, qué especie sumar o qué mejorar?</p>
+      <div class="fila">
+        <input id="inputAutorOpinion" type="text" placeholder="Tu nombre o apodo (opcional)" maxlength="24" />
+        <button id="btnEnviarOpinion" type="button" class="primario">Enviar opinión</button>
+        <button id="btnLimpiarOpiniones" type="button">Borrar opiniones</button>
+      </div>
+      <textarea id="inputTextoOpinion" placeholder="Escribe aquí tu idea o sugerencia..." maxlength="300"></textarea>
+      <div id="msgOpinion" class="mensaje" style="margin-top: 6px;"></div>
+      <div id="listaOpiniones" class="lista-opiniones"></div>
+    </section>
   </div>
 
   <script>
-    const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v20";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v20";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v20";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v20";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v20";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v28";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v28";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v28";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v28";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v28";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v28";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -431,6 +474,19 @@
       ["Solenopsis", "Myrmicinae"],
       ["Odontomachus", "Ponerinae"]
     ];
+
+    const ASPECTOS_POR_GENERO = {
+      Camponotus: { sigla: "G", icono: "👑", rol: "Generala", movimiento: "rey", escala: 1.08, detalle: "corona" },
+      Pogonomyrmex: { sigla: "D", icono: "🛡️", rol: "Mayor cosechadora", movimiento: "dama", escala: 1.02, detalle: "escudo" },
+      Formica: { sigla: "T", icono: "🧱", rol: "Carpintera", movimiento: "torre", escala: 0.98, detalle: "bloque" },
+      Lasius: { sigla: "T", icono: "🪵", rol: "Lignícola", movimiento: "torre", escala: 0.94, detalle: "bloque" },
+      Linepithema: { sigla: "A", icono: "⚡", rol: "Exploradora", movimiento: "alfil", escala: 0.92, detalle: "chispa" },
+      Temnothorax: { sigla: "A", icono: "🌿", rol: "Rastreadora", movimiento: "alfil", escala: 0.88, detalle: "chispa" },
+      Odontomachus: { sigla: "C", icono: "🏃", rol: "Mandíbula-salto", movimiento: "caballo", escala: 0.98, detalle: "salto" },
+      Myrmica: { sigla: "C", icono: "🦘", rol: "Saltarina", movimiento: "caballo", escala: 0.92, detalle: "salto" },
+      Pheidole: { sigla: "O", icono: "🐜", rol: "Obrera minor", movimiento: "peon", escala: 0.82, detalle: "obrera" },
+      Solenopsis: { sigla: "O", icono: "🔥", rol: "Obrera ágil", movimiento: "peon", escala: 0.82, detalle: "obrera" }
+    };
 
     const EPITETOS = [
       "australis", "borealis", "montana", "silvestris", "campestris",
@@ -465,6 +521,17 @@
         texto: "El nido mantiene cámaras con distintos niveles de humedad; los soldados o mayores ayudan en defensa y tareas pesadas según la especie."
       }
     ];
+
+    const FICHA_EASTER_EGG = {
+      especie: "Generala (Reina secreta)",
+      subfamilia: "Formicidae · Easter Egg",
+      info: "¡Encontraste el easter egg! La generala es quien inicia la colonia tras el vuelo nupcial y cuida la primera cría.",
+      alimentacion: "Reservas propias en fundación claustral o alimento recolectado en semiclaustral.",
+      vueloNupcial: "Tras fecundarse, se desprende de las alas y busca refugio seguro.",
+      ubicacion: "Cualquier rincón de Mirmenciclopedia cuando escribes 'generala'.",
+      nido: "Cámara inicial protegida con humedad estable.",
+      apodo: "EasterEggMirme"
+    };
 
     const MAPA_SUBFAMILIA = Object.fromEntries(GENEROS.map(([g, sf]) => [g.toLowerCase(), sf]));
 
@@ -521,38 +588,30 @@
       }
     ];
 
-    let modoActual = "enciclopedia";
     let endpointUrl = localStorage.getItem(CLAVE_ENDPOINT) || "";
     let identidad = cargarSesion();
     let soloOtros = false;
     let generoSeleccionado = "";
-    let consultasCompetitivas = 0;
-    let timerConsulta = null;
     let fichas = cargarFichas();
-    let fichasCompetitivas = cargarCompetitivas();
-    let correlativo = obtenerSiguienteCorrelativo(fichas.concat(fichasCompetitivas));
+    let correlativo = obtenerSiguienteCorrelativo(fichas);
+    let clicsTitulo = 0;
+    let ajedrezActivo = false;
+    let turnoAjedrez = "a";
+    let seleccionAjedrez = null;
+    let mensajeAjedrez = "";
+    let tableroAjedrezEstado = crearTableroInicial();
+    let eggsDesbloqueados = cargarEggs();
+    let opiniones = cargarOpiniones();
     const cacheFotosWiki = new Map();
 
-    const tabEnciclopedia = document.getElementById("tabEnciclopedia");
-    const tabCompetitivo = document.getElementById("tabCompetitivo");
-    const subtituloSeccion = document.getElementById("subtituloSeccion");
-    const vistaEnciclopedia = document.getElementById("vistaEnciclopedia");
-    const vistaCompetitivo = document.getElementById("vistaCompetitivo");
-
+    const tituloApp = document.getElementById("tituloApp");
+    const seccionEasterEggsJugador = document.getElementById("seccionEasterEggsJugador");
+    const botonesEasterEggsJugador = document.getElementById("botonesEasterEggsJugador");
     const chipsPreguntas = Array.from(document.querySelectorAll("#chipsPreguntas .chip"));
     const inputPregunta = document.getElementById("inputPregunta");
     const btnResponderPregunta = document.getElementById("btnResponderPregunta");
     const respuestaPregunta = document.getElementById("respuestaPregunta");
     const listaOtros = document.getElementById("listaOtros");
-
-    const estadoMetaComp = document.getElementById("estadoMetaComp");
-    const contadorConsultas = document.getElementById("contadorConsultas");
-    const barraRelleno = document.getElementById("barraRelleno");
-    const btnSumarUnoComp = document.getElementById("btnSumarUnoComp");
-    const btnRegistrarTop = document.getElementById("btnRegistrarTop");
-    const btnReiniciarComp = document.getElementById("btnReiniciarComp");
-    const estadoTopComp = document.getElementById("estadoTopComp");
-    const cuerpoTabla = document.getElementById("cuerpoTabla");
 
     const inputEndpoint = document.getElementById("inputEndpoint");
     const btnGuardarEndpoint = document.getElementById("btnGuardarEndpoint");
@@ -568,9 +627,15 @@
     const btnBuscar = document.getElementById("btnBuscar");
     const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
-    const filaManualEspecie = document.getElementById("filaManualEspecie");
-    const filaGeneracionLote = document.getElementById("filaGeneracionLote");
-    const avisoCompetitivoBloqueado = document.getElementById("avisoCompetitivoBloqueado");
+    const seccionAjedrez = document.getElementById("seccionAjedrez");
+    const tableroAjedrezEl = document.getElementById("tableroAjedrez");
+    const estadoAjedrez = document.getElementById("estadoAjedrez");
+    const selectGeneroAjedrez = document.getElementById("selectGeneroAjedrez");
+    const btnAplicarGeneroPieza = document.getElementById("btnAplicarGeneroPieza");
+    const btnAplicarGeneroBando = document.getElementById("btnAplicarGeneroBando");
+    const btnReiniciarAjedrez = document.getElementById("btnReiniciarAjedrez");
+    const btnCerrarAjedrez = document.getElementById("btnCerrarAjedrez");
+
     const inputEspecie = document.getElementById("inputEspecie");
     const inputSubfamilia = document.getElementById("inputSubfamilia");
     const inputAlimentacion = document.getElementById("inputAlimentacion");
@@ -580,14 +645,478 @@
     const btnAgregarEspecie = document.getElementById("btnAgregarEspecie");
     const btnGen100 = document.getElementById("btnGen100");
     const btnGen1000 = document.getElementById("btnGen1000");
-    const btnGen22000 = document.getElementById("btnGen22000");
     const contadorMostradas = document.getElementById("contadorMostradas");
     const advertenciaRendimiento = document.getElementById("advertenciaRendimiento");
     const listaCartas = document.getElementById("listaCartas");
 
+    const inputAutorOpinion = document.getElementById("inputAutorOpinion");
+    const inputTextoOpinion = document.getElementById("inputTextoOpinion");
+    const btnEnviarOpinion = document.getElementById("btnEnviarOpinion");
+    const btnLimpiarOpiniones = document.getElementById("btnLimpiarOpiniones");
+    const msgOpinion = document.getElementById("msgOpinion");
+    const listaOpiniones = document.getElementById("listaOpiniones");
+
     inputEndpoint.value = endpointUrl;
     if (identidad.correo) inputCorreo.value = identidad.correo;
-    if (identidad.apodo) inputApodo.value = identidad.apodo;
+    if (identidad.apodo) {
+      inputApodo.value = identidad.apodo;
+      inputAutorOpinion.value = identidad.apodo;
+    }
+
+    Object.keys(ASPECTOS_POR_GENERO).forEach((gen) => {
+      const opt = document.createElement("option");
+      opt.value = gen;
+      opt.textContent = `${gen} (${ASPECTOS_POR_GENERO[gen].rol})`;
+      selectGeneroAjedrez.appendChild(opt);
+    });
+
+    function cargarOpiniones() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CLAVE_OPINIONES) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarOpiniones() {
+      try { localStorage.setItem(CLAVE_OPINIONES, JSON.stringify(opiniones)); } catch {}
+    }
+
+    function setMsgOpinion(texto, tipo = "") {
+      msgOpinion.textContent = texto;
+      msgOpinion.className = tipo ? `mensaje ${tipo}` : "mensaje";
+    }
+
+    function renderOpiniones() {
+      listaOpiniones.innerHTML = "";
+      if (opiniones.length === 0) {
+        const vacio = document.createElement("div");
+        vacio.className = "sub";
+        vacio.textContent = "Aún no hay opiniones guardadas. ¡Deja la primera idea!";
+        listaOpiniones.appendChild(vacio);
+        return;
+      }
+
+      opiniones.forEach((op) => {
+        const item = document.createElement("article");
+        item.className = "opinion-item";
+        item.innerHTML = `
+          <div class="opinion-meta">
+            <strong>${esc(op.autor)}</strong>
+            <span>${esc(op.fecha)}</span>
+          </div>
+          <p class="dato">${esc(op.texto)}</p>
+        `;
+        listaOpiniones.appendChild(item);
+      });
+    }
+
+    btnEnviarOpinion.addEventListener("click", async () => {
+      const texto = inputTextoOpinion.value.trim();
+      const autor = (inputAutorOpinion.value.trim() || identidad.apodo || "VisitanteMirme");
+
+      if (!texto) {
+        setMsgOpinion("Escribe una opinión o idea antes de enviar.", "error");
+        inputTextoOpinion.focus();
+        return;
+      }
+      if (tieneInsulto(texto) || tieneInsulto(autor)) {
+        setMsgOpinion("Revisa el texto o el apodo: hay palabras bloqueadas.", "error");
+        return;
+      }
+
+      const nuevaOpinion = {
+        autor,
+        texto,
+        fecha: new Date().toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" })
+      };
+
+      opiniones.unshift(nuevaOpinion);
+      guardarOpiniones();
+      inputTextoOpinion.value = "";
+      setMsgOpinion("¡Opinión guardada en el buzón!", "ok");
+      renderOpiniones();
+
+      if (endpointUrl) {
+        try {
+          await fetch(endpointUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tipo: "opinion", ...nuevaOpinion })
+          });
+        } catch {}
+      }
+    });
+
+    btnLimpiarOpiniones.addEventListener("click", () => {
+      opiniones = [];
+      guardarOpiniones();
+      setMsgOpinion("Buzón de opiniones limpiado.");
+      renderOpiniones();
+    });
+
+    function svgPiezaHormiga(pieza) {
+      const color = pieza.bando === "a" ? "#8ef5b8" : "#ff8c3b";
+      const det = pieza.detalle || "obrera";
+      const sc = pieza.escala || 1;
+      let extra = "";
+
+      if (det === "corona") {
+        extra = `<polygon points="20,2 22,5 25,2 24,6 16,6 15,2 18,5" fill="#ffd54f"/>`;
+      } else if (det === "escudo") {
+        extra = `<polygon points="20,2 25,4 24,8 20,10 16,8 15,4" fill="#ffe082"/>`;
+      } else if (det === "bloque") {
+        extra = `<rect x="15" y="3" width="10" height="3" fill="#cfd8dc"/>`;
+      } else if (det === "chispa") {
+        extra = `<polygon points="29,3 26,7 28,7 26,11 31,6 29,6" fill="#fff176"/>`;
+      } else if (det === "salto") {
+        extra = `<path d="M26,13 L33,8 L36,12" fill="none" stroke="${color}" stroke-width="1.6"/>`;
+      }
+
+      return `
+        <svg class="pieza-svg" viewBox="0 0 40 28" aria-hidden="true">
+          <g transform="translate(20,15) scale(${sc}) translate(-20,-15)">
+            <path d="M16,15 L11,10 L8,11 M20,15 L20,9 L17,8 M24,15 L29,10 L32,11" fill="none" stroke="${color}" stroke-width="1.5"/>
+            <path d="M16,16 L11,21 L8,20 M20,16 L20,22 L23,23 M24,16 L29,21 L32,20" fill="none" stroke="${color}" stroke-width="1.5"/>
+            <path d="M28,13 L33,9 M28,16 L33,20" fill="none" stroke="${color}" stroke-width="1.4"/>
+            <ellipse cx="11" cy="15" rx="5.5" ry="4" fill="${color}"/>
+            <ellipse cx="19.5" cy="15" rx="4.5" ry="2.5" fill="${color}"/>
+            <circle cx="26.5" cy="15" r="3" fill="${color}"/>
+            ${extra}
+          </g>
+        </svg>
+      `;
+    }
+
+    function cargarEggs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CLAVE_EGGS) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarEggs() {
+      try { localStorage.setItem(CLAVE_EGGS, JSON.stringify(eggsDesbloqueados)); } catch {}
+    }
+
+    function desbloquearEgg(id) {
+      if (!eggsDesbloqueados.includes(id)) {
+        eggsDesbloqueados.push(id);
+        guardarEggs();
+      }
+      renderEggsJugador();
+    }
+
+    function renderEggsJugador() {
+      const tieneAjedrez = eggsDesbloqueados.includes("ajedrez");
+      const tieneGenerala = eggsDesbloqueados.includes("generala");
+      seccionEasterEggsJugador.style.display = (tieneAjedrez || tieneGenerala) ? "block" : "none";
+      botonesEasterEggsJugador.innerHTML = "";
+
+      if (tieneAjedrez) {
+        const btnAje = document.createElement("button");
+        btnAje.type = "button";
+        btnAje.className = ajedrezActivo ? "primario" : "";
+        btnAje.textContent = "♟️ Abrir Ajedrez de Géneros";
+        btnAje.addEventListener("click", () => {
+          ajedrezActivo = !ajedrezActivo;
+          renderAjedrez();
+          renderEggsJugador();
+        });
+        botonesEasterEggsJugador.appendChild(btnAje);
+      }
+
+      if (tieneGenerala) {
+        const btnGen = document.createElement("button");
+        btnGen.type = "button";
+        btnGen.textContent = "👑 Ver ficha Generala";
+        btnGen.addEventListener("click", () => {
+          inputFiltro.value = "generala";
+          render();
+          listaCartas.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        botonesEasterEggsJugador.appendChild(btnGen);
+      }
+    }
+
+    function crearPiezaPorGenero(bando, genero) {
+      const asp = ASPECTOS_POR_GENERO[genero] || ASPECTOS_POR_GENERO.Pheidole;
+      return {
+        bando,
+        genero,
+        sigla: asp.sigla,
+        icono: asp.icono,
+        rol: asp.rol,
+        movimiento: asp.movimiento,
+        escala: asp.escala,
+        detalle: asp.detalle
+      };
+    }
+
+    function dentroTablero(r, c) {
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
+    }
+
+    function obtenerMovimientosValidos(grid, r, c) {
+      const pieza = grid[r][c];
+      if (!pieza) return [];
+      const validas = [];
+      const esEnemiga = (rr, cc) => grid[rr][cc] && grid[rr][cc].bando !== pieza.bando;
+      const esVacia = (rr, cc) => !grid[rr][cc];
+
+      if (pieza.movimiento === "peon") {
+        const dir = pieza.bando === "a" ? -1 : 1;
+        const filaInicio = pieza.bando === "a" ? 6 : 1;
+        const nr1 = r + dir;
+        if (dentroTablero(nr1, c) && esVacia(nr1, c)) {
+          validas.push({ r: nr1, c });
+          const nr2 = r + dir * 2;
+          if (r === filaInicio && dentroTablero(nr2, c) && esVacia(nr2, c)) {
+            validas.push({ r: nr2, c });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (dentroTablero(nr1, nc) && esEnemiga(nr1, nc)) {
+            validas.push({ r: nr1, c: nc });
+          }
+        }
+        return validas;
+      }
+
+      if (pieza.movimiento === "caballo") {
+        const saltos = [
+          [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+          [1, -2], [1, 2], [2, -1], [2, 1]
+        ];
+        for (const [dr, dc] of saltos) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (dentroTablero(nr, nc) && (esVacia(nr, nc) || esEnemiga(nr, nc))) {
+            validas.push({ r: nr, c: nc });
+          }
+        }
+        return validas;
+      }
+
+      if (pieza.movimiento === "rey") {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (dentroTablero(nr, nc) && (esVacia(nr, nc) || esEnemiga(nr, nc))) {
+              validas.push({ r: nr, c: nc });
+            }
+          }
+        }
+        return validas;
+      }
+
+      const dirs = [];
+      if (pieza.movimiento === "torre" || pieza.movimiento === "dama") {
+        dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+      }
+      if (pieza.movimiento === "alfil" || pieza.movimiento === "dama") {
+        dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+      }
+
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr;
+        let nc = c + dc;
+        while (dentroTablero(nr, nc)) {
+          if (esVacia(nr, nc)) {
+            validas.push({ r: nr, c: nc });
+          } else {
+            if (esEnemiga(nr, nc)) validas.push({ r: nr, c: nc });
+            break;
+          }
+          nr += dr;
+          nc += dc;
+        }
+      }
+      return validas;
+    }
+
+    function crearTableroInicial() {
+      const filaAtras = (bando) => [
+        crearPiezaPorGenero(bando, "Formica"),
+        crearPiezaPorGenero(bando, "Odontomachus"),
+        crearPiezaPorGenero(bando, "Linepithema"),
+        crearPiezaPorGenero(bando, "Pogonomyrmex"),
+        crearPiezaPorGenero(bando, "Camponotus"),
+        crearPiezaPorGenero(bando, "Temnothorax"),
+        crearPiezaPorGenero(bando, "Myrmica"),
+        crearPiezaPorGenero(bando, "Lasius")
+      ];
+      const filaObreras = (bando, genero) => Array.from({ length: 8 }, () => crearPiezaPorGenero(bando, genero));
+
+      const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
+      grid[0] = filaAtras("b");
+      grid[1] = filaObreras("b", "Solenopsis");
+      grid[6] = filaObreras("a", "Pheidole");
+      grid[7] = filaAtras("a");
+      return grid;
+    }
+
+    function renderAjedrez() {
+      seccionAjedrez.style.display = ajedrezActivo ? "block" : "none";
+      if (!ajedrezActivo) return;
+
+      const baseTurno = turnoAjedrez === "a"
+        ? "Turno de Colonia Verde."
+        : "Turno de Colonia Naranja.";
+      estadoAjedrez.textContent = mensajeAjedrez ? `${baseTurno} ${mensajeAjedrez}` : `${baseTurno} Cada pieza usa un género distinto de Formicidae.`;
+
+      const movsValidos = seleccionAjedrez
+        ? obtenerMovimientosValidos(tableroAjedrezEstado, seleccionAjedrez.r, seleccionAjedrez.c)
+        : [];
+      const setValidos = new Set(movsValidos.map((m) => `${m.r},${m.c}`));
+
+      tableroAjedrezEl.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const esClara = (r + c) % 2 === 0;
+          const pieza = tableroAjedrezEstado[r][c];
+          const estaSel = seleccionAjedrez && seleccionAjedrez.r === r && seleccionAjedrez.c === c;
+          const esValida = setValidos.has(`${r},${c}`);
+          const esCaptura = esValida && pieza && pieza.bando !== turnoAjedrez;
+          btn.className = `casilla ${esClara ? "clara" : "oscura"}${pieza ? ` bando-${pieza.bando}` : ""}${estaSel ? " seleccionada" : ""}${esValida ? (esCaptura ? " valida-captura" : " valida") : ""}`;
+          btn.title = pieza ? `${pieza.genero} · ${pieza.rol}` : `Casilla ${r + 1},${c + 1}`;
+
+          if (pieza) {
+            btn.innerHTML = `${svgPiezaHormiga(pieza)}<span class="pieza-genero">${esc(pieza.genero)}</span>`;
+          } else {
+            btn.textContent = esValida ? "•" : "·";
+          }
+
+          btn.addEventListener("click", () => {
+            if (!seleccionAjedrez) {
+              if (!pieza || pieza.bando !== turnoAjedrez) return;
+              seleccionAjedrez = { r, c };
+              selectGeneroAjedrez.value = pieza.genero;
+              mensajeAjedrez = `${pieza.genero} (${pieza.rol}) seleccionada.`;
+              renderAjedrez();
+              return;
+            }
+            if (seleccionAjedrez.r === r && seleccionAjedrez.c === c) {
+              seleccionAjedrez = null;
+              mensajeAjedrez = "";
+              renderAjedrez();
+              return;
+            }
+            if (pieza && pieza.bando === turnoAjedrez) {
+              seleccionAjedrez = { r, c };
+              selectGeneroAjedrez.value = pieza.genero;
+              mensajeAjedrez = `${pieza.genero} (${pieza.rol}) seleccionada.`;
+              renderAjedrez();
+              return;
+            }
+            if (!setValidos.has(`${r},${c}`)) {
+              mensajeAjedrez = "Movimiento inválido para ese género.";
+              renderAjedrez();
+              return;
+            }
+
+            let origen = tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c];
+            const objetivo = tableroAjedrezEstado[r][c];
+            let corono = false;
+
+            if (origen.movimiento === "peon" && ((origen.bando === "a" && r === 0) || (origen.bando === "b" && r === 7))) {
+              origen = crearPiezaPorGenero(origen.bando, "Pogonomyrmex");
+              corono = true;
+            }
+
+            tableroAjedrezEstado[r][c] = origen;
+            tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c] = null;
+            seleccionAjedrez = null;
+
+            if (objetivo && objetivo.movimiento === "rey") {
+              mensajeAjedrez = `¡${origen.genero} capturó a la Generala rival! Fin de la partida.`;
+            } else if (corono) {
+              mensajeAjedrez = `¡Obrera coronó a género Pogonomyrmex (Mayor cosechadora)!`;
+            } else if (objetivo) {
+              mensajeAjedrez = `${origen.genero} capturó a ${objetivo.genero}.`;
+            } else {
+              mensajeAjedrez = `${origen.genero} avanzó.`;
+            }
+
+            turnoAjedrez = turnoAjedrez === "a" ? "b" : "a";
+            renderAjedrez();
+          });
+
+          tableroAjedrezEl.appendChild(btn);
+        }
+      }
+    }
+
+    btnAplicarGeneroPieza.addEventListener("click", () => {
+      if (!seleccionAjedrez) {
+        mensajeAjedrez = "Primero toca una pieza en el tablero.";
+        renderAjedrez();
+        return;
+      }
+      const actual = tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c];
+      if (!actual) return;
+      const genElegido = selectGeneroAjedrez.value;
+      tableroAjedrezEstado[seleccionAjedrez.r][seleccionAjedrez.c] = crearPiezaPorGenero(actual.bando, genElegido);
+      mensajeAjedrez = `Pieza actualizada a género ${genElegido}.`;
+      renderAjedrez();
+    });
+
+    btnAplicarGeneroBando.addEventListener("click", () => {
+      const genElegido = selectGeneroAjedrez.value;
+      let cambiadas = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = tableroAjedrezEstado[r][c];
+          if (p && p.bando === turnoAjedrez) {
+            tableroAjedrezEstado[r][c] = crearPiezaPorGenero(p.bando, genElegido);
+            cambiadas += 1;
+          }
+        }
+      }
+      seleccionAjedrez = null;
+      mensajeAjedrez = `Se aplicó el género ${genElegido} a ${cambiadas} piezas del turno actual.`;
+      renderAjedrez();
+    });
+
+    function activarAjedrezDesdeFiltro() {
+      desbloquearEgg("ajedrez");
+      ajedrezActivo = true;
+      renderAjedrez();
+      seccionAjedrez.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    tituloApp.addEventListener("click", () => {
+      clicsTitulo += 1;
+      if (clicsTitulo >= 5) {
+        clicsTitulo = 0;
+        desbloquearEgg("generala");
+        inputFiltro.value = "generala";
+        setMsg("✨ Easter egg desbloqueado y guardado: ficha secreta de Generala.", "ok");
+        render();
+      }
+    });
+
+    btnReiniciarAjedrez.addEventListener("click", () => {
+      tableroAjedrezEstado = crearTableroInicial();
+      turnoAjedrez = "a";
+      seleccionAjedrez = null;
+      mensajeAjedrez = "Tablero reiniciado.";
+      renderAjedrez();
+    });
+
+    btnCerrarAjedrez.addEventListener("click", () => {
+      ajedrezActivo = false;
+      renderAjedrez();
+      renderEggsJugador();
+    });
 
     function esc(v) {
       return String(v ?? "")
@@ -780,21 +1309,6 @@
       try { localStorage.setItem(CLAVE_FICHAS, JSON.stringify(fichas)); } catch {}
     }
 
-    function cargarCompetitivas() {
-      try {
-        const raw = localStorage.getItem(CLAVE_COMP);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch {}
-      return [];
-    }
-
-    function guardarCompetitivas() {
-      try { localStorage.setItem(CLAVE_COMP, JSON.stringify(fichasCompetitivas)); } catch {}
-    }
-
     function cargarSesion() {
       try {
         const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
@@ -823,9 +1337,8 @@
     }
 
     function actualizarOpcionesGenero() {
-      const coleccionActiva = modoActual === "competitivo" ? fichasCompetitivas : fichas;
       const setGeneros = new Set(GENEROS.map(([g]) => g));
-      for (const item of coleccionActiva) {
+      for (const item of fichas) {
         const g = obtenerGenero(item.especie);
         if (g && !g.includes("#")) setGeneros.add(g);
       }
@@ -883,50 +1396,21 @@
       };
     }
 
-    function sumarUnoCompetitivo() {
-      if (fichasCompetitivas.length >= META) {
-        setMsg("Ya llegaste a las 22.000 especies.", "ok");
-        return;
-      }
-      const autor = identidad.apodo || "JugadorMirme";
-      if (tieneInsulto(autor)) {
-        setMsg("Apodo no permitido.", "error");
-        return;
-      }
-      const item = crearSoloNombre(fichasCompetitivas.length, autor);
-      fichasCompetitivas.unshift(item);
-      guardarCompetitivas();
-      setMsg(`Agregaste "${item.especie}" en Modo Competitivo (${fichasCompetitivas.length.toLocaleString("es-CL")} / 22.000).`, "ok");
-      render();
-    }
-
     function generarCantidad(cantidad) {
-      if (modoActual === "competitivo") {
-        setMsg("La generación automática está deshabilitada en Modo Competitivo.", "error");
-        return;
-      }
-
       const autor = identidad.apodo || "MaquinaMirme";
       if (tieneInsulto(autor)) {
         setMsg("Apodo no permitido.", "error");
         return;
       }
 
-      const faltan = Math.max(0, META - fichas.length);
-      const crear = Math.min(cantidad, faltan);
-      if (crear <= 0) {
-        setMsg("Ya llegaste a las 22.000 especies.", "ok");
-        return;
-      }
-
       const lote = [];
-      for (let i = 0; i < crear; i++) {
+      for (let i = 0; i < cantidad; i++) {
         lote.push(generarFichaLote(fichas.length + i, autor));
       }
 
       fichas.unshift(...lote);
       guardarFichas();
-      setMsg(`Se generaron ${crear.toLocaleString("es-CL")} especies (total en enciclopedia: ${fichas.length.toLocaleString("es-CL")} / 22.000).`, "ok");
+      setMsg(`Se generaron ${cantidad.toLocaleString("es-CL")} especies (total en enciclopedia: ${fichas.length.toLocaleString("es-CL")}).`, "ok");
       render();
     }
 
@@ -938,9 +1422,18 @@
         return;
       }
 
-      const baseConsulta = fichas.concat(fichasCompetitivas);
+      if (q.includes("generala")) {
+        desbloquearEgg("generala");
+        respuestaPregunta.innerHTML = `
+          <p>✨ <strong>Easter egg guardado:</strong> ${esc(FICHA_EASTER_EGG.info)}</p>
+          <p>🪽 <strong>Vuelo nupcial:</strong> ${esc(FICHA_EASTER_EGG.vueloNupcial)}</p>
+          <p>🏡 <strong>Nido:</strong> ${esc(FICHA_EASTER_EGG.nido)}</p>
+        `;
+        return;
+      }
+
       const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
-      const fichasMatch = baseConsulta.filter((f) => {
+      const fichasMatch = fichas.filter((f) => {
         const cuerpo = norm(`${f.especie || ""} ${f.subfamilia || ""} ${f.info || ""} ${f.alimentacion || ""} ${f.vueloNupcial || ""} ${f.ubicacion || ""} ${f.nido || ""}`);
         return tokens.some((tk) => cuerpo.includes(tk));
       });
@@ -972,34 +1465,11 @@
       respuestaPregunta.innerHTML = salida.join("");
     }
 
-    function cambiarModo(nuevo) {
-      modoActual = nuevo;
-      const esComp = nuevo === "competitivo";
-      tabEnciclopedia.classList.toggle("activo", !esComp);
-      tabCompetitivo.classList.toggle("activo", esComp);
-      vistaEnciclopedia.style.display = esComp ? "none" : "block";
-      vistaCompetitivo.style.display = esComp ? "block" : "none";
-      filaManualEspecie.style.display = esComp ? "none" : "flex";
-      filaGeneracionLote.style.display = esComp ? "none" : "flex";
-      avisoCompetitivoBloqueado.style.display = esComp ? "block" : "none";
-      subtituloSeccion.textContent = esComp
-        ? "Modo Competitivo: suma de a 1 nombre hacia 22.000 especies, consultas y ranking"
-        : "Enciclopedia: fichas completas, fotos y preguntas de mirmecología";
-      render();
-    }
-
     function esDeOtro(item) {
       if (!item || !item.apodo) return false;
       if (identidad.apodo) return norm(item.apodo) !== norm(identidad.apodo);
       return norm(item.apodo) !== "archivomirmeco" && norm(item.apodo) !== "maquinamirme";
     }
-
-    function registrarConsultaCompetitiva() {
-      if (modoActual === "competitivo") consultasCompetitivas += 1;
-    }
-
-    tabEnciclopedia.addEventListener("click", () => cambiarModo("enciclopedia"));
-    tabCompetitivo.addEventListener("click", () => cambiarModo("competitivo"));
 
     chipsPreguntas.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1047,6 +1517,7 @@
 
       identidad = { correo, apodo };
       guardarSesion(identidad);
+      if (!inputAutorOpinion.value.trim()) inputAutorOpinion.value = apodo;
       setMsg(`Identidad vinculada como "${apodo}".`, "ok");
       render();
     });
@@ -1060,12 +1531,16 @@
 
     selectGenero.addEventListener("change", () => {
       generoSeleccionado = selectGenero.value;
-      if (modoActual === "competitivo" && generoSeleccionado) consultasCompetitivas += 1;
       render();
     });
 
     btnBuscar.addEventListener("click", () => {
-      registrarConsultaCompetitiva();
+      if (norm(inputFiltro.value).includes("ajedrez")) {
+        activarAjedrezDesdeFiltro();
+      }
+      if (norm(inputFiltro.value).includes("generala")) {
+        desbloquearEgg("generala");
+      }
       render();
     });
 
@@ -1074,16 +1549,15 @@
       generoSeleccionado = "";
       selectGenero.value = "";
       soloOtros = false;
+      ajedrezActivo = false;
       btnFiltroOtros.classList.remove("activo");
       btnFiltroOtros.textContent = "Ver: Solo otros jugadores";
+      renderAjedrez();
+      renderEggsJugador();
       render();
     });
 
     btnAgregarEspecie.addEventListener("click", async () => {
-      if (modoActual === "competitivo") {
-        setMsg("En Modo Competitivo no se añaden especies manuales.", "error");
-        return;
-      }
       const especie = inputEspecie.value.trim();
       if (!especie) {
         inputEspecie.focus();
@@ -1139,19 +1613,8 @@
       render();
     });
 
-    btnSumarUnoComp.addEventListener("click", sumarUnoCompetitivo);
     btnGen100.addEventListener("click", () => generarCantidad(100));
     btnGen1000.addEventListener("click", () => generarCantidad(1000));
-    btnGen22000.addEventListener("click", () => generarCantidad(META));
-
-    btnReiniciarComp.addEventListener("click", () => {
-      fichasCompetitivas = [];
-      consultasCompetitivas = 0;
-      estadoTopComp.textContent = "Top oficial disponible al llegar a 22.000 especies.";
-      guardarCompetitivas();
-      setMsg("Modo Competitivo reiniciado desde 0.", "ok");
-      render();
-    });
 
     btnGuardarEndpoint.addEventListener("click", () => {
       const url = inputEndpoint.value.trim();
@@ -1176,7 +1639,7 @@
         const data = await r.json();
         const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
         fichas = lista.filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo));
-        correlativo = obtenerSiguienteCorrelativo(fichas.concat(fichasCompetitivas));
+        correlativo = obtenerSiguienteCorrelativo(fichas);
         guardarFichas();
         setMsg(`Sincronizado (${fichas.length} especies).`, "ok");
       } catch (err) {
@@ -1188,52 +1651,34 @@
     btnSincronizar.addEventListener("click", sincronizarNube);
 
     inputFiltro.addEventListener("input", () => {
-      if (modoActual === "competitivo" && inputFiltro.value.trim()) {
-        clearTimeout(timerConsulta);
-        timerConsulta = setTimeout(() => {
-          consultasCompetitivas += 1;
-          render();
-        }, 350);
+      const val = norm(inputFiltro.value);
+      if (val.includes("ajedrez")) {
+        desbloquearEgg("ajedrez");
+        ajedrezActivo = true;
+        renderAjedrez();
+      }
+      if (val.includes("generala")) {
+        desbloquearEgg("generala");
       }
       render();
     });
 
     inputFiltro.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        registrarConsultaCompetitiva();
-        render();
+      const val = norm(inputFiltro.value);
+      if (e.key === "Enter" && val.includes("ajedrez")) {
+        activarAjedrezDesdeFiltro();
       }
-    });
-
-    btnRegistrarTop.addEventListener("click", () => {
-      if (fichasCompetitivas.length < META || !identidad.apodo) return;
-      estadoTopComp.textContent = `🏆 Top oficial registrado para ${identidad.apodo} (${fichasCompetitivas.length.toLocaleString("es-CL")} especies · ${consultasCompetitivas} consultas).`;
-    });
-
-    listaCartas.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-ir-enciclopedia]");
-      if (!btn) return;
-      soloOtros = false;
-      btnFiltroOtros.classList.remove("activo");
-      btnFiltroOtros.textContent = "Ver: Solo otros jugadores";
-      cambiarModo("enciclopedia");
+      if (e.key === "Enter" && val.includes("generala")) {
+        desbloquearEgg("generala");
+      }
+      render();
     });
 
     function render() {
       actualizarOpcionesGenero();
-
-      const totalComp = fichasCompetitivas.length;
-      const faltanComp = Math.max(0, META - totalComp);
-      const pctComp = Math.min(100, Math.round((totalComp / META) * 100));
-      const metaLista = totalComp >= META;
-
-      estadoMetaComp.textContent = `Descubiertas: ${totalComp.toLocaleString("es-CL")} / 22.000 (${pctComp}%) · Faltan: ${faltanComp.toLocaleString("es-CL")}`;
-      contadorConsultas.textContent = `Consultas competitivas: ${consultasCompetitivas}`;
-      barraRelleno.style.width = `${pctComp}%`;
-      barraRelleno.classList.toggle("completa", metaLista);
-      btnSumarUnoComp.disabled = metaLista;
-      btnRegistrarTop.disabled = !metaLista || !identidad.apodo;
-      btnRegistrarTop.textContent = metaLista ? "Registrar en Top oficial" : `Faltan ${faltanComp.toLocaleString("es-CL")} para Top oficial`;
+      renderEggsJugador();
+      renderAjedrez();
+      renderOpiniones();
 
       const otros = fichas.filter(esDeOtro);
       listaOtros.textContent = "";
@@ -1249,51 +1694,25 @@
         });
       }
 
-      const conteoComp = new Map();
-      for (const item of fichasCompetitivas) {
-        const k = norm(item.apodo);
-        if (!conteoComp.has(k)) conteoComp.set(k, { apodo: item.apodo, cantidad: 0 });
-        conteoComp.get(k).cantidad += 1;
-      }
-
-      const ranking = Array.from(conteoComp.values()).sort((a, b) => b.cantidad - a.cantidad);
-      cuerpoTabla.textContent = "";
-      if (ranking.length === 0) {
-        cuerpoTabla.innerHTML = `<tr><td colspan="5" class="sub">Modo competitivo en 0: usa "+1 especie (solo nombre)" para sumar de a uno.</td></tr>`;
-      } else {
-        ranking.forEach((f, i) => {
-          const faltanJugador = Math.max(0, META - f.cantidad);
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>#${i + 1}</td>
-            <td><strong>${esc(f.apodo)}</strong></td>
-            <td>${f.cantidad.toLocaleString("es-CL")}</td>
-            <td>${faltanJugador.toLocaleString("es-CL")}</td>
-            <td>${consultasCompetitivas}</td>
-          `;
-          cuerpoTabla.appendChild(tr);
-        });
-      }
-
-      const baseActual = modoActual === "competitivo" ? fichasCompetitivas : fichas;
       const q = norm(inputFiltro.value);
       const genFiltro = norm(generoSeleccionado);
+      const incluirEasterEgg = q.includes("generala");
+      const listaConEgg = incluirEasterEgg ? [FICHA_EASTER_EGG].concat(fichas) : fichas;
 
       const coincideFiltro = (item) => {
+        if (item === FICHA_EASTER_EGG) return true;
         if (genFiltro && norm(obtenerGenero(item.especie)) !== genFiltro) return false;
         if (!q) return true;
         const gen = obtenerGenero(item.especie);
         return norm(`${item.especie} ${gen} ${item.subfamilia || ""} ${item.info || ""} ${item.alimentacion || ""} ${item.vueloNupcial || ""} ${item.ubicacion || ""} ${item.nido || ""} ${item.apodo || ""}`).includes(q);
       };
 
-      const filtradas = baseActual.filter((item) => {
+      const filtradas = listaConEgg.filter((item) => {
         if (soloOtros && !esDeOtro(item)) return false;
         return coincideFiltro(item);
       });
 
-      const hayEnEnciclopedia = modoActual === "competitivo" && fichas.some(coincideFiltro);
-
-      contadorMostradas.textContent = `Mostrando ${filtradas.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
+      contadorMostradas.textContent = `Mostrando ${filtradas.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (enciclopedia: ${fichas.length.toLocaleString("es-CL")})`;
 
       if (filtradas.length > UMBRAL_ADVERTENCIA) {
         advertenciaRendimiento.style.display = "block";
@@ -1305,41 +1724,28 @@
 
       listaCartas.textContent = "";
       if (filtradas.length === 0) {
-        const avisoExtra = hayEnEnciclopedia
-          ? `<div style="margin-top:8px;"><button type="button" class="primario" data-ir-enciclopedia="1">Ver ficha en Enciclopedia</button></div>`
-          : "";
-        listaCartas.innerHTML = `<div class="carta"><div class="sub">${modoActual === "competitivo" ? (hayEnEnciclopedia ? "Esa especie está en Enciclopedia, no en tu lista competitiva actual." : "El Modo Competitivo está en 0. Usa '+1 especie (solo nombre)' para empezar.") : (soloOtros ? "No hay coincidencias con 'Solo otros jugadores'. Prueba limpiando filtros." : "No hay especies que coincidan con tu búsqueda o género.")}</div>${avisoExtra}</div>`;
+        listaCartas.innerHTML = `<div class="carta"><div class="sub">${soloOtros ? "No hay coincidencias con 'Solo otros jugadores'. Prueba limpiando filtros." : "No hay especies que coincidan con tu búsqueda o género."}</div></div>`;
         return;
       }
 
       const fragment = document.createDocumentFragment();
-      filtradas.forEach((item, idx) => {
+      filtradas.forEach((item) => {
         const card = document.createElement("article");
         card.className = "carta";
 
-        const cuerpoCarta = modoActual === "enciclopedia"
-          ? `
-            <p class="dato">ℹ️ ${esc(item.info || "")}</p>
-            <p class="dato">🍽️ Alimentación: ${esc(item.alimentacion || "")}</p>
-            <p class="dato">🪽 Vuelo nupcial: ${esc(item.vueloNupcial || "")}</p>
-            <p class="dato">📍 Ubicación: ${esc(item.ubicacion || "")}</p>
-            <p class="dato">🏡 Nido: ${esc(item.nido || "")}</p>
-          `
-          : `
-            <p class="dato">⚔️ Nombre #${idx + 1} · Faltan ${faltanComp.toLocaleString("es-CL")} para 22.000</p>
-          `;
-
         card.innerHTML = `
-          ${modoActual === "enciclopedia" ? `<canvas class="lienzo-especie" width="320" height="170"></canvas>` : ""}
+          <canvas class="lienzo-especie" width="320" height="170"></canvas>
           <div class="especie">${esc(item.especie)}</div>
           <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
-          ${cuerpoCarta}
+          <p class="dato">ℹ️ ${esc(item.info || "")}</p>
+          <p class="dato">🍽️ Alimentación: ${esc(item.alimentacion || "")}</p>
+          <p class="dato">🪽 Vuelo nupcial: ${esc(item.vueloNupcial || "")}</p>
+          <p class="dato">📍 Ubicación: ${esc(item.ubicacion || "")}</p>
+          <p class="dato">🏡 Nido: ${esc(item.nido || "")}</p>
           <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
         `;
 
-        if (modoActual === "enciclopedia") {
-          dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
-        }
+        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
         fragment.appendChild(card);
       });
       listaCartas.appendChild(fragment);
