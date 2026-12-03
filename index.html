@@ -246,13 +246,13 @@
       gap: 6px;
     }
 
-    .foto-especie {
+    .lienzo-especie {
       width: 100%;
-      height: 175px;
-      object-fit: cover;
+      height: 170px;
+      display: block;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #1f2530;
     }
 
     .especie {
@@ -289,7 +289,7 @@
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
+        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, ilustraciones y preguntas de mirmecología</p>
       </div>
       <div class="selector-modo" role="tablist" aria-label="Elegir modo">
         <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
@@ -386,7 +386,6 @@
         <input id="inputUbicacion" type="text" placeholder="Ubicación" />
         <input id="inputNido" type="text" placeholder="Nido / notas" />
         <button id="btnAgregarEspecie" type="button" class="primario">Guardar especie</button>
-        <button id="btnCargarFotosWiki" type="button">Buscar fotos en Wiki</button>
       </div>
       <div class="fila">
         <button id="btnGen100" type="button">+100 especies</button>
@@ -403,11 +402,11 @@
   <script>
     const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v12";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v12";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v12";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v12";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v12";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v13";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v13";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v13";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v13";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v13";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -465,22 +464,6 @@
 
     const MAPA_SUBFAMILIA = Object.fromEntries(GENEROS.map(([g, sf]) => [g.toLowerCase(), sf]));
 
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function svgRespaldo(nombre, subfamilia = "Formicidae") {
-      const seguro = esc(nombre || "Hormiga");
-      const subSegura = esc(subfamilia || "Formicidae");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#171b22"/><rect x="14" y="14" width="372" height="192" rx="12" fill="#1f2530" stroke="#2a3140"/><circle cx="200" cy="70" r="24" fill="#ff6a00" opacity="0.18"/><text x="200" y="77" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="24" font-weight="700" text-anchor="middle">🐜</text><text x="200" y="122" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" font-weight="700" text-anchor="middle">${seguro}</text><text x="200" y="148" fill="#9aa5b8" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">${subSegura}</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
     const FICHAS_INICIALES = [
       {
         especie: "Camponotus chilensis",
@@ -490,8 +473,6 @@
         vueloNupcial: "Primavera y comienzos de verano en días templados.",
         ubicacion: "Chile (centro y sur) y sectores limítrofes de Argentina.",
         nido: "Madera en descomposición, cortezas, grietas o bajo piedras y tierra húmeda.",
-        foto: svgRespaldo("Camponotus chilensis", "Formicinae"),
-        fotoReal: false,
         apodo: "ArchivoMirmeco"
       },
       {
@@ -502,8 +483,6 @@
         vueloNupcial: "Primavera a verano en jornadas soleadas.",
         ubicacion: "Chile central y norte chico, cerros y matorrales.",
         nido: "Bajo piedras, suelos compactados o cavidades protegidas.",
-        foto: svgRespaldo("Camponotus morosus", "Formicinae"),
-        fotoReal: false,
         apodo: "ArchivoMirmeco"
       },
       {
@@ -514,8 +493,6 @@
         vueloNupcial: "Primavera/verano, a menudo dentro del nido o en vuelos discretos.",
         ubicacion: "Zonas templadas, jardines, valles y sectores urbanos.",
         nido: "Nidos superficiales bajo maceteros, piedras, hojarasca o grietas.",
-        foto: svgRespaldo("Linepithema humile", "Dolichoderinae"),
-        fotoReal: false,
         apodo: "ArchivoMirmeco"
       },
       {
@@ -526,8 +503,6 @@
         vueloNupcial: "Primavera a verano en días cálidos y secos.",
         ubicacion: "Chile central y norte, laderas y matorral.",
         nido: "Hormigueros en suelo o bajo piedras con cámaras secas y húmedas.",
-        foto: svgRespaldo("Pogonomyrmex bispinosus", "Myrmicinae"),
-        fotoReal: false,
         apodo: "ArchivoMirmeco"
       },
       {
@@ -538,8 +513,6 @@
         vueloNupcial: "Primavera y verano en jornadas templadas.",
         ubicacion: "Valles centrales, zonas agrícolas y áreas urbanas de Chile.",
         nido: "Galerías en tierra o bajo piedras con humedad media.",
-        foto: svgRespaldo("Solenopsis gayi", "Myrmicinae"),
-        fotoReal: false,
         apodo: "ArchivoMirmeco"
       }
     ];
@@ -596,7 +569,6 @@
     const inputUbicacion = document.getElementById("inputUbicacion");
     const inputNido = document.getElementById("inputNido");
     const btnAgregarEspecie = document.getElementById("btnAgregarEspecie");
-    const btnCargarFotosWiki = document.getElementById("btnCargarFotosWiki");
     const btnGen100 = document.getElementById("btnGen100");
     const btnGen1000 = document.getElementById("btnGen1000");
     const btnGen22000 = document.getElementById("btnGen22000");
@@ -607,6 +579,15 @@
     inputEndpoint.value = endpointUrl;
     if (identidad.correo) inputCorreo.value = identidad.correo;
     if (identidad.apodo) inputApodo.value = identidad.apodo;
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function norm(v) {
       return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -620,6 +601,83 @@
     function setMsg(texto, tipo = "") {
       msgEstado.textContent = texto;
       msgEstado.className = tipo ? `mensaje ${tipo}` : "mensaje";
+    }
+
+    function dibujarIlustracion(canvas, especie, subfamilia) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#1a202b";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#2b3344";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(6, 6, w - 12, h - 12);
+
+      // Silueta simple de hormiga en el centro superior
+      ctx.save();
+      ctx.translate(w / 2, 58);
+      ctx.strokeStyle = "#ff8c3b";
+      ctx.fillStyle = "#ff6a00";
+      ctx.lineWidth = 2.5;
+
+      // Patas (3 pares)
+      const patas = [-14, 0, 14];
+      patas.forEach((px, i) => {
+        const dir = i === 1 ? 1.3 : 1;
+        ctx.beginPath();
+        ctx.moveTo(px, 2);
+        ctx.lineTo(px - 10, -14 * dir);
+        ctx.lineTo(px - 20, -6);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(px, 2);
+        ctx.lineTo(px - 10, 16 * dir);
+        ctx.lineTo(px - 22, 22);
+        ctx.stroke();
+      });
+
+      // Antenas
+      ctx.beginPath();
+      ctx.moveTo(22, -2);
+      ctx.lineTo(36, -15);
+      ctx.lineTo(45, -10);
+      ctx.moveTo(22, 2);
+      ctx.lineTo(36, 15);
+      ctx.lineTo(45, 10);
+      ctx.stroke();
+
+      // Gáster
+      ctx.beginPath();
+      ctx.ellipse(-28, 0, 15, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pecíolo y tórax
+      ctx.beginPath();
+      ctx.ellipse(-4, 0, 12, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza
+      ctx.beginPath();
+      ctx.ellipse(17, 0, 8, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Etiquetas de especie y subfamilia
+      ctx.fillStyle = "#f3f6fa";
+      ctx.font = "italic bold 16px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(especie || "Hormiga"), w / 2, 114, w - 28);
+
+      ctx.fillStyle = "#ff8c3b";
+      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.fillText(String(subfamilia || "Formicidae"), w / 2, 136, w - 28);
     }
 
     function obtenerSiguienteCorrelativo(lista) {
@@ -639,13 +697,7 @@
         const raw = localStorage.getItem(CLAVE_FICHAS);
         if (raw) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) {
-            return arr.map((f) => ({
-              ...f,
-              foto: f.foto || svgRespaldo(f.especie, f.subfamilia),
-              fotoReal: Boolean(f.fotoReal)
-            }));
-          }
+          if (Array.isArray(arr) && arr.length > 0) return arr;
         }
       } catch {}
       return FICHAS_INICIALES.map((x) => ({ ...x }));
@@ -660,13 +712,7 @@
         const raw = localStorage.getItem(CLAVE_COMP);
         if (raw) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            return arr.map((f) => ({
-              ...f,
-              foto: f.foto || svgRespaldo(f.especie, f.subfamilia),
-              fotoReal: Boolean(f.fotoReal)
-            }));
-          }
+          if (Array.isArray(arr)) return arr;
         }
       } catch {}
       return [];
@@ -727,86 +773,22 @@
       }
     }
 
-    async function buscarWiki(termino, lang) {
-      try {
-        const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termino)}`);
-        if (!r.ok) return null;
-        const d = await r.json();
-        if (!d || d.type === "disambiguation") return null;
-        const foto = d.thumbnail?.source || d.originalimage?.source || "";
-        const info = d.extract ? String(d.extract).trim() : "";
-        if (!foto && !info) return null;
-        return { info, foto };
-      } catch {
-        return null;
-      }
-    }
-
-    async function obtenerDatosEspecie(especie, subfamilia = "Formicidae") {
+    async function buscarResumenWiki(especie) {
       const gen = obtenerGenero(especie).replace(/#.*$/, "").trim();
-      const especieLimpia = especie.replace(/#\d+\s*$/, "").trim();
-      const intentos = [
-        [especieLimpia, "es"],
-        [especieLimpia, "en"],
-        [gen, "es"],
-        [gen, "en"],
-        ["Formicidae", "es"],
-        ["Formicidae", "en"]
-      ];
-      const respaldo = svgRespaldo(especie, subfamilia);
-
-      let mejorInfo = `Ficha de ${especie} registrada en Mirmenciclopedia.`;
+      const limpia = especie.replace(/#\d+\s*$/, "").trim();
+      const intentos = [[limpia, "es"], [limpia, "en"], [gen, "es"], [gen, "en"]];
       for (const [term, lang] of intentos) {
         if (!term) continue;
-        const res = await buscarWiki(term, lang);
-        if (res) {
-          if (res.info && mejorInfo.startsWith("Ficha de ")) {
-            mejorInfo = res.info;
+        try {
+          const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d && d.extract && d.type !== "disambiguation") {
+            return String(d.extract).trim();
           }
-          if (res.foto) {
-            return { foto: res.foto, info: res.info || mejorInfo, fotoReal: true };
-          }
-        }
+        } catch {}
       }
-
-      return { foto: respaldo, info: mejorInfo, fotoReal: false };
-    }
-
-    async function cargarFotosFaltantes() {
-      const destino = modoActual === "competitivo" ? fichasCompetitivas : fichas;
-      const sinFotoReal = destino.filter((f) => !f.fotoReal).slice(0, 25);
-      if (sinFotoReal.length === 0) {
-        setMsg("Todas las fichas visibles ya tienen foto real o intento registrado.", "ok");
-        return;
-      }
-
-      btnCargarFotosWiki.disabled = true;
-      setMsg(`Buscando fotos reales en Wikipedia para ${sinFotoReal.length} especies...`);
-
-      let actualizadas = 0;
-      for (const item of sinFotoReal) {
-        const datos = await obtenerDatosEspecie(item.especie, item.subfamilia);
-        if (datos.fotoReal && datos.foto) {
-          item.foto = datos.foto;
-          item.fotoReal = true;
-          if (datos.info && item.info && item.info.length < 110) {
-            item.info = datos.info;
-          }
-          actualizadas += 1;
-        }
-      }
-
-      if (modoActual === "competitivo") guardarCompetitivas();
-      else guardarFichas();
-
-      btnCargarFotosWiki.disabled = false;
-      setMsg(
-        actualizadas > 0
-          ? `Se cargaron ${actualizadas} fotos reales desde Wikipedia.`
-          : "No se encontraron fotos nuevas en Wikipedia para esas fichas; se mantiene la imagen de respaldo.",
-        actualizadas > 0 ? "ok" : ""
-      );
-      render();
+      return `Ficha de ${especie} registrada en Mirmenciclopedia.`;
     }
 
     function generarFichaLote(indice, autor) {
@@ -822,8 +804,6 @@
         vueloNupcial: "Primavera a verano en días templados.",
         ubicacion: "Zonas templadas y matorrales.",
         nido: "Cámaras con gradiente de humedad.",
-        foto: svgRespaldo(nombre, sf),
-        fotoReal: false,
         apodo: autor
       };
     }
@@ -907,7 +887,7 @@
       vistaCompetitivo.style.display = esComp ? "block" : "none";
       subtituloSeccion.textContent = esComp
         ? "Modo Competitivo: comienza desde cero hacia 22.000 especies, consultas y ranking"
-        : "Enciclopedia: fichas completas, fotos y preguntas de mirmecología";
+        : "Enciclopedia: fichas completas, ilustraciones y preguntas de mirmecología";
       render();
     }
 
@@ -1002,8 +982,6 @@
       render();
     });
 
-    btnCargarFotosWiki.addEventListener("click", cargarFotosFaltantes);
-
     btnAgregarEspecie.addEventListener("click", async () => {
       const especie = inputEspecie.value.trim();
       if (!especie) {
@@ -1021,15 +999,13 @@
 
       btnAgregarEspecie.disabled = true;
       const subfamilia = inputSubfamilia.value.trim() || inferirSubfamilia(especie);
-      setMsg(`Buscando información y foto de "${especie}"...`);
+      setMsg(`Guardando "${especie}"...`);
 
-      const web = await obtenerDatosEspecie(especie, subfamilia);
+      const info = await buscarResumenWiki(especie);
       const nueva = {
         especie,
         subfamilia,
-        info: web.info,
-        foto: web.foto || svgRespaldo(especie, subfamilia),
-        fotoReal: Boolean(web.fotoReal),
+        info,
         alimentacion: inputAlimentacion.value.trim() || "Omnívora: azúcares, melaza e insectos.",
         vueloNupcial: inputVuelo.value.trim() || "Primavera a verano en días templados.",
         ubicacion: inputUbicacion.value.trim() || "Por confirmar.",
@@ -1102,9 +1078,7 @@
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const data = await r.json();
         const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
-        fichas = lista
-          .filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo))
-          .map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie, f.subfamilia), fotoReal: Boolean(f.fotoReal) }));
+        fichas = lista.filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo));
         correlativo = obtenerSiguienteCorrelativo(fichas.concat(fichasCompetitivas));
         guardarFichas();
         setMsg(`Sincronizado (${fichas.length} especies).`, "ok");
@@ -1226,7 +1200,6 @@
       filtradas.forEach((item, idx) => {
         const card = document.createElement("article");
         card.className = "carta";
-        const imgSrc = item.foto || svgRespaldo(item.especie, item.subfamilia);
 
         const cuerpoCarta = modoActual === "enciclopedia"
           ? `
@@ -1242,20 +1215,14 @@
           `;
 
         card.innerHTML = `
-          <img class="foto-especie" src="${esc(imgSrc)}" alt="Foto de ${esc(item.especie)}" loading="lazy" />
+          <canvas class="lienzo-especie" width="320" height="170"></canvas>
           <div class="especie">${esc(item.especie)}</div>
           <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
           ${cuerpoCarta}
           <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
         `;
 
-        const imgEl = card.querySelector("img");
-        if (imgEl) {
-          imgEl.addEventListener("error", () => {
-            imgEl.src = svgRespaldo(item.especie, item.subfamilia);
-          }, { once: true });
-        }
-
+        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
         fragment.appendChild(card);
       });
       listaCartas.appendChild(fragment);
