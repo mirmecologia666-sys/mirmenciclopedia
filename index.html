@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mirmenciclopedia — Enciclopedia y Modo Competitivo Separados</title>
+  <title>Mirmenciclopedia</title>
   <style>
     :root {
       --bg: #0f1217;
@@ -17,7 +17,9 @@
       --ok: #2ecc71;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -38,18 +40,18 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       color: var(--accent);
     }
 
     .subtitulo {
-      margin: 0;
+      margin: 2px 0 0;
       color: var(--muted);
       font-size: 0.9rem;
     }
@@ -63,7 +65,7 @@
       border-radius: 10px;
     }
 
-    .panel, .maquina, .qa-box {
+    .bloque {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -71,52 +73,14 @@
       margin-bottom: 14px;
     }
 
-    .qa-titulo {
+    .titulo-bloque {
       margin: 0 0 8px;
-      font-size: 0.98rem;
+      font-size: 1rem;
       color: var(--accent);
       font-weight: 700;
     }
 
-    .chips-preguntas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .chip-p {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .chip-p:hover {
-      border-color: var(--accent);
-    }
-
-    .respuesta-qa {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      color: #e6ecf5;
-    }
-
-    .respuesta-qa p {
-      margin: 0 0 6px;
-    }
-
-    .respuesta-qa p:last-child {
-      margin-bottom: 0;
-    }
-
-    .fila-controles {
+    .fila {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -124,7 +88,14 @@
       margin-bottom: 10px;
     }
 
-    input[type="text"], input[type="email"], input[type="url"], input[type="search"] {
+    .fila:last-child {
+      margin-bottom: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="search"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -162,15 +133,58 @@
       font-weight: 700;
     }
 
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .respuesta {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .respuesta p {
+      margin: 0 0 6px;
+    }
+
+    .respuesta p:last-child {
+      margin-bottom: 0;
+    }
+
     .mensaje {
       font-size: 0.85rem;
       color: var(--muted);
       min-height: 1.2em;
-      margin-bottom: 8px;
     }
 
-    .mensaje.error { color: #ff8a80; font-weight: 600; }
-    .mensaje.ok { color: #8ef5b8; font-weight: 600; }
+    .mensaje.error {
+      color: #ff8a80;
+      font-weight: 600;
+    }
+
+    .mensaje.ok {
+      color: #8ef5b8;
+      font-weight: 600;
+    }
 
     .barra-meta {
       width: 100%;
@@ -194,7 +208,7 @@
     }
 
     .feed-otros {
-      margin-top: 10px;
+      margin-top: 12px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
@@ -217,7 +231,8 @@
       margin-top: 10px;
     }
 
-    th, td {
+    th,
+    td {
       padding: 8px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
@@ -270,6 +285,12 @@
       font-weight: 600;
     }
 
+    .dato {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #d6dde8;
+    }
+
     .descubridor {
       font-size: 0.84rem;
       color: #8ef5b8;
@@ -281,12 +302,6 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
-
-    .dato {
-      margin: 0;
-      font-size: 0.84rem;
-      color: #d6dde8;
-    }
   </style>
 </head>
 <body>
@@ -294,55 +309,56 @@
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Modo Enciclopedia: fichas completas, preguntas de mirmecología y descubrimientos reales</p>
+        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas y preguntas de mirmecología</p>
       </div>
-      <div class="selector-modo" role="tablist" aria-label="Elegir sección">
+      <div class="selector-modo" role="tablist" aria-label="Elegir modo">
         <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
         <button id="tabCompetitivo" type="button">⚔️ Modo Competitivo</button>
       </div>
     </header>
 
-    <section id="bloqueEnciclopedia" class="qa-box" aria-label="Enciclopedia y preguntas sobre hormigas">
-      <div class="qa-titulo">💬 Pregunta sobre hormigas y mirmecología</div>
-      <div class="chips-preguntas" id="chipsPreguntas">
-        <button type="button" class="chip-p" data-p="¿Cómo fundan colonia las reinas?">Fundación de colonia</button>
-        <button type="button" class="chip-p" data-p="¿Cómo funcionan las feromonas y rastros?">Feromonas y rastros</button>
-        <button type="button" class="chip-p" data-p="¿Cuáles son las etapas de la cría?">Etapas de la cría</button>
-        <button type="button" class="chip-p" data-p="¿Qué comen las Camponotus chilensis?">Dieta Camponotus</button>
-        <button type="button" class="chip-p" data-p="¿Cómo manejan humedad y defensa?">Humedad y defensa</button>
+    <section id="vistaEnciclopedia" class="bloque">
+      <h2 class="titulo-bloque">💬 Preguntas sobre hormigas y mirmecología</h2>
+      <div class="chips" id="chipsPreguntas">
+        <button type="button" class="chip" data-p="¿Cómo fundan colonia las reinas?">Fundación de colonia</button>
+        <button type="button" class="chip" data-p="¿Cómo funcionan las feromonas y rastros?">Feromonas y rastros</button>
+        <button type="button" class="chip" data-p="¿Cuáles son las etapas de la cría?">Etapas de la cría</button>
+        <button type="button" class="chip" data-p="¿Qué comen las Camponotus chilensis?">Dieta Camponotus</button>
+        <button type="button" class="chip" data-p="¿Cómo manejan humedad y defensa?">Humedad y defensa</button>
       </div>
-      <div class="fila-controles" style="margin-bottom:8px;">
+      <div class="fila">
         <input
           id="inputPregunta"
           type="text"
-          placeholder="Ej: ¿cómo fundan colonia las reinas?, ¿qué comen las cosechadoras?, ¿cómo es el vuelo nupcial?"
+          placeholder="Escribe tu pregunta sobre hormigas o especies..."
           style="flex: 1; min-width: 240px;"
         />
         <button id="btnResponderPregunta" type="button" class="primario">Responder</button>
       </div>
-      <div id="respuestaPregunta" class="respuesta-qa">
-        <p>Escribe una pregunta o pulsa uno de los temas rápidos para consultar mirmecología y tus fichas guardadas.</p>
+      <div id="respuestaPregunta" class="respuesta">
+        <p>Escribe una pregunta o toca un tema rápido para ver la respuesta.</p>
       </div>
 
       <div class="feed-otros">
-        <strong>🤝 Descubrimientos reales de otros jugadores en la enciclopedia:</strong>
+        <strong>🤝 Descubrimientos de otros jugadores:</strong>
         <ul id="listaOtros"></ul>
       </div>
     </section>
 
-    <section id="bloqueCompetitivo" class="panel" style="display:none;" aria-label="Modo Competitivo">
-      <div class="fila-controles" style="justify-content:space-between; margin-bottom:4px;">
+    <section id="vistaCompetitivo" class="bloque" style="display: none;">
+      <h2 class="titulo-bloque">⚔️ Meta Competitiva (22.000 especies)</h2>
+      <div class="fila" style="justify-content: space-between;">
         <strong id="estadoMetaComp">Descubiertas: 0 / 22.000 · Faltan: 22.000</strong>
         <span id="contadorConsultas" class="sub">Consultas competitivas: 0</span>
       </div>
       <div class="barra-meta">
         <div id="barraRelleno" class="barra-relleno"></div>
       </div>
-      <div class="fila-controles">
+      <div class="fila">
         <button id="btnRegistrarTop" type="button" class="primario" disabled>
           Faltan 22.000 para Top oficial
         </button>
-        <span id="estadoTopComp" class="sub">Top oficial pendiente (se anuncia al llegar a 22.000 especies descubiertas).</span>
+        <span id="estadoTopComp" class="sub">Top oficial disponible al llegar a 22.000 especies.</span>
       </div>
 
       <table>
@@ -351,7 +367,7 @@
             <th>#</th>
             <th>Jugador</th>
             <th>Descubiertas</th>
-            <th>Faltan para 22.000</th>
+            <th>Faltan</th>
             <th>Consultas</th>
           </tr>
         </thead>
@@ -359,47 +375,43 @@
       </table>
     </section>
 
-    <section class="panel">
-      <div class="fila-controles">
+    <section class="bloque">
+      <div class="fila">
         <input
           id="inputEndpoint"
           type="url"
-          placeholder="URL de base compartida (ej: https://.../descubrimientos.json)"
-          style="flex: 1; min-width: 250px;"
+          placeholder="URL de base compartida (opcional)"
+          style="flex: 1; min-width: 240px;"
         />
-        <button id="btnGuardarEndpoint" type="button">Conectar base real</button>
-        <button id="btnSincronizar" type="button" class="primario">Actualizar desde la nube</button>
+        <button id="btnGuardarEndpoint" type="button">Conectar base</button>
+        <button id="btnSincronizar" type="button" class="primario">Sincronizar</button>
       </div>
-
-      <div class="fila-controles">
-        <input id="inputCorreo" type="email" placeholder="Tu correo (ej: tu@correo.cl)" />
-        <input id="inputApodo" type="text" placeholder="Tu apodo único (sin insultos)" maxlength="24" />
+      <div class="fila">
+        <input id="inputCorreo" type="email" placeholder="Tu correo" />
+        <input id="inputApodo" type="text" placeholder="Tu apodo" maxlength="24" />
         <button id="btnVincular" type="button">Vincular identidad</button>
         <button id="btnFiltroOtros" type="button">Ver: Solo otros jugadores</button>
       </div>
-
-      <div id="msgEstado" class="mensaje">
-        10 fichas iniciales listas. Usa la máquina abajo para crear una especie o generar lotes hasta las 22.000.
-      </div>
+      <div id="msgEstado" class="mensaje">Listo para usar.</div>
     </section>
 
-    <section class="maquina">
-      <div class="fila-controles">
-        <input id="inputEspecie" type="text" placeholder="Especie (ej: Camponotus chilensis)" style="flex:1; min-width:210px;" />
+    <section class="bloque">
+      <h2 class="titulo-bloque">🤖 Máquina de especies</h2>
+      <div class="fila">
+        <input id="inputEspecie" type="text" placeholder="Especie (ej: Camponotus chilensis)" style="flex: 1; min-width: 200px;" />
         <input id="inputSubfamilia" type="text" placeholder="Subfamilia (opcional)" />
-        <input id="inputAlimentacion" type="text" placeholder="Cómo comen (melaza, insectos, semillas...)" />
-        <input id="inputVuelo" type="text" placeholder="Vuelo nupcial (época y clima)" />
-        <input id="inputUbicacion" type="text" placeholder="Ubicación / hábitat" />
-        <input id="inputNido" type="text" placeholder="Nido / tamaño / notas" />
-        <input id="inputFiltro" type="search" placeholder="Buscar especie, dieta, nido o jugador..." />
-        <button id="btnAgregarEspecie" type="button" class="primario">Investigar y guardar</button>
+        <input id="inputAlimentacion" type="text" placeholder="Alimentación" />
+        <input id="inputVuelo" type="text" placeholder="Vuelo nupcial" />
+        <input id="inputUbicacion" type="text" placeholder="Ubicación" />
+        <input id="inputNido" type="text" placeholder="Nido / notas" />
+        <input id="inputFiltro" type="search" placeholder="Buscar..." />
+        <button id="btnAgregarEspecie" type="button" class="primario">Guardar especie</button>
       </div>
-      <div class="fila-controles" style="margin-bottom:0;">
-        <span class="sub"><strong>🤖 Máquina automática:</strong></span>
+      <div class="fila">
         <button id="btnGen100" type="button">+100 especies</button>
         <button id="btnGen1000" type="button">+1.000 especies</button>
         <button id="btnGen22000" type="button" class="primario">Completar hasta 22.000</button>
-        <span id="contadorMostradas" class="sub">Mostrando hasta 30 cartas en pantalla</span>
+        <span id="contadorMostradas" class="sub">Mostrando hasta 30 cartas</span>
       </div>
     </section>
 
@@ -408,137 +420,72 @@
 
   <script>
     const META = 22000;
-    const LIMITE_DOM_CARTAS = 30;
-    const CLAVE_LOCAL = "mirmenciclopedia_fichas_completas_v5";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_url_v1";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v1";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_activa_v1";
+    const LIMITE_CARTAS = 30;
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v6";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v6";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v6";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v6";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const FICHAS_INICIALES = [
       {
         especie: "Camponotus chilensis",
         subfamilia: "Formicinae",
-        info: "Hormiga carpintera grande de color negro brillante con pilosidad dorada en el gáster. Obreras y soldados de gran tamaño facilitan observar su conducta y organización en la colonia.",
-        alimentacion: "Omnívora: soluciones azucaradas, melaza de pulgones/áfidos, néctar y presas o insectos frescos.",
-        vueloNupcial: "Primavera y comienzos de verano, tras jornadas templadas y lluvias recientes.",
-        ubicacion: "Chile (centro y sur, zonas boscosas, quebradas y precordillera) y sectores limítrofes de Argentina.",
-        nido: "Madera en descomposición, cortezas, grietas o bajo piedras y tierra húmeda; desarrollo de cría moderado y calmado.",
+        info: "Hormiga carpintera grande de color negro brillante con pilosidad dorada en el gáster.",
+        alimentacion: "Omnívora: líquidos azucarados, melaza, néctar e insectos.",
+        vueloNupcial: "Primavera y comienzos de verano en días templados.",
+        ubicacion: "Chile (centro y sur) y sectores limítrofes de Argentina.",
+        nido: "Madera en descomposición, cortezas, grietas o bajo piedras y tierra húmeda.",
         foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:00:00.000Z"
+        apodo: "ArchivoMirmeco"
       },
       {
         especie: "Camponotus morosus",
         subfamilia: "Formicinae",
-        info: "Especie nativa chilena muy observada en campo abierto y zonas pedregosas; presenta polimorfismo en obreras y buena resistencia a cambios térmicos estacionales.",
-        alimentacion: "Omnívora: líquidos azucarados, melaza, pequeños artrópodos y materia orgánica.",
-        vueloNupcial: "Primavera a verano en días soleados y sin viento fuerte.",
-        ubicacion: "Chile central y norte chico, cerros, matorrales y sectores rocosos.",
-        nido: "Bajo piedras, suelos compactados o cavidades protegidas con humedad moderada.",
+        info: "Especie nativa chilena frecuente en zonas abiertas y pedregosas con obreras polimórficas.",
+        alimentacion: "Omnívora: soluciones azucaradas, melaza y pequeños artrópodos.",
+        vueloNupcial: "Primavera a verano en jornadas soleadas.",
+        ubicacion: "Chile central y norte chico, cerros y matorrales.",
+        nido: "Bajo piedras, suelos compactados o cavidades protegidas.",
         foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:05:00.000Z"
+        apodo: "ArchivoMirmeco"
       },
       {
         especie: "Linepithema humile",
         subfamilia: "Dolichoderinae",
-        info: "Conocida como hormiga argentina; obreras pequeñas, rápidas y muy activas que forman senderos organizados y colonias con múltiples reinas.",
-        alimentacion: "Omnívora y muy atraída por azúcares, melaza de hemípteros y restos proteicos o insectos.",
-        vueloNupcial: "A menudo el apareamiento ocurre dentro del nido o en vuelos discretos de primavera/verano.",
-        ubicacion: "Amplia distribución en zonas templadas, jardines, zonas urbanas y valles de Chile y el mundo.",
-        nido: "Nidos superficiales y cambiantes bajo maceteros, piedras, hojarasca o grietas húmedas.",
+        info: "Hormiga argentina pequeña y muy activa, habitual en colonias poligínicas.",
+        alimentacion: "Omnívora: azúcares, melaza e insectos.",
+        vueloNupcial: "Primavera/verano, a menudo dentro del nido o en vuelos discretos.",
+        ubicacion: "Zonas templadas, jardines, valles y sectores urbanos.",
+        nido: "Nidos superficiales bajo maceteros, piedras, hojarasca o grietas.",
         foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:10:00.000Z"
+        apodo: "ArchivoMirmeco"
       },
       {
         especie: "Pogonomyrmex bispinosus",
         subfamilia: "Myrmicinae",
-        info: "Hormiga cosechadora robusta de zonas abiertas y secas; recolecta semillas y presenta comportamiento defensivo marcado.",
-        alimentacion: "Granívora cosechadora: semillas recolectadas y almacenadas, complementadas con insectos.",
+        info: "Hormiga cosechadora robusta de zonas abiertas y secas.",
+        alimentacion: "Granívora: semillas almacenadas e insectos complementarios.",
         vueloNupcial: "Primavera a verano en días cálidos y secos.",
-        ubicacion: "Chile central y norte, laderas asoleadas, matorral y estepa.",
-        nido: "Hormigueros en suelo abierto o bajo piedras con cámaras secas para semillas y zonas más húmedas para cría.",
+        ubicacion: "Chile central y norte, laderas y matorral.",
+        nido: "Hormigueros en suelo o bajo piedras con cámaras secas y húmedas.",
         foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:15:00.000Z"
+        apodo: "ArchivoMirmeco"
       },
       {
         especie: "Solenopsis gayi",
         subfamilia: "Myrmicinae",
-        info: "Especie pequeña de tonos rojizos/ámbar muy habitual en suelos agrícolas, jardines y bordes de caminos en Chile.",
-        alimentacion: "Omnívora: melaza, néctar, pequeños insectos y materia orgánica.",
+        info: "Hormiga pequeña de tonos rojizos o ámbar común en suelos y jardines.",
+        alimentacion: "Omnívora: melaza, néctar y pequeños insectos.",
         vueloNupcial: "Primavera y verano en jornadas templadas.",
-        ubicacion: "Chile (valles centrales, zonas agrícolas y áreas urbanas).",
-        nido: "Galerías en suelo franco, bajo piedras o raíces con humedad media.",
+        ubicacion: "Valles centrales, zonas agrícolas y áreas urbanas de Chile.",
+        nido: "Galerías en tierra o bajo piedras con humedad media.",
         foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:20:00.000Z"
-      },
-      {
-        especie: "Brachymyrmex sp.",
-        subfamilia: "Formicinae",
-        info: "Hormigas diminutas de la subfamilia Formicinae con colonias frecuentes en suelo húmedo, macetas o hojarasca.",
-        alimentacion: "Melaza, líquidos azucarados y microartrópodos.",
-        vueloNupcial: "Primavera a verano en días cálidos.",
-        ubicacion: "Zonas templadas y húmedas, jardines y bordes de vegetación.",
-        nido: "Pequeñas cámaras bajo piedras, macetas o corteza húmeda.",
-        foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:25:00.000Z"
-      },
-      {
-        especie: "Pheidole pallidula",
-        subfamilia: "Myrmicinae",
-        info: "Especie con marcado dimorfismo entre obreras menores y mayores de cabeza grande (soldados) encargadas de triturar semillas o defender.",
-        alimentacion: "Omnívora y granívora: semillas, néctar, dulces e insectos.",
-        vueloNupcial: "Finales de primavera a verano tras calor y humedad.",
-        ubicacion: "Regiones mediterráneas y templadas, suelos arenosos o pedregosos.",
-        nido: "Suelo abierto, bordes de senderos o bajo piedras.",
-        foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:30:00.000Z"
-      },
-      {
-        especie: "Messor barbarus",
-        subfamilia: "Myrmicinae",
-        info: "Hormiga cosechadora clásica de gran tamaño en castas mayores, conocida por formar graneros internos de semillas y columnas de forrajeo.",
-        alimentacion: "Principalmente granívora (semillas), con aporte proteico ocasional de insectos.",
-        vueloNupcial: "Otoño o primavera según clima y lluvias.",
-        ubicacion: "Praderas, laderas y zonas abiertas con vegetación herbácea.",
-        nido: "Sistemas profundos en tierra con cámaras secas de acopio y cámaras de cría.",
-        foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:35:00.000Z"
-      },
-      {
-        especie: "Atta cephalotes",
-        subfamilia: "Myrmicinae",
-        info: "Hormiga cortadora de hojas de colonias grandes y complejas; las obreras cortan fragmentos vegetales para cultivar su hongo simbiótico.",
-        alimentacion: "Fungívora: cultiva un hongo especializado usando trozos de hojas y flores frescas.",
-        vueloNupcial: "Época lluviosa/cálida con vuelos masivos de alados.",
-        ubicacion: "Bosques tropicales y subtropicales de América.",
-        nido: "Grandes nidos subterráneos con múltiples cámaras de cultivo fúngico y ventilación.",
-        foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:40:00.000Z"
-      },
-      {
-        especie: "Odontomachus bauri",
-        subfamilia: "Ponerinae",
-        info: "Conocida como hormiga mandíbula-trampa por el cierre rápido de sus mandíbulas alargadas para capturar presas o impulsarse.",
-        alimentacion: "Depredadora y omnívora: captura artrópodos vivos y consume néctar o secreciones dulces.",
-        vueloNupcial: "Temporadas cálidas y húmedas.",
-        ubicacion: "Zonas tropicales y subtropicales, hojarasca y bosques.",
-        nido: "Bajo troncos caídos, raíces, hojarasca o suelo húmedo.",
-        foto: "",
-        apodo: "ArchivoMirmeco",
-        fecha: "2026-12-01T10:45:00.000Z"
+        apodo: "ArchivoMirmeco"
       }
     ];
 
-    const GENEROS_GENERADOR = [
+    const GENEROS = [
       ["Camponotus", "Formicinae"],
       ["Pheidole", "Myrmicinae"],
       ["Temnothorax", "Myrmicinae"],
@@ -557,661 +504,27 @@
       ["Odontomachus", "Ponerinae"]
     ];
 
-    const EPITETOS_GENERADOR = [
+    const EPITETOS = [
       "australis", "borealis", "montana", "silvestris", "campestris",
       "nigra", "rufa", "flavipes", "pallida", "cursor",
       "punctata", "striata", "bicolor", "gracilis", "robusta",
       "humilis", "arboricola", "terricola", "saxicola", "pratensis"
     ];
 
-    const CONOCIMIENTO_MIRME = [
+    const TEMAS_MIRME = [
       {
-        temas: ["comer", "comen", "alimentacion", "dieta", "melaza", "nectar", "proteina", "trofalaxia", "semilla", "semillas"],
-        respuesta: "Las colonias equilibran carbohidratos (néctar, melaza de pulgones o líquidos azucarados, que dan energía a obreras y forrajeo) y proteínas (insectos o semillas, necesarias para las larvas y los huevos de la reina). En muchas especies las obreras reparten alimento líquido boca a boca mediante trofalaxia."
+        claves: ["comer", "comen", "alimentacion", "dieta", "melaza", "nectar", "proteina", "trofalaxia", "semilla"],
+        texto: "Las colonias combinan azúcares/néctar/melaza para energía de obreras y proteínas/semillas para larvas y reina; muchas reparten alimento por trofalaxia."
       },
       {
-        temas: ["vuelo", "nupcial", "alados", "reina", "reinas", "macho", "machos", "apareamiento", "princesa"],
-        respuesta: "Durante el vuelo nupcial salen machos y princesas aladas cuando coinciden temperatura favorable, humedad adecuada y calma de viento. Tras fecundarse, la reina suele desprenderse de las alas y busca un refugio seguro para iniciar el nido."
+        claves: ["vuelo", "nupcial", "alados", "reina", "reinas", "macho", "apareamiento"],
+        texto: "El vuelo nupcial reúne alados en días con buena temperatura, humedad y poco viento; tras fecundarse, la reina pierde las alas y busca refugio."
       },
       {
-        temas: ["fundan", "fundacion", "colonia", "claustral", "semiclaustral", "iniciar"],
-        respuesta: "En la fundación claustral la reina se encierra y alimenta a su primera tanda de larvas usando reservas de su cuerpo y músculos alares; en la semiclaustral sale a forrajear alimento para las primeras larvas. En especies poligínicas pueden colaborar varias reinas al inicio."
+        claves: ["fundan", "fundacion", "colonia", "claustral", "semiclaustral"],
+        texto: "En fundación claustral la reina alimenta a las primeras larvas con reservas corporales; en semiclaustral sale a buscar comida para ellas."
       },
       {
-        temas: ["feromonas", "rastro", "rastros", "comunicacion", "quimica", "olor", "sendero"],
-        respuesta: "Las hormigas se comunican sobre todo por señales químicas (feromonas) y contacto antenal. Usan feromonas de rastro para guiar a otras obreras hacia comida o agua, feromonas de alarma ante amenazas y reconocimiento colonial por perfil cuticular."
+        claves: ["feromonas", "rastro", "rastros", "comunicacion", "quimica"],
+        texto: "Se orientan y comunican mediante feromonas (de rastro, alarma y reconocimiento) y contacto antenal."
       },
-      {
-        temas: ["cria", "huevo", "huevos", "larva", "larvas", "pupa", "pupas", "capullo", "desarrollo"],
-        respuesta: "El desarrollo pasa por huevo, larva (etapa móvil que se alimenta y crece) y pupa (que en géneros como Camponotus suele ir dentro de un capullo de seda y en otros queda desnuda). Las obreras mueven la cría entre cámaras según temperatura y humedad."
-      },
-      {
-        temas: ["nido", "nidos", "madera", "suelo", "piedra", "piedras", "camara", "camaras", "hormiguero"],
-        respuesta: "El nido está estructurado en cámaras con distintos gradientes de humedad y temperatura. Algunas especies excavan en tierra o bajo piedras, otras anidan en madera húmeda o cortezas, y otras combinan cámaras secas de acopio con zonas húmedas para la cría."
-      },
-      {
-        temas: ["humedad", "temperatura", "calor", "frio", "seco", "microclima"],
-        respuesta: "Mantener un gradiente de humedad es clave: los huevos y larvas jóvenes requieren mayor humedad para no deshidratarse, mientras que ciertos alimentos o semillas necesitan zonas más secas. Las temperaturas extremas aceleran o frenan el metabolismo de la colonia."
-      },
-      {
-        temas: ["defensa", "soldado", "soldados", "mayor", "mandibula", "mandibulas", "aguijon", "acido", "formico"],
-        respuesta: "Para defenderse, las hormigas emplean mandíbulas, mordedura, proyección de sustancias defensivas o aguijón según la subfamilia. Los soldados o obreras mayores aportan mayor fuerza mandibular o bloqueo de entradas."
-      }
-    ];
-
-    const GENERO_A_SUBFAMILIA = Object.fromEntries(
-      GENEROS_GENERADOR.map(([g, sf]) => [g.toLowerCase(), sf])
-    );
-
-    let seccionActual = "enciclopedia"; // "enciclopedia" | "competitivo"
-    let endpointUrl = localStorage.getItem(CLAVE_ENDPOINT) || "";
-    let identidad = cargarSesion();
-    let soloOtros = false;
-    let consultasCompetitivas = 0;
-    let timerConsulta = null;
-    let descubrimientos = cargarLocal();
-    let contadorGeneracion = calcularSiguienteNumero(descubrimientos);
-
-    const tabEnciclopedia = document.getElementById("tabEnciclopedia");
-    const tabCompetitivo = document.getElementById("tabCompetitivo");
-    const subtituloSeccion = document.getElementById("subtituloSeccion");
-    const bloqueEnciclopedia = document.getElementById("bloqueEnciclopedia");
-    const bloqueCompetitivo = document.getElementById("bloqueCompetitivo");
-
-    const chipsPreguntas = Array.from(document.querySelectorAll("#chipsPreguntas .chip-p"));
-    const inputPregunta = document.getElementById("inputPregunta");
-    const btnResponderPregunta = document.getElementById("btnResponderPregunta");
-    const respuestaPregunta = document.getElementById("respuestaPregunta");
-
-    const inputEndpoint = document.getElementById("inputEndpoint");
-    const btnGuardarEndpoint = document.getElementById("btnGuardarEndpoint");
-    const btnSincronizar = document.getElementById("btnSincronizar");
-    const inputCorreo = document.getElementById("inputCorreo");
-    const inputApodo = document.getElementById("inputApodo");
-    const btnVincular = document.getElementById("btnVincular");
-    const btnFiltroOtros = document.getElementById("btnFiltroOtros");
-    const msgEstado = document.getElementById("msgEstado");
-
-    const estadoMetaComp = document.getElementById("estadoMetaComp");
-    const contadorConsultas = document.getElementById("contadorConsultas");
-    const barraRelleno = document.getElementById("barraRelleno");
-    const btnRegistrarTop = document.getElementById("btnRegistrarTop");
-    const estadoTopComp = document.getElementById("estadoTopComp");
-    const cuerpoTabla = document.getElementById("cuerpoTabla");
-    const listaOtros = document.getElementById("listaOtros");
-
-    const inputEspecie = document.getElementById("inputEspecie");
-    const inputSubfamilia = document.getElementById("inputSubfamilia");
-    const inputAlimentacion = document.getElementById("inputAlimentacion");
-    const inputVuelo = document.getElementById("inputVuelo");
-    const inputUbicacion = document.getElementById("inputUbicacion");
-    const inputNido = document.getElementById("inputNido");
-    const inputFiltro = document.getElementById("inputFiltro");
-    const btnAgregarEspecie = document.getElementById("btnAgregarEspecie");
-    const btnGen100 = document.getElementById("btnGen100");
-    const btnGen1000 = document.getElementById("btnGen1000");
-    const btnGen22000 = document.getElementById("btnGen22000");
-    const contadorMostradas = document.getElementById("contadorMostradas");
-    const listaCartas = document.getElementById("listaCartas");
-
-    inputEndpoint.value = endpointUrl;
-    if (identidad.correo) inputCorreo.value = identidad.correo;
-    if (identidad.apodo) inputApodo.value = identidad.apodo;
-
-    function escapeHTML(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function normalizar(str) {
-      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    }
-
-    function tieneInsulto(texto) {
-      const palabras = normalizar(texto).split(/[^a-z0-9]+/).filter(Boolean);
-      return palabras.some((p) => INSULTOS.includes(p));
-    }
-
-    function calcularSiguienteNumero(lista) {
-      let maxNum = 0;
-      for (const item of lista) {
-        if (!item || !item.especie) continue;
-        const m = String(item.especie).match(/#(\d+)\s*$/);
-        if (m) {
-          const n = Number(m[1]);
-          if (Number.isFinite(n) && n > maxNum) maxNum = n;
-        }
-      }
-      return maxNum + 1;
-    }
-
-    function cargarSesion() {
-      try {
-        const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
-        if (s && s.correo && s.apodo && !tieneInsulto(s.apodo)) {
-          return { correo: String(s.correo), apodo: String(s.apodo) };
-        }
-      } catch {}
-      return { correo: "", apodo: "" };
-    }
-
-    function guardarSesion(ses) {
-      try {
-        localStorage.setItem(CLAVE_SESION, JSON.stringify(ses));
-      } catch {}
-    }
-
-    function crearImagenRespaldo(nombre) {
-      const seguro = escapeHTML(nombre || "Hormiga");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="96" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
-    function inferirSubfamilia(especie, textoInfo = "") {
-      const genero = normalizar(especie).split(/\s+/)[0] || "";
-      if (GENERO_A_SUBFAMILIA[genero]) return GENERO_A_SUBFAMILIA[genero];
-      const encontrada = Object.values(GENERO_A_SUBFAMILIA).find((sf) =>
-        normalizar(textoInfo).includes(normalizar(sf))
-      );
-      return encontrada || "Formicidae";
-    }
-
-    function generarFichaAutomatica(idx, autor) {
-      const [genero, subfamilia] = GENEROS_GENERADOR[idx % GENEROS_GENERADOR.length];
-      const epiteto = EPITETOS_GENERADOR[Math.floor(idx / GENEROS_GENERADOR.length) % EPITETOS_GENERADOR.length];
-      const numero = contadorGeneracion++;
-      const especie = `${genero} ${epiteto} #${numero}`;
-
-      return {
-        especie,
-        subfamilia,
-        info: `Ficha generada automáticamente por la máquina (${genero}, subfamilia ${subfamilia}) para ampliar el catálogo de Mirmenciclopedia.`,
-        alimentacion: "Omnívora: soluciones azucaradas, melaza, néctar y pequeños artrópodos.",
-        vueloNupcial: "Primavera a verano en días templados, húmedos y sin viento fuerte.",
-        ubicacion: "Regiones templadas y de matorral / bosque, bajo piedras, hojarasca o suelo.",
-        nido: "Cámaras con gradiente de humedad y temperatura para cría, obreras y forrajeo.",
-        foto: "",
-        apodo: autor,
-        fecha: new Date().toISOString()
-      };
-    }
-
-    function generarLoteEspecies(cantidadDeseada) {
-      const autor = identidad.apodo || "MaquinaMirme";
-      if (tieneInsulto(autor)) {
-        setMsg("Corrige tu apodo antes de generar especies.", "error");
-        return;
-      }
-
-      const espacioRestante = Math.max(0, META - descubrimientos.length);
-      const aCrear = Math.min(cantidadDeseada, espacioRestante);
-      if (aCrear <= 0) {
-        setMsg("Ya alcanzaste las 22.000 especies de la meta.", "ok");
-        return;
-      }
-
-      const nuevas = [];
-      for (let i = 0; i < aCrear; i++) {
-        nuevas.push(generarFichaAutomatica(descubrimientos.length + i, autor));
-      }
-
-      descubrimientos.unshift(...nuevas);
-      guardarLocal();
-      setMsg(`La máquina generó ${aCrear.toLocaleString("es-CL")} especies nuevas (total: ${descubrimientos.length.toLocaleString("es-CL")} / 22.000).`, "ok");
-      render();
-    }
-
-    function responderPreguntaMirmecologia(preguntaRaw) {
-      const pregunta = String(preguntaRaw || "").trim();
-      const q = normalizar(pregunta);
-      if (!q) {
-        respuestaPregunta.innerHTML = "<p>Escribe una pregunta sobre hormigas o alguna especie de tus fichas para responderla.</p>";
-        return;
-      }
-
-      const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
-      const fichasCoincidentes = descubrimientos.filter((item) => {
-        const textoFicha = normalizar(`${item.especie} ${item.subfamilia || ""} ${item.info || ""} ${item.alimentacion || ""} ${item.vueloNupcial || ""} ${item.ubicacion || ""} ${item.nido || ""}`);
-        return tokens.some((tok) => textoFicha.includes(tok));
-      });
-
-      const temasCoincidentes = CONOCIMIENTO_MIRME.filter((bloque) =>
-        bloque.temas.some((clave) => q.includes(normalizar(clave)) || tokens.includes(normalizar(clave)))
-      );
-
-      const partes = [];
-
-      if (fichasCoincidentes.length > 0) {
-        fichasCoincidentes.slice(0, 2).forEach((f) => {
-          partes.push(`<p><strong>Ficha (${escapeHTML(f.especie)} — ${escapeHTML(f.subfamilia || "Formicidae")}):</strong> ${escapeHTML(f.info || "")}</p>`);
-          if (f.alimentacion) partes.push(`<p>🍽️ <strong>Alimentación:</strong> ${escapeHTML(f.alimentacion)}</p>`);
-          if (f.vueloNupcial) partes.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${escapeHTML(f.vueloNupcial)}</p>`);
-          if (f.ubicacion) partes.push(`<p>📍 <strong>Ubicación:</strong> ${escapeHTML(f.ubicacion)}</p>`);
-          if (f.nido) partes.push(`<p>🏡 <strong>Nido y notas:</strong> ${escapeHTML(f.nido)}</p>`);
-        });
-      }
-
-      if (temasCoincidentes.length > 0) {
-        temasCoincidentes.slice(0, 3).forEach((t) => {
-          partes.push(`<p>🔬 <strong>Mirmecología:</strong> ${escapeHTML(t.respuesta)}</p>`);
-        });
-      }
-
-      if (partes.length === 0) {
-        partes.push(
-          `<p>No encontré un dato exacto para "<strong>${escapeHTML(pregunta)}</strong>" en las fichas actuales ni en los temas base. Prueba consultar por <strong>alimentación</strong>, <strong>vuelo nupcial</strong>, <strong>fundación de colonia</strong>, <strong>feromonas</strong>, <strong>cría</strong>, <strong>nidos</strong>, <strong>humedad</strong> o una especie en particular.</p>`
-        );
-      }
-
-      respuestaPregunta.innerHTML = partes.join("");
-    }
-
-    chipsPreguntas.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const p = chip.dataset.p || "";
-        inputPregunta.value = p;
-        responderPreguntaMirmecologia(p);
-      });
-    });
-
-    btnResponderPregunta.addEventListener("click", () => {
-      responderPreguntaMirmecologia(inputPregunta.value);
-    });
-
-    inputPregunta.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        responderPreguntaMirmecologia(inputPregunta.value);
-      }
-    });
-
-    async function buscarResumenWiki(termino, idioma) {
-      try {
-        const url = `https://${idioma}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termino)}`;
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (!data || !data.extract || data.type === "disambiguation") return null;
-        const foto = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || "";
-        return { info: String(data.extract).trim(), foto };
-      } catch {
-        return null;
-      }
-    }
-
-    async function obtenerFotoEInfo(especie) {
-      const genero = (especie.trim().split(/\s+/)[0] || "").trim();
-      const intentos = [
-        [especie, "es"],
-        [especie, "en"],
-        [genero, "es"],
-        [genero, "en"]
-      ];
-
-      let mejorFoto = "";
-      for (const [consulta, lang] of intentos) {
-        if (!consulta) continue;
-        const res = await buscarResumenWiki(consulta, lang);
-        if (res) {
-          if (!mejorFoto && res.foto) mejorFoto = res.foto;
-          return { foto: res.foto || mejorFoto || crearImagenRespaldo(especie), info: res.info };
-        }
-      }
-
-      return {
-        foto: mejorFoto || crearImagenRespaldo(especie),
-        info: `Ficha de ${especie} registrada en Mirmenciclopedia.`
-      };
-    }
-
-    function cargarLocal() {
-      try {
-        const raw = localStorage.getItem(CLAVE_LOCAL);
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch {}
-      return FICHAS_INICIALES.map((x) => ({ ...x }));
-    }
-
-    function guardarLocal() {
-      try {
-        localStorage.setItem(CLAVE_LOCAL, JSON.stringify(descubrimientos));
-      } catch {}
-    }
-
-    function cargarIdentidades() {
-      try {
-        return JSON.parse(localStorage.getItem(CLAVE_IDENTIDADES) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function guardarIdentidades(db) {
-      try {
-        localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db));
-      } catch {}
-    }
-
-    function setMsg(texto, tipo = "") {
-      msgEstado.textContent = texto;
-      msgEstado.className = tipo ? `mensaje ${tipo}` : "mensaje";
-    }
-
-    function esDeOtroJugador(item) {
-      if (!item || !item.apodo) return false;
-      if (identidad.apodo) {
-        return normalizar(item.apodo) !== normalizar(identidad.apodo);
-      }
-      return normalizar(item.apodo) !== "archivomirmeco" && normalizar(item.apodo) !== "maquinamirme";
-    }
-
-    function cambiarSeccion(nueva) {
-      seccionActual = nueva;
-      const esComp = nueva === "competitivo";
-      tabEnciclopedia.classList.toggle("activo", !esComp);
-      tabCompetitivo.classList.toggle("activo", esComp);
-      bloqueEnciclopedia.style.display = esComp ? "none" : "block";
-      bloqueCompetitivo.style.display = esComp ? "block" : "none";
-      subtituloSeccion.textContent = esComp
-        ? "Modo Competitivo: meta de 22.000 especies, consultas, ranking y Top oficial"
-        : "Modo Enciclopedia: fichas completas, preguntas de mirmecología y descubrimientos reales";
-      render();
-    }
-
-    tabEnciclopedia.addEventListener("click", () => cambiarSeccion("enciclopedia"));
-    tabCompetitivo.addEventListener("click", () => cambiarSeccion("competitivo"));
-
-    btnVincular.addEventListener("click", () => {
-      const correo = normalizar(inputCorreo.value);
-      const apodo = inputApodo.value.trim();
-      const apodoClave = normalizar(apodo);
-
-      if (!correo.includes("@") || !correo.includes(".")) {
-        setMsg("Escribe un correo válido.", "error");
-        return;
-      }
-      if (apodo.length < 2) {
-        setMsg("Escribe un apodo de al menos 2 letras.", "error");
-        return;
-      }
-      if (tieneInsulto(apodo)) {
-        setMsg("Ese apodo tiene palabras bloqueadas. Usa otro.", "error");
-        return;
-      }
-
-      const db = cargarIdentidades();
-      db.correoToApodo = db.correoToApodo || {};
-      db.apodoToCorreo = db.apodoToCorreo || {};
-
-      if (db.correoToApodo[correo] && normalizar(db.correoToApodo[correo]) !== apodoClave) {
-        setMsg(`El correo ${correo} ya tiene vinculado el apodo "${db.correoToApodo[correo]}".`, "error");
-        return;
-      }
-      if (db.apodoToCorreo[apodoClave] && db.apodoToCorreo[apodoClave] !== correo) {
-        setMsg(`El apodo "${apodo}" ya pertenece a otro correo.`, "error");
-        return;
-      }
-
-      db.correoToApodo[correo] = apodo;
-      db.apodoToCorreo[apodoClave] = correo;
-      guardarIdentidades(db);
-
-      identidad = { correo, apodo };
-      guardarSesion(identidad);
-      setMsg(`Identidad vinculada como "${apodo}".`, "ok");
-      render();
-    });
-
-    btnFiltroOtros.addEventListener("click", () => {
-      soloOtros = !soloOtros;
-      btnFiltroOtros.classList.toggle("activo", soloOtros);
-      btnFiltroOtros.textContent = soloOtros ? "Viendo: Solo otros jugadores" : "Ver: Solo otros jugadores";
-      render();
-    });
-
-    btnAgregarEspecie.addEventListener("click", async () => {
-      const especie = inputEspecie.value.trim();
-      if (!especie) {
-        inputEspecie.focus();
-        return;
-      }
-      if (!identidad.apodo) {
-        setMsg("Vincula tu correo y apodo antes de guardar.", "error");
-        return;
-      }
-      if (tieneInsulto(identidad.apodo)) {
-        setMsg("Tu apodo tiene palabras bloqueadas.", "error");
-        return;
-      }
-
-      btnAgregarEspecie.disabled = true;
-      setMsg(`Buscando foto e información completa de "${especie}"...`);
-
-      const datosWeb = await obtenerFotoEInfo(especie);
-      const subfamilia = inputSubfamilia.value.trim() || inferirSubfamilia(especie, datosWeb.info);
-      const alimentacion = inputAlimentacion.value.trim() || "Omnívora: melaza, néctar, líquidos dulces e insectos.";
-      const vueloNupcial = inputVuelo.value.trim() || "Primavera a verano en días cálidos y con poca brisa.";
-      const ubicacion = inputUbicacion.value.trim() || "Distribución y hábitat por confirmar en campo.";
-      const nido = inputNido.value.trim() || "Nido subterráneo, bajo piedra o madera según microhábitat.";
-
-      const registro = {
-        especie,
-        subfamilia,
-        info: datosWeb.info,
-        foto: datosWeb.foto,
-        alimentacion,
-        vueloNupcial,
-        ubicacion,
-        nido,
-        apodo: identidad.apodo,
-        fecha: new Date().toISOString()
-      };
-
-      descubrimientos.unshift(registro);
-      guardarLocal();
-      inputEspecie.value = "";
-      inputSubfamilia.value = "";
-      inputAlimentacion.value = "";
-      inputVuelo.value = "";
-      inputUbicacion.value = "";
-      inputNido.value = "";
-
-      if (endpointUrl) {
-        try {
-          await fetch(endpointUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(registro)
-          });
-        } catch {}
-      }
-
-      btnAgregarEspecie.disabled = false;
-      setMsg(`Guardaste la ficha completa de "${especie}" como ${identidad.apodo}.`, "ok");
-      render();
-    });
-
-    btnGen100.addEventListener("click", () => generarLoteEspecies(100));
-    btnGen1000.addEventListener("click", () => generarLoteEspecies(1000));
-    btnGen22000.addEventListener("click", () => generarLoteEspecies(META));
-
-    btnGuardarEndpoint.addEventListener("click", () => {
-      const url = inputEndpoint.value.trim();
-      if (url && !/^https?:\/\//i.test(url)) {
-        setMsg("La URL debe empezar con http:// o https://", "error");
-        return;
-      }
-      endpointUrl = url;
-      localStorage.setItem(CLAVE_ENDPOINT, endpointUrl);
-      if (endpointUrl) {
-        sincronizarDesdeNube();
-      } else {
-        setMsg("Base compartida desconectada.");
-        render();
-      }
-    });
-
-    async function sincronizarDesdeNube() {
-      if (!endpointUrl) {
-        setMsg("No hay URL de base compartida configurada.", "error");
-        return;
-      }
-      try {
-        const res = await fetch(endpointUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
-        descubrimientos = lista.filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo));
-        contadorGeneracion = calcularSiguienteNumero(descubrimientos);
-        guardarLocal();
-        setMsg(`Sincronizado (${descubrimientos.length} registros).`, "ok");
-      } catch (err) {
-        setMsg(`Error al sincronizar (${err.message}).`, "error");
-      }
-      render();
-    }
-
-    btnSincronizar.addEventListener("click", sincronizarDesdeNube);
-
-    inputFiltro.addEventListener("input", () => {
-      if (seccionActual === "competitivo" && inputFiltro.value.trim()) {
-        clearTimeout(timerConsulta);
-        timerConsulta = setTimeout(() => {
-          consultasCompetitivas += 1;
-          render();
-        }, 400);
-      }
-      render();
-    });
-
-    btnRegistrarTop.addEventListener("click", () => {
-      if (descubrimientos.length < META || !identidad.apodo) return;
-      estadoTopComp.textContent = `🏆 Top oficial registrado para ${identidad.apodo} (${descubrimientos.length.toLocaleString("es-CL")} especies · ${consultasCompetitivas} consultas).`;
-    });
-
-    function render() {
-      const total = descubrimientos.length;
-      const faltanGlobal = Math.max(0, META - total);
-      const pct = Math.min(100, Math.round((total / META) * 100));
-      const metaLista = total >= META;
-
-      estadoMetaComp.textContent = `Descubiertas: ${total.toLocaleString("es-CL")} / 22.000 (${pct}%) · Faltan: ${faltanGlobal.toLocaleString("es-CL")}`;
-      contadorConsultas.textContent = `Consultas competitivas: ${consultasCompetitivas}`;
-      barraRelleno.style.width = `${pct}%`;
-      barraRelleno.classList.toggle("completa", metaLista);
-      btnRegistrarTop.disabled = !metaLista || !identidad.apodo;
-      btnRegistrarTop.textContent = metaLista ? "Registrar en Top oficial" : `Faltan ${faltanGlobal.toLocaleString("es-CL")} para Top oficial`;
-
-      const otros = descubrimientos.filter(esDeOtroJugador);
-      listaOtros.textContent = "";
-      if (otros.length === 0) {
-        const li = document.createElement("li");
-        li.textContent = endpointUrl
-          ? "No hay descubrimientos de otros jugadores registrados en la base compartida."
-          : "No hay otros jugadores conectados (conecta una base compartida para ver descubrimientos de otras personas).";
-        listaOtros.appendChild(li);
-      } else {
-        otros.slice(0, 10).forEach((item) => {
-          const li = document.createElement("li");
-          li.textContent = `${item.especie} (${item.subfamilia || "Formicidae"}) — descubierta por ${item.apodo}`;
-          listaOtros.appendChild(li);
-        });
-      }
-
-      const conteo = new Map();
-      for (const item of descubrimientos) {
-        const key = normalizar(item.apodo);
-        if (!conteo.has(key)) {
-          conteo.set(key, { apodo: item.apodo, cantidad: 0 });
-        }
-        conteo.get(key).cantidad += 1;
-      }
-
-      const ranking = Array.from(conteo.values()).sort((a, b) => b.cantidad - a.cantidad);
-      cuerpoTabla.textContent = "";
-      if (ranking.length === 0) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td colspan="5" style="color:var(--muted);">Sin jugadores registrados aún.</td>`;
-        cuerpoTabla.appendChild(tr);
-      } else {
-        ranking.forEach((fila, idx) => {
-          const faltan = Math.max(0, META - fila.cantidad);
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>#${idx + 1}</td>
-            <td><strong>${escapeHTML(fila.apodo)}</strong></td>
-            <td>${fila.cantidad.toLocaleString("es-CL")}</td>
-            <td>${faltan.toLocaleString("es-CL")}</td>
-            <td>${consultasCompetitivas}</td>
-          `;
-          cuerpoTabla.appendChild(tr);
-        });
-      }
-
-      const q = normalizar(inputFiltro.value);
-      const filtradas = descubrimientos.filter((item) => {
-        if (soloOtros && !esDeOtroJugador(item)) return false;
-        if (!q) return true;
-        return normalizar(`${item.especie} ${item.subfamilia || ""} ${item.info || ""} ${item.alimentacion || ""} ${item.vueloNupcial || ""} ${item.ubicacion || ""} ${item.nido || ""} ${item.apodo}`).includes(q);
-      });
-
-      const visibles = filtradas.slice(0, LIMITE_DOM_CARTAS);
-      contadorMostradas.textContent = `Mostrando ${visibles.length} de ${filtradas.length.toLocaleString("es-CL")} coincidencias (total catálogo: ${total.toLocaleString("es-CL")})`;
-
-      listaCartas.textContent = "";
-      if (visibles.length === 0) {
-        listaCartas.innerHTML = `<div class="carta"><div class="sub">No hay especies para mostrar.</div></div>`;
-        return;
-      }
-
-      visibles.forEach((item, idx) => {
-        const card = document.createElement("article");
-        card.className = "carta";
-        const imgSrc = item.foto || crearImagenRespaldo(item.especie);
-        const infoTexto = item.info || "Información de la especie registrada.";
-
-        const detallesModo = seccionActual === "enciclopedia"
-          ? `
-            <p class="dato">ℹ️ Descripción: ${escapeHTML(infoTexto)}</p>
-            <p class="dato">🍽️ Alimentación: ${escapeHTML(item.alimentacion || "Omnívora: líquidos azucarados e insectos.")}</p>
-            <p class="dato">🪽 Vuelo nupcial: ${escapeHTML(item.vueloNupcial || "Primavera a verano.")}</p>
-            <p class="dato">📍 Ubicación: ${escapeHTML(item.ubicacion || "Por confirmar.")}</p>
-            <p class="dato">🏡 Nido y notas: ${escapeHTML(item.nido || "Por confirmar.")}</p>
-          `
-          : `
-            <p class="dato">⚔️ Registro competitivo #${idx + 1} de ${total.toLocaleString("es-CL")} (meta 22.000 · faltan ${faltanGlobal.toLocaleString("es-CL")})</p>
-            <p class="dato">🔬 Subfamilia válida: ${escapeHTML(item.subfamilia || "Formicidae")}</p>
-          `;
-
-        card.innerHTML = `
-          <img class="foto-especie" src="${escapeHTML(imgSrc)}" alt="Foto de ${escapeHTML(item.especie)}" loading="lazy" />
-          <div class="especie">${escapeHTML(item.especie)}</div>
-          <span class="badge-sub">${escapeHTML(item.subfamilia || "Formicidae")}</span>
-          ${detallesModo}
-          <div class="descubridor">${esDeOtroJugador(item) ? `🤝 Descubierta por otro jugador: ${escapeHTML(item.apodo)}` : `🧭 Descubierta por: ${escapeHTML(item.apodo)}`}</div>
-        `;
-
-        const imgEl = card.querySelector("img");
-        if (imgEl) {
-          imgEl.addEventListener("error", () => {
-            imgEl.src = crearImagenRespaldo(item.especie);
-          }, { once: true });
-        }
-
-        listaCartas.appendChild(card);
-      });
-    }
-
-    render();
-    if (endpointUrl) {
-      sincronizarDesdeNube();
-    }
-  </script>
-</body>
-</html>
