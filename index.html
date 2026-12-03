@@ -289,7 +289,7 @@
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, ilustraciones y preguntas de mirmecología</p>
+        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
       </div>
       <div class="selector-modo" role="tablist" aria-label="Elegir modo">
         <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
@@ -402,11 +402,11 @@
   <script>
     const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v13";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v13";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v13";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v13";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v13";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v14";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v14";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v14";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v14";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v14";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -527,6 +527,7 @@
     let fichas = cargarFichas();
     let fichasCompetitivas = cargarCompetitivas();
     let correlativo = obtenerSiguienteCorrelativo(fichas.concat(fichasCompetitivas));
+    const cacheFotosWiki = new Map();
 
     const tabEnciclopedia = document.getElementById("tabEnciclopedia");
     const tabCompetitivo = document.getElementById("tabCompetitivo");
@@ -603,6 +604,7 @@
       msgEstado.className = tipo ? `mensaje ${tipo}` : "mensaje";
     }
 
+    // --- SOLO CAMBIO EN LA FOTO: ilustración base + intento de foto real en canvas ---
     function dibujarIlustracion(canvas, especie, subfamilia) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -619,14 +621,12 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(6, 6, w - 12, h - 12);
 
-      // Silueta simple de hormiga en el centro superior
       ctx.save();
       ctx.translate(w / 2, 58);
       ctx.strokeStyle = "#ff8c3b";
       ctx.fillStyle = "#ff6a00";
       ctx.lineWidth = 2.5;
 
-      // Patas (3 pares)
       const patas = [-14, 0, 14];
       patas.forEach((px, i) => {
         const dir = i === 1 ? 1.3 : 1;
@@ -643,7 +643,6 @@
         ctx.stroke();
       });
 
-      // Antenas
       ctx.beginPath();
       ctx.moveTo(22, -2);
       ctx.lineTo(36, -15);
@@ -653,23 +652,19 @@
       ctx.lineTo(45, 10);
       ctx.stroke();
 
-      // Gáster
       ctx.beginPath();
       ctx.ellipse(-28, 0, 15, 10, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pecíolo y tórax
       ctx.beginPath();
       ctx.ellipse(-4, 0, 12, 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cabeza
       ctx.beginPath();
       ctx.ellipse(17, 0, 8, 7, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Etiquetas de especie y subfamilia
       ctx.fillStyle = "#f3f6fa";
       ctx.font = "italic bold 16px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -678,7 +673,64 @@
       ctx.fillStyle = "#ff8c3b";
       ctx.font = "600 12px system-ui, sans-serif";
       ctx.fillText(String(subfamilia || "Formicidae"), w / 2, 136, w - 28);
+
+      cargarFotoEnCanvas(canvas, especie, subfamilia);
     }
+
+    async function cargarFotoEnCanvas(canvas, especie, subfamilia) {
+      const clave = norm(especie);
+      if (!clave || clave.includes("#")) return;
+
+      let urlFoto = cacheFotosWiki.get(clave);
+      if (urlFoto === undefined) {
+        urlFoto = null;
+        const limpia = String(especie).trim();
+        for (const lang of ["es", "en"]) {
+          try {
+            const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(limpia)}`);
+            if (!r.ok) continue;
+            const d = await r.json();
+            const src = d?.thumbnail?.source || d?.originalimage?.source || "";
+            if (src && d?.type !== "disambiguation") {
+              urlFoto = src;
+              break;
+            }
+          } catch {}
+        }
+        cacheFotosWiki.set(clave, urlFoto);
+      }
+
+      if (!urlFoto || !canvas.isConnected) return;
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        if (!canvas.isConnected) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#171b22";
+        ctx.fillRect(0, 0, w, h);
+
+        const escala = Math.max(w / img.width, h / img.height);
+        const nw = img.width * escala;
+        const nh = img.height * escala;
+        const nx = (w - nw) / 2;
+        const ny = (h - nh) / 2;
+        ctx.drawImage(img, nx, ny, nw, nh);
+
+        ctx.fillStyle = "rgba(15, 18, 23, 0.72)";
+        ctx.fillRect(0, h - 28, w, 28);
+        ctx.fillStyle = "#f3f6fa";
+        ctx.font = "italic 600 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${especie} · ${subfamilia}`, w / 2, h - 10, w - 16);
+      };
+      img.src = urlFoto;
+    }
+    // --- FIN DEL CAMBIO EN LA FOTO ---
 
     function obtenerSiguienteCorrelativo(lista) {
       let max = 0;
@@ -887,7 +939,7 @@
       vistaCompetitivo.style.display = esComp ? "block" : "none";
       subtituloSeccion.textContent = esComp
         ? "Modo Competitivo: comienza desde cero hacia 22.000 especies, consultas y ranking"
-        : "Enciclopedia: fichas completas, ilustraciones y preguntas de mirmecología";
+        : "Enciclopedia: fichas completas, fotos y preguntas de mirmecología";
       render();
     }
 
