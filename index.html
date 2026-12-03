@@ -18,9 +18,7 @@
       --warn: #f1c40f;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -89,9 +87,7 @@
       margin-bottom: 10px;
     }
 
-    .fila:last-child {
-      margin-bottom: 0;
-    }
+    .fila:last-child { margin-bottom: 0; }
 
     input[type="text"],
     input[type="email"],
@@ -152,9 +148,7 @@
       cursor: pointer;
     }
 
-    .chip:hover {
-      border-color: var(--accent);
-    }
+    .chip:hover { border-color: var(--accent); }
 
     .respuesta {
       background: var(--panel-2);
@@ -164,13 +158,8 @@
       font-size: 0.88rem;
     }
 
-    .respuesta p {
-      margin: 0 0 6px;
-    }
-
-    .respuesta p:last-child {
-      margin-bottom: 0;
-    }
+    .respuesta p { margin: 0 0 6px; }
+    .respuesta p:last-child { margin-bottom: 0; }
 
     .mensaje {
       font-size: 0.85rem;
@@ -178,17 +167,10 @@
       min-height: 1.2em;
     }
 
-    .mensaje.error {
-      color: #ff8a80;
-      font-weight: 600;
-    }
+    .mensaje.error { color: #ff8a80; font-weight: 600; }
+    .mensaje.ok { color: #8ef5b8; font-weight: 600; }
 
-    .mensaje.ok {
-      color: #8ef5b8;
-      font-weight: 600;
-    }
-
-    .advertencia-rendimiento {
+    .advertencia {
       display: none;
       background: rgba(241, 196, 15, 0.12);
       border: 1px solid var(--warn);
@@ -217,9 +199,7 @@
       transition: width 0.25s ease;
     }
 
-    .barra-relleno.completa {
-      background: var(--ok);
-    }
+    .barra-relleno.completa { background: var(--ok); }
 
     .feed-otros {
       margin-top: 12px;
@@ -233,10 +213,7 @@
       font-size: 0.88rem;
     }
 
-    .feed-otros li {
-      margin-bottom: 4px;
-      color: #d7ffe7;
-    }
+    .feed-otros li { margin-bottom: 4px; color: #d7ffe7; }
 
     table {
       width: 100%;
@@ -245,17 +222,13 @@
       margin-top: 10px;
     }
 
-    th,
-    td {
+    th, td {
       padding: 8px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
 
-    th {
-      background: var(--panel-2);
-      color: var(--accent);
-    }
+    th { background: var(--panel-2); color: var(--accent); }
 
     .lista {
       display: grid;
@@ -299,11 +272,7 @@
       font-weight: 600;
     }
 
-    .dato {
-      margin: 0;
-      font-size: 0.84rem;
-      color: #d6dde8;
-    }
+    .dato { margin: 0; font-size: 0.84rem; color: #d6dde8; }
 
     .descubridor {
       font-size: 0.84rem;
@@ -312,10 +281,7 @@
       margin-top: 4px;
     }
 
-    .sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .sub { font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -341,12 +307,7 @@
         <button type="button" class="chip" data-p="¿Cómo manejan humedad y defensa?">Humedad y defensa</button>
       </div>
       <div class="fila">
-        <input
-          id="inputPregunta"
-          type="text"
-          placeholder="Escribe tu pregunta sobre hormigas o especies..."
-          style="flex: 1; min-width: 240px;"
-        />
+        <input id="inputPregunta" type="text" placeholder="Escribe tu pregunta sobre hormigas o especies..." style="flex: 1; min-width: 240px;" />
         <button id="btnResponderPregunta" type="button" class="primario">Responder</button>
       </div>
       <div id="respuestaPregunta" class="respuesta">
@@ -369,9 +330,7 @@
         <div id="barraRelleno" class="barra-relleno"></div>
       </div>
       <div class="fila">
-        <button id="btnRegistrarTop" type="button" class="primario" disabled>
-          Faltan 22.000 para Top oficial
-        </button>
+        <button id="btnRegistrarTop" type="button" class="primario" disabled>Faltan 22.000 para Top oficial</button>
         <button id="btnReiniciarComp" type="button">Reiniciar competitivo a 0</button>
         <span id="estadoTopComp" class="sub">Top oficial disponible al llegar a 22.000 especies.</span>
       </div>
@@ -392,12 +351,7 @@
 
     <section class="bloque">
       <div class="fila">
-        <input
-          id="inputEndpoint"
-          type="url"
-          placeholder="URL de base compartida (opcional)"
-          style="flex: 1; min-width: 240px;"
-        />
+        <input id="inputEndpoint" type="url" placeholder="URL de base compartida (opcional)" style="flex: 1; min-width: 240px;" />
         <button id="btnGuardarEndpoint" type="button">Conectar base</button>
         <button id="btnSincronizar" type="button" class="primario">Sincronizar</button>
       </div>
@@ -413,12 +367,7 @@
     <section class="bloque">
       <h2 class="titulo-bloque">🔍 Buscador y filtro por género</h2>
       <div class="fila">
-        <input
-          id="inputFiltro"
-          type="search"
-          placeholder="Buscar por especie, género, subfamilia, dieta, nido o jugador..."
-          style="flex: 1; min-width: 220px;"
-        />
+        <input id="inputFiltro" type="search" placeholder="Buscar por especie, género, subfamilia, dieta, nido o jugador..." style="flex: 1; min-width: 220px;" />
         <select id="selectGenero" aria-label="Filtrar por género">
           <option value="">Todos los géneros</option>
         </select>
@@ -446,19 +395,18 @@
       </div>
     </section>
 
-    <div id="advertenciaRendimiento" class="advertencia-rendimiento" role="alert"></div>
-
+    <div id="advertenciaRendimiento" class="advertencia" role="alert"></div>
     <main id="listaCartas" class="lista"></main>
   </div>
 
   <script>
     const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v10";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v10";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v10";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v10";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v10";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v11";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v11";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v11";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v11";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v11";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -684,7 +632,7 @@
         const raw = localStorage.getItem(CLAVE_FICHAS);
         if (raw) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
+          if (Array.isArray(arr) && arr.length > 0) {
             return arr.map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie, f.subfamilia) }));
           }
         }
@@ -693,9 +641,7 @@
     }
 
     function guardarFichas() {
-      try {
-        localStorage.setItem(CLAVE_FICHAS, JSON.stringify(fichas));
-      } catch {}
+      try { localStorage.setItem(CLAVE_FICHAS, JSON.stringify(fichas)); } catch {}
     }
 
     function cargarCompetitivas() {
@@ -712,9 +658,7 @@
     }
 
     function guardarCompetitivas() {
-      try {
-        localStorage.setItem(CLAVE_COMP, JSON.stringify(fichasCompetitivas));
-      } catch {}
+      try { localStorage.setItem(CLAVE_COMP, JSON.stringify(fichasCompetitivas)); } catch {}
     }
 
     function cargarSesion() {
@@ -728,23 +672,15 @@
     }
 
     function guardarSesion(ses) {
-      try {
-        localStorage.setItem(CLAVE_SESION, JSON.stringify(ses));
-      } catch {}
+      try { localStorage.setItem(CLAVE_SESION, JSON.stringify(ses)); } catch {}
     }
 
     function cargarIdentidades() {
-      try {
-        return JSON.parse(localStorage.getItem(CLAVE_IDENTIDADES) || "{}");
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(CLAVE_IDENTIDADES) || "{}"); } catch { return {}; }
     }
 
     function guardarIdentidades(db) {
-      try {
-        localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db));
-      } catch {}
+      try { localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db)); } catch {}
     }
 
     function obtenerGenero(especie) {
@@ -798,17 +734,11 @@
         if (!term) continue;
         const res = await buscarWiki(term, lang);
         if (res) {
-          return {
-            foto: res.foto || respaldo,
-            info: res.info
-          };
+          return { foto: res.foto || respaldo, info: res.info };
         }
       }
 
-      return {
-        foto: respaldo,
-        info: `Ficha de ${especie} registrada en Mirmenciclopedia.`
-      };
+      return { foto: respaldo, info: `Ficha de ${especie} registrada en Mirmenciclopedia.` };
     }
 
     function generarFichaLote(indice, autor) {
@@ -877,7 +807,6 @@
       );
 
       const salida = [];
-
       if (fichasMatch.length > 0) {
         const f = fichasMatch[0];
         salida.push(`<p><strong>${esc(f.especie)} (${esc(f.subfamilia)}):</strong> ${esc(f.info)}</p>`);
@@ -920,9 +849,7 @@
     }
 
     function registrarConsultaCompetitiva() {
-      if (modoActual === "competitivo") {
-        consultasCompetitivas += 1;
-      }
+      if (modoActual === "competitivo") consultasCompetitivas += 1;
     }
 
     tabEnciclopedia.addEventListener("click", () => cambiarModo("enciclopedia"));
@@ -987,9 +914,7 @@
 
     selectGenero.addEventListener("change", () => {
       generoSeleccionado = selectGenero.value;
-      if (modoActual === "competitivo" && generoSeleccionado) {
-        consultasCompetitivas += 1;
-      }
+      if (modoActual === "competitivo" && generoSeleccionado) consultasCompetitivas += 1;
       render();
     });
 
@@ -1209,25 +1134,24 @@
         return norm(`${item.especie} ${gen} ${item.subfamilia} ${item.info} ${item.alimentacion} ${item.vueloNupcial} ${item.ubicacion} ${item.nido} ${item.apodo}`).includes(q);
       });
 
-      const visibles = filtradas;
-      contadorMostradas.textContent = `Mostrando ${visibles.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
+      contadorMostradas.textContent = `Mostrando ${filtradas.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
 
-      if (visibles.length > UMBRAL_ADVERTENCIA) {
+      if (filtradas.length > UMBRAL_ADVERTENCIA) {
         advertenciaRendimiento.style.display = "block";
-        advertenciaRendimiento.textContent = `⚠️ Advertencia: se están mostrando ${visibles.length.toLocaleString("es-CL")} especies sin límite. Cargar muchas cartas a la vez puede hacer lento el navegador o tardar en renderizar.`;
+        advertenciaRendimiento.textContent = `⚠️ Advertencia: se están mostrando ${filtradas.length.toLocaleString("es-CL")} especies sin límite. Mostrar tantas cartas a la vez puede poner lento el navegador o tardar en renderizar.`;
       } else {
         advertenciaRendimiento.style.display = "none";
         advertenciaRendimiento.textContent = "";
       }
 
       listaCartas.textContent = "";
-      if (visibles.length === 0) {
+      if (filtradas.length === 0) {
         listaCartas.innerHTML = `<div class="carta"><div class="sub">${modoActual === "competitivo" ? "El Modo Competitivo está en 0 especies. Usa la máquina para agregar o generar especies." : "No hay especies que coincidan con tu búsqueda o género."}</div></div>`;
         return;
       }
 
       const fragment = document.createDocumentFragment();
-      visibles.forEach((item, idx) => {
+      filtradas.forEach((item, idx) => {
         const card = document.createElement("article");
         card.className = "carta";
         const imgSrc = item.foto || svgRespaldo(item.especie, item.subfamilia);
