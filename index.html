@@ -453,12 +453,12 @@
 
   <script>
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v32";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v32";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v32";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v32";
-    const CLAVE_EGGS = "mirmenciclopedia_eggs_v32";
-    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v32";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v33";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v33";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v33";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v33";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v33";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v33";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -1357,7 +1357,7 @@
       return partes[0] || "";
     }
 
-    function dibujarIlustracion(canvas, especie, subfamilia) {
+    function dibujarIlustracion(canvas, especie, subfamilia, cargarFotoReal = true) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -1426,7 +1426,9 @@
       ctx.font = "600 12px system-ui, sans-serif";
       ctx.fillText(String(subfamilia || "Formicidae"), w / 2, 136, w - 28);
 
-      cargarFotoEnCanvas(canvas, especie, subfamilia);
+      if (cargarFotoReal) {
+        cargarFotoEnCanvas(canvas, especie, subfamilia);
+      }
     }
 
     async function buscarFotoWikiCandidatos(candidatos) {
@@ -1608,7 +1610,7 @@
     }
 
     function generarCantidad(cantidad) {
-      const autor = identidad.apodo || "MaquinaMirme";
+      const autor = (identidad && identidad.apodo) || "MaquinaMirme";
       if (tieneInsulto(autor)) {
         setMsg("Apodo no permitido.", "error");
         return;
@@ -1619,7 +1621,7 @@
         lote.push(generarFichaLote(fichas.length + i, autor));
       }
 
-      fichas.unshift(...lote);
+      fichas = lote.concat(fichas);
       guardarFichas();
       setMsg(`Se generaron ${cantidad.toLocaleString("es-CL")} especies (total en enciclopedia: ${fichas.length.toLocaleString("es-CL")}).`, "ok");
       render();
@@ -1944,6 +1946,7 @@
         return;
       }
 
+      const cargarFotoReal = filtradas.length <= 60;
       const fragment = document.createDocumentFragment();
       filtradas.forEach((item) => {
         const card = document.createElement("article");
@@ -1961,7 +1964,7 @@
           <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
         `;
 
-        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
+        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae", cargarFotoReal);
         fragment.appendChild(card);
       });
       listaCartas.appendChild(fragment);
