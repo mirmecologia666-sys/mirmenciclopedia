@@ -275,18 +275,30 @@
 
     .ajedrez-wrap {
       display: grid;
-      grid-template-columns: minmax(300px, 448px) 1fr;
+      grid-template-columns: minmax(0, 448px) 1fr;
       gap: 14px;
       align-items: start;
     }
 
     @media (max-width: 720px) {
-      .ajedrez-wrap { grid-template-columns: 1fr; }
+      .ajedrez-wrap { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .recuadro-tablero {
+      background: var(--panel-2);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .tablero-ajedrez {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      width: 100%;
+      max-width: 100%;
       aspect-ratio: 1 / 1;
       border: 2px solid var(--border);
       border-radius: 8px;
@@ -298,27 +310,31 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2px;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      padding: 1px;
       border: none;
       border-radius: 0;
       cursor: pointer;
       font-size: 0.72rem;
       line-height: 1.05;
       text-align: center;
-      min-height: 50px;
+      overflow: hidden;
     }
 
     .casilla.clara { background: #262e3d; color: #f3f6fa; }
     .casilla.oscura { background: #161b24; color: #f3f6fa; }
-    .casilla.seleccionada { outline: 3px solid var(--accent); z-index: 1; }
+    .casilla.seleccionada { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
     .casilla.valida { box-shadow: inset 0 0 0 2px #2ecc71; background: #1e352a; }
     .casilla.valida-captura { box-shadow: inset 0 0 0 2px #ff8a80; background: #3b2025; }
     .casilla.en-jaque { box-shadow: inset 0 0 0 3px #ff5252; background: #4a1c24; }
     .casilla.bando-a { border-bottom: 2px solid #8ef5b8; }
     .casilla.bando-b { border-bottom: 2px solid #ff8c3b; }
 
-    .pieza-svg { width: 32px; height: 24px; display: block; }
-    .pieza-genero { font-size: 0.56rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pieza-svg { width: 72%; max-width: 30px; height: auto; display: block; }
+    .pieza-genero { font-size: 0.48rem; color: var(--muted); max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -393,7 +409,9 @@
       </div>
       <p id="estadoAjedrez" class="sub" style="margin: 0 0 10px;">Reglas reales de ajedrez con géneros de Formicidae. Toca una hormiga y luego una casilla válida.</p>
       <div class="ajedrez-wrap">
-        <div id="tableroAjedrez" class="tablero-ajedrez" role="grid" aria-label="Tablero de ajedrez de hormigas"></div>
+        <div class="recuadro-tablero">
+          <div id="tableroAjedrez" class="tablero-ajedrez" role="grid" aria-label="Tablero de ajedrez de hormigas"></div>
+        </div>
         <div class="respuesta">
           <p><strong>Elegir género para pieza seleccionada o bando:</strong></p>
           <div class="fila" style="margin-top: 6px;">
@@ -453,12 +471,12 @@
 
   <script>
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v33";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v33";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v33";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v33";
-    const CLAVE_EGGS = "mirmenciclopedia_eggs_v33";
-    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v33";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v34";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v34";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v34";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v34";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v34";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v34";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
