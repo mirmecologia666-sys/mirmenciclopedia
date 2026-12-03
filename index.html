@@ -89,6 +89,29 @@
       color: #d6dde8;
     }
 
+    .contador-faltan-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+
+    .faltan-destacado {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .faltan-destacado.listo {
+      color: var(--ok);
+    }
+
     .barra-progreso {
       width: 100%;
       height: 10px;
@@ -164,6 +187,76 @@
       padding-left: 20px;
       font-size: 0.85rem;
       color: #d6dde8;
+    }
+
+    .clasificacion-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .clasificacion-titulo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabla-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    table.tabla-clasificacion {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 560px;
+    }
+
+    .tabla-clasificacion th,
+    .tabla-clasificacion td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabla-clasificacion th {
+      background: var(--panel-2);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tabla-clasificacion tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-estado {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-estado.carrera {
+      background: var(--panel-2);
+      color: #d6dde8;
+      border: 1px solid var(--border);
+    }
+
+    .badge-estado.oficial {
+      background: rgba(46, 204, 113, 0.16);
+      color: #8ef5b8;
+      border: 1px solid var(--ok);
     }
 
     .maquina-top {
@@ -549,6 +642,11 @@
         <span id="progresoJuego" class="estado">Descubiertas: 0 / 22.000 (0%) · Consultas: 0</span>
       </div>
 
+      <div class="contador-faltan-banner" aria-live="polite">
+        <span id="contadorPublicoFaltan" class="faltan-destacado">Faltan 22.000 especies descubiertas para el Top oficial</span>
+        <span id="detallePublicoMeta" class="estado">0 descubiertas de 22.000 (0%) · Visible para todos</span>
+      </div>
+
       <p class="regla-juego">
         Regla del Top oficial: cuando estén las <strong>22.000 especies descubiertas</strong> se anunciará el <strong>Top oficial</strong> y se habilitará el registro de tu apodo al final. Cada <strong>correo</strong> tiene un <strong>apodo único</strong> sin insultos, y las especies descubiertas se muestran con su descubridor.
       </p>
@@ -603,6 +701,28 @@
       <div class="top-box">
         <span id="etiquetaTop" class="estado"><strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan 22.000):</span>
         <ol id="listaTop" class="top-lista"></ol>
+      </div>
+
+      <div class="clasificacion-box" aria-label="Tabla de clasificación">
+        <div class="clasificacion-titulo">
+          <span>📊 Tabla de clasificación</span>
+          <span id="resumenClasificacion" class="estado">Meta: 22.000 especies · Faltan 22.000</span>
+        </div>
+        <div class="tabla-wrap">
+          <table class="tabla-clasificacion">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Apodo</th>
+                <th>Descubiertas</th>
+                <th>Faltan para 22.000</th>
+                <th>Consultas</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoClasificacion"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -817,6 +937,8 @@
     const btnMasCartas = document.getElementById("btnMasCartas");
 
     const progresoJuegoEl = document.getElementById("progresoJuego");
+    const contadorPublicoFaltanEl = document.getElementById("contadorPublicoFaltan");
+    const detallePublicoMetaEl = document.getElementById("detallePublicoMeta");
     const barraRellenoEl = document.getElementById("barraRelleno");
     const avisoVictoriaEl = document.getElementById("avisoVictoria");
     const btnModoJuego = document.getElementById("btnModoJuego");
@@ -829,6 +951,8 @@
     const btnLimpiarTop = document.getElementById("btnLimpiarTop");
     const etiquetaTopEl = document.getElementById("etiquetaTop");
     const listaTopEl = document.getElementById("listaTop");
+    const resumenClasificacionEl = document.getElementById("resumenClasificacion");
+    const cuerpoClasificacionEl = document.getElementById("cuerpoClasificacion");
     const podioFinalEl = document.getElementById("podioFinal");
     const tituloPodioFinalEl = document.getElementById("tituloPodioFinal");
     const estadoFinalEl = document.getElementById("estadoFinal");
@@ -955,6 +1079,7 @@
         `Identidad activa: correo ${correo} vinculado al apodo único "${apodo}". Tus descubrimientos quedarán firmados por ${apodo}.`,
         "ok"
       );
+      actualizarJuegoUI();
       renderizar();
       return true;
     }
@@ -1038,10 +1163,115 @@
       return { descubiertasValidas, faltan, pct, topOficialAnunciado };
     }
 
+    function construirFilasClasificacion(topOficialAnunciado) {
+      const filasPorApodo = new Map();
+
+      function asegurarFila(apodo, consultasBase = 0, oficial = false) {
+        const limpio = String(apodo || "").trim();
+        if (!limpio || contieneInsulto(limpio)) return null;
+        const clave = normalizar(limpio);
+        if (!filasPorApodo.has(clave)) {
+          filasPorApodo.set(clave, {
+            apodo: limpio,
+            descubiertas: 0,
+            consultas: consultasBase,
+            oficial
+          });
+        }
+        const fila = filasPorApodo.get(clave);
+        if (consultasBase > fila.consultas) fila.consultas = consultasBase;
+        if (oficial) fila.oficial = true;
+        return fila;
+      }
+
+      for (const [claveEspecie, meta] of descubiertasMap.entries()) {
+        if (!ESPECIES.some((e) => normalizar(e[0]) === claveEspecie)) continue;
+        const apodo = (meta && meta.apodo) || "Otro jugador";
+        const fila = asegurarFila(apodo, consultasHechas, topOficialAnunciado);
+        if (fila) fila.descubiertas += 1;
+      }
+
+      if (identidadActiva.apodo) {
+        asegurarFila(identidadActiva.apodo, consultasHechas, topOficialAnunciado);
+      }
+
+      for (const entry of cargarTop()) {
+        const fila = asegurarFila(entry.nombre, Number(entry.consultas) || 0, true);
+        if (fila) {
+          fila.descubiertas = Math.max(fila.descubiertas, Number(entry.descubiertas) || 0);
+        }
+      }
+
+      return Array.from(filasPorApodo.values()).sort((a, b) => {
+        if (b.descubiertas !== a.descubiertas) return b.descubiertas - a.descubiertas;
+        if (a.consultas !== b.consultas) return a.consultas - b.consultas;
+        return a.apodo.localeCompare(b.apodo, "es");
+      });
+    }
+
+    function renderizarClasificacion(topOficialAnunciado, faltanGlobal) {
+      const filas = construirFilasClasificacion(topOficialAnunciado);
+      resumenClasificacionEl.textContent = `Meta: ${META_TOP_OFICIAL.toLocaleString("es-CL")} especies · Faltan ${faltanGlobal.toLocaleString("es-CL")}`;
+      cuerpoClasificacionEl.textContent = "";
+
+      if (filas.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.style.color = "var(--muted)";
+        td.style.textAlign = "center";
+        td.textContent = "Aún no hay descubrimientos registrados en la tabla de clasificación.";
+        tr.appendChild(td);
+        cuerpoClasificacionEl.appendChild(tr);
+        return;
+      }
+
+      filas.forEach((fila, index) => {
+        const faltanJugador = Math.max(0, META_TOP_OFICIAL - fila.descubiertas);
+        const tr = document.createElement("tr");
+
+        const tdPos = document.createElement("td");
+        tdPos.textContent = `#${index + 1}`;
+
+        const tdApodo = document.createElement("td");
+        tdApodo.textContent = fila.apodo;
+        tdApodo.style.fontWeight = "700";
+
+        const tdDesc = document.createElement("td");
+        tdDesc.textContent = fila.descubiertas.toLocaleString("es-CL");
+
+        const tdFaltan = document.createElement("td");
+        tdFaltan.textContent = faltanJugador.toLocaleString("es-CL");
+
+        const tdCons = document.createElement("td");
+        tdCons.textContent = String(fila.consultas);
+
+        const tdEstado = document.createElement("td");
+        const badge = document.createElement("span");
+        const esOficial = topOficialAnunciado && fila.descubiertas >= META_TOP_OFICIAL;
+        badge.className = `badge-estado ${esOficial ? "oficial" : "carrera"}`;
+        badge.textContent = esOficial ? "🏆 Top oficial" : "En carrera";
+        tdEstado.appendChild(badge);
+
+        tr.appendChild(tdPos);
+        tr.appendChild(tdApodo);
+        tr.appendChild(tdDesc);
+        tr.appendChild(tdFaltan);
+        tr.appendChild(tdCons);
+        tr.appendChild(tdEstado);
+        cuerpoClasificacionEl.appendChild(tr);
+      });
+    }
+
     function actualizarJuegoUI() {
       const { descubiertasValidas, faltan, pct, topOficialAnunciado } = obtenerEstadoCompletitud();
 
       progresoJuegoEl.textContent = `Descubiertas: ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} (${pct}%) · Consultas: ${consultasHechas}`;
+      contadorPublicoFaltanEl.classList.toggle("listo", topOficialAnunciado);
+      contadorPublicoFaltanEl.textContent = topOficialAnunciado
+        ? "¡Meta alcanzada! 22.000 / 22.000 especies descubiertas · Top oficial disponible"
+        : `Faltan ${faltan.toLocaleString("es-CL")} especies descubiertas para el Top oficial`;
+      detallePublicoMetaEl.textContent = `${descubiertasValidas.toLocaleString("es-CL")} descubiertas · ${faltan.toLocaleString("es-CL")} restantes de ${META_TOP_OFICIAL.toLocaleString("es-CL")} (${pct}%)`;
       barraRellenoEl.style.width = `${pct}%`;
       barraRellenoEl.classList.toggle("ganado", topOficialAnunciado);
       avisoVictoriaEl.style.display = topOficialAnunciado ? "block" : "none";
@@ -1056,25 +1286,27 @@
         : `<strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan ${faltan.toLocaleString("es-CL")}):`;
 
       renderizarTop();
+      renderizarClasificacion(topOficialAnunciado, faltan);
     }
 
     function renderizarFinalGanadores(top, topOficialAnunciado, faltan) {
+      const { descubiertasValidas, pct } = obtenerEstadoCompletitud();
       listaGanadoresFinalEl.textContent = "";
       podioFinalEl.classList.toggle("activo", topOficialAnunciado || top.length > 0);
 
       if (!topOficialAnunciado && !top.length) {
-        tituloPodioFinalEl.textContent = "🔒 Final de partida — Top oficial pendiente (22.000 especies)";
-        estadoFinalEl.textContent = `El Top oficial se anunciará cuando estén las 22.000 especies descubiertas (faltan ${faltan.toLocaleString("es-CL")}).`;
+        tituloPodioFinalEl.textContent = `🔒 Final de partida — Faltan ${faltan.toLocaleString("es-CL")} para el Top oficial (22.000 especies)`;
+        estadoFinalEl.textContent = `Avance visible para todos: ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas (${pct}%) · Faltan ${faltan.toLocaleString("es-CL")} especies.`;
         return;
       }
 
       tituloPodioFinalEl.textContent = "🏆 Final de partida — Top oficial anunciado (22.000 especies)";
       if (!top.length) {
-        estadoFinalEl.textContent = "¡Se anuncia el Top oficial! Escribe tu apodo arriba y guárdalo para que aparezca aquí al final.";
+        estadoFinalEl.textContent = `¡Se anuncia el Top oficial! ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas (faltan ${faltan.toLocaleString("es-CL")}). Escribe tu apodo arriba y guárdalo para que aparezca aquí al final.`;
         return;
       }
 
-      estadoFinalEl.textContent = "Top oficial anunciado (22.000 especies descubiertas):";
+      estadoFinalEl.textContent = `Top oficial anunciado (${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas · faltan ${faltan.toLocaleString("es-CL")}):`;
       top.slice(0, 5).forEach((entry, idx) => {
         const li = document.createElement("li");
         li.textContent = `#${idx + 1} ${entry.nombre} — ${Number(entry.descubiertas).toLocaleString("es-CL")} especies descubiertas en ${entry.consultas} consultas`;
@@ -1528,6 +1760,7 @@
 
       guardarTopLista(top);
       renderizarTop();
+      actualizarJuegoUI();
     });
 
     btnReiniciarPartida.addEventListener("click", () => {
@@ -1543,6 +1776,7 @@
       if (!verificarPermisoAdmin()) return;
       guardarTopLista([]);
       renderizarTop();
+      actualizarJuegoUI();
     });
 
     btnModoAcumular.addEventListener("click", () => {
@@ -1623,6 +1857,20 @@
       btnCrearCarta.disabled = false;
       actualizarJuegoUI();
       renderizar();
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === CLAVE_DESCUBIERTAS) {
+        descubiertasMap.clear();
+        for (const [k, v] of cargarDescubiertas()) {
+          descubiertasMap.set(k, v);
+        }
+        actualizarJuegoUI();
+        renderizar();
+      } else if (e.key === CLAVE_TOP) {
+        renderizarTop();
+        actualizarJuegoUI();
+      }
     });
 
     actualizarTotalBase();
