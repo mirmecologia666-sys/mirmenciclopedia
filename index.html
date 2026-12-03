@@ -555,10 +555,10 @@
 
         <div class="grupo-input">
           <button id="btnReiniciarPartida" type="button" class="btn-secundario">
-            Reiniciar partida
+            🔒 Reiniciar partida
           </button>
           <button id="btnLimpiarTop" type="button" class="btn-secundario">
-            Borrar Top
+            🔒 Borrar Top
           </button>
         </div>
       </div>
@@ -684,6 +684,7 @@
     const CLAVE_DESCUBIERTAS = "mirmehub_22000_descubiertas_v1";
     const CLAVE_TOP = "mirmehub_22000_top_v1";
     const META_TOP_OFICIAL = 22000;
+    const CLAVE_ADMIN_TOP = "mirme2026";
 
     // Empieza completamente vacío: tú escribes el nombre y la máquina lo arma
     // [Nombre científico, Subfamilia, Rasgos, Ubicación, ComoComen, VueloNupcial, FotoUrl]
@@ -788,6 +789,7 @@
     let modoAcumular = true;
     let modoJuego = true;
     let consultasHechas = 0;
+    let adminDesbloqueado = false;
     const mazoAcumulado = new Map();
     const descubiertasSet = new Set(cargarDescubiertas());
 
@@ -797,6 +799,17 @@
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
+    }
+
+    function verificarPermisoAdmin() {
+      if (adminDesbloqueado) return true;
+      const ingreso = prompt("🔒 Esta acción está protegida en otras cuentas/sesiones. Ingresa la clave para reiniciar o borrar el Top:");
+      if (ingreso === CLAVE_ADMIN_TOP) {
+        adminDesbloqueado = true;
+        return true;
+      }
+      alert("Clave incorrecta: en esta cuenta o sesión no puedes reiniciar ni borrar el Top.");
+      return false;
     }
 
     function crearImagenRespaldo(nombre) {
@@ -1307,6 +1320,7 @@
     });
 
     btnReiniciarPartida.addEventListener("click", () => {
+      if (!verificarPermisoAdmin()) return;
       descubiertasSet.clear();
       consultasHechas = 0;
       guardarDescubiertas();
@@ -1315,6 +1329,7 @@
     });
 
     btnLimpiarTop.addEventListener("click", () => {
+      if (!verificarPermisoAdmin()) return;
       guardarTopLista([]);
       renderizarTop();
     });
