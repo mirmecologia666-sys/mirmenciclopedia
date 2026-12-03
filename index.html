@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Mirmenciclopedia: máquina de hormigas en blanco con foto, alimentación, vuelo nupcial, minijuego y Top oficial a las 22.000 especies." />
-  <title>Mirmenciclopedia — Máquina y Minijuego de Hormigas</title>
+  <title>Mirmenciclopedia — Descubrimientos de Otros Jugadores</title>
   <style>
     :root {
       --bg: #0f1217;
@@ -16,12 +15,9 @@
       --accent-text: #111318;
       --border: #2a3140;
       --ok: #2ecc71;
-      --warn: #e74c3c;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -58,9 +54,7 @@
       font-size: 0.9rem;
     }
 
-    .maquina,
-    .panel-juego,
-    .podio-final {
+    .panel, .maquina {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -68,417 +62,90 @@
       margin-bottom: 14px;
     }
 
-    .juego-top {
+    .fila-controles {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .juego-titulo {
-      font-weight: 700;
-      color: var(--accent);
-      font-size: 0.98rem;
-    }
-
-    .regla-juego {
-      margin: 0 0 8px;
-      font-size: 0.85rem;
-      color: #d6dde8;
-    }
-
-    .contador-faltan-banner {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      font-size: 0.86rem;
-    }
-
-    .faltan-destacado {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .faltan-destacado.listo {
-      color: var(--ok);
-    }
-
-    .barra-progreso {
-      width: 100%;
-      height: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .barra-relleno {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .barra-relleno.ganado {
-      background: var(--ok);
-    }
-
-    .aviso-victoria {
-      display: none;
-      background: rgba(46, 204, 113, 0.14);
-      border: 1px solid var(--ok);
-      color: #d7ffe7;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.86rem;
       margin-bottom: 10px;
     }
 
-    .juego-controles {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    input[type="text"], input[type="email"], select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
     }
 
-    .grupo-input {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
 
-    .mensaje-validacion {
-      margin-top: 8px;
-      font-size: 0.84rem;
-      min-height: 1.2em;
+    button.primario {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-weight: 700;
+    }
+
+    button.activo {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .mensaje {
+      font-size: 0.85rem;
       color: var(--muted);
+      min-height: 1.2em;
+      margin-bottom: 8px;
     }
 
-    .mensaje-validacion.error {
-      color: #ff8a80;
-      font-weight: 600;
-    }
+    .mensaje.error { color: #ff8a80; font-weight: 600; }
+    .mensaje.ok { color: #8ef5b8; font-weight: 600; }
 
-    .mensaje-validacion.ok {
-      color: #8ef5b8;
-      font-weight: 600;
-    }
-
-    .top-box,
-    .feed-otros-box {
+    .feed-otros {
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
-    .top-lista,
-    .feed-otros-lista {
+    .feed-otros ul {
       margin: 6px 0 0;
       padding-left: 20px;
-      font-size: 0.85rem;
-      color: #d6dde8;
+      font-size: 0.88rem;
     }
 
-    .feed-otros-lista li {
+    .feed-otros li {
       margin-bottom: 4px;
+      color: #d7ffe7;
     }
 
-    .clasificacion-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .clasificacion-titulo {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .tabla-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-    }
-
-    table.tabla-clasificacion {
+    table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      min-width: 560px;
+      font-size: 0.85rem;
+      margin-top: 10px;
     }
 
-    .tabla-clasificacion th,
-    .tabla-clasificacion td {
+    th, td {
       padding: 8px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
 
-    .tabla-clasificacion th {
+    th {
       background: var(--panel-2);
       color: var(--accent);
-      font-weight: 700;
-    }
-
-    .tabla-clasificacion tr:last-child td {
-      border-bottom: none;
-    }
-
-    .badge-estado {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .badge-estado.carrera {
-      background: var(--panel-2);
-      color: #d6dde8;
-      border: 1px solid var(--border);
-    }
-
-    .badge-estado.oficial {
-      background: rgba(46, 204, 113, 0.16);
-      color: #8ef5b8;
-      border: 1px solid var(--ok);
-    }
-
-    .maquina-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .maquina-titulo {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .estado {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .fila-buscar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 10px;
-    }
-
-    .fila-buscar:focus-within {
-      border-color: var(--accent);
-    }
-
-    .lupa {
-      font-size: 1rem;
-      user-select: none;
-    }
-
-    #buscador {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 10px 4px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    #btnLimpiar {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 1.25rem;
-      line-height: 1;
-      padding: 4px 6px;
-      cursor: pointer;
-    }
-
-    #btnLimpiar:hover {
-      color: var(--text);
-    }
-
-    .controles-extra {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .chip.activa {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .barra-acumulacion {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .botones-mazo {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-secundario {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    .btn-secundario.activo {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .limite-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    select,
-    input[type="text"],
-    input[type="email"] {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 0.86rem;
-    }
-
-    .fabrica-carta {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .fabrica-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .fabrica-titulo {
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .fabrica-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    #invNombre {
-      flex: 1;
-      min-width: 220px;
-      background: var(--bg);
-    }
-
-    .btn-primario {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .btn-primario:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    #invEstado {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      min-height: 1.1em;
-    }
-
-    #invLineaCodigo {
-      width: 100%;
-      margin-top: 6px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.82rem;
-      resize: vertical;
     }
 
     .lista {
@@ -497,138 +164,20 @@
       gap: 6px;
     }
 
-    .carta.bloqueada {
-      border-style: dashed;
-      opacity: 0.88;
-    }
-
-    .foto-carta {
-      width: 100%;
-      height: 155px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-    }
-
-    .foto-oculta {
-      width: 100%;
-      height: 155px;
-      border-radius: 8px;
-      border: 1px dashed var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .carta-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
     .especie {
       font-style: italic;
       font-weight: 700;
       font-size: 1rem;
-      color: var(--text);
     }
 
-    .pregunta-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 7px;
-      white-space: nowrap;
-    }
-
-    .subfamilia {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--panel-2);
-      color: var(--accent);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .rasgos,
-    .dato-extra {
-      margin: 0;
-      font-size: 0.86rem;
-      color: #d6dde8;
-    }
-
-    .ubicacion,
-    .descubridor-tag {
-      margin: 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .descubridor-tag.por-otro {
+    .descubridor {
+      font-size: 0.84rem;
       color: #8ef5b8;
       font-weight: 600;
     }
 
-    .acciones-lista {
-      margin-top: 14px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-mas {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .podio-final {
-      margin-top: 16px;
-      border-color: var(--border);
-    }
-
-    .podio-final.activo {
-      border-color: var(--ok);
-    }
-
-    .podio-titulo {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--muted);
-    }
-
-    .podio-final.activo .podio-titulo {
-      color: var(--ok);
-    }
-
-    .podio-lista {
-      margin: 6px 0 0;
-      padding-left: 20px;
-      font-size: 0.88rem;
-      color: #d7ffe7;
-    }
-
-    .vacio {
-      grid-column: 1 / -1;
-      text-align: center;
-      background: var(--panel);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 20px;
+    .sub {
+      font-size: 0.82rem;
       color: var(--muted);
     }
   </style>
@@ -638,1344 +187,273 @@
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p class="subtitulo">Base en blanco: el Top oficial se anuncia al llegar a las 22.000 especies descubiertas</p>
+        <p class="subtitulo">Registro y vista de descubrimientos de otros jugadores · Meta: 22.000 especies</p>
       </div>
-      <div id="totalBase" class="estado"></div>
+      <div id="resumenMeta" class="sub">Descubiertas: 0 / 22.000 · Faltan: 22.000</div>
     </header>
 
-    <section class="panel-juego" aria-label="Minijuego de descubrir tarjetas y Top oficial">
-      <div class="juego-top">
-        <span class="juego-titulo">🏆 Minijuego: Top oficial anunciado a las 22.000 especies descubiertas</span>
-        <span id="progresoJuego" class="estado">Descubiertas: 0 / 22.000 (0%) · Consultas: 0</span>
+    <section class="panel">
+      <div class="fila-controles">
+        <input id="inputCorreo" type="email" placeholder="Tu correo (ej: tu@correo.cl)" />
+        <input id="inputApodo" type="text" placeholder="Tu apodo único (sin insultos)" maxlength="24" />
+        <button id="btnVincular" type="button">Vincular identidad</button>
+        <button id="btnSimularOtro" type="button" class="primario">Simular descubrimiento de otro jugador</button>
+        <button id="btnFiltroOtros" type="button">Ver: Solo otros jugadores</button>
       </div>
 
-      <div class="contador-faltan-banner" aria-live="polite">
-        <span id="contadorPublicoFaltan" class="faltan-destacado">Faltan 22.000 especies descubiertas para el Top oficial</span>
-        <span id="detallePublicoMeta" class="estado">0 descubiertas de 22.000 (0%) · Visible para todos</span>
+      <div id="msgIdentidad" class="mensaje">Vincula tu correo y apodo, o pulsa "Simular descubrimiento de otro jugador" para ver descubrimientos ajenos al tiro.</div>
+
+      <div class="feed-otros">
+        <strong>🤝 Lo que han descubierto otros jugadores:</strong>
+        <ul id="listaOtros"></ul>
       </div>
 
-      <p class="regla-juego">
-        Regla del Top oficial: cuando estén las <strong>22.000 especies descubiertas</strong> se anunciará el <strong>Top oficial</strong> y se habilitará el registro de tu apodo al final. Cada <strong>correo</strong> tiene un <strong>apodo único</strong> sin insultos, y las especies descubiertas se muestran con su descubridor.
-      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Jugador</th>
+            <th>Descubiertas</th>
+            <th>Faltan para 22.000</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </section>
 
-      <div class="barra-progreso">
-        <div id="barraRelleno" class="barra-relleno"></div>
-      </div>
-
-      <div id="avisoVictoria" class="aviso-victoria">
-        🎉 ¡Se anunciará el <strong>TOP OFICIAL</strong>! Llegaste a las 22.000 especies descubiertas: registra tu apodo para que aparezca al final.
-      </div>
-
-      <div class="juego-controles">
-        <div class="grupo-input">
-          <button id="btnModoJuego" type="button" class="btn-secundario activo">
-            Modo juego: ON (ocultas hasta descubrir)
-          </button>
-          <button id="btnFiltroOtros" type="button" class="btn-secundario">
-            Ver: Todas las descubiertas
-          </button>
-          <input
-            id="jugadorCorreo"
-            type="email"
-            placeholder="Tu correo (ej: nombre@correo.cl)"
-            maxlength="80"
-          />
-          <input
-            id="jugadorNombre"
-            type="text"
-            placeholder="Tu apodo único (sin insultos)"
-            maxlength="24"
-          />
-          <button id="btnVincularIdentidad" type="button" class="btn-secundario">
-            Vincular correo y apodo
-          </button>
-          <button id="btnGuardarTop" type="button" class="btn-primario" disabled>
-            Faltan 22.000 para Top oficial
-          </button>
-        </div>
-
-        <div class="grupo-input">
-          <button id="btnReiniciarPartida" type="button" class="btn-secundario">
-            🔒 Reiniciar partida
-          </button>
-          <button id="btnLimpiarTop" type="button" class="btn-secundario">
-            🔒 Borrar Top
-          </button>
-        </div>
-      </div>
-
-      <div id="mensajeIdentidad" class="mensaje-validacion">
-        Ingresa tu correo y apodo único para asociar tus descubrimientos y evitar insultos.
-      </div>
-
-      <div class="feed-otros-box" aria-label="Descubrimientos recientes de otros jugadores">
-        <span id="etiquetaFeedOtros" class="estado"><strong>🤝 Descubrimientos de otros jugadores:</strong></span>
-        <ul id="listaFeedOtros" class="feed-otros-lista"></ul>
-      </div>
-
-      <div class="top-box">
-        <span id="etiquetaTop" class="estado"><strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan 22.000):</span>
-        <ol id="listaTop" class="top-lista"></ol>
-      </div>
-
-      <div class="clasificacion-box" aria-label="Tabla de clasificación">
-        <div class="clasificacion-titulo">
-          <span>📊 Tabla de clasificación</span>
-          <span id="resumenClasificacion" class="estado">Meta: 22.000 especies · Faltan 22.000</span>
-        </div>
-        <div class="tabla-wrap">
-          <table class="tabla-clasificacion">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Apodo</th>
-                <th>Descubiertas</th>
-                <th>Faltan para 22.000</th>
-                <th>Consultas</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody id="cuerpoClasificacion"></tbody>
-          </table>
-        </div>
+    <section class="maquina">
+      <div class="fila-controles">
+        <input id="inputEspecie" type="text" placeholder="Escribe una especie (ej: Camponotus chilensis)" style="flex:1; min-width:220px;" />
+        <input id="inputFiltro" type="search" placeholder="Buscar especie o jugador..." />
+        <button id="btnAgregarEspecie" type="button" class="primario">Descubrir especie</button>
       </div>
     </section>
 
-    <section class="maquina" aria-label="Máquina acumuladora y creadora de cartas de hormigas">
-      <div class="maquina-top">
-        <span class="maquina-titulo">🐜 Máquina Acumuladora Experta</span>
-        <span id="estadoFiltro" class="estado">Base vacía: crea o busca una especie</span>
-      </div>
-
-      <div class="fila-buscar">
-        <span class="lupa" aria-hidden="true">🔍</span>
-        <input
-          id="buscador"
-          type="search"
-          placeholder="Filtra por especie, nombre vulgar, alimentación, vuelo nupcial o ubicación..."
-          autocomplete="off"
-        />
-        <button id="btnLimpiar" type="button" aria-label="Limpiar búsqueda actual" title="Limpiar búsqueda">×</button>
-      </div>
-
-      <div class="controles-extra">
-        <div class="chips" id="chipsRasgos">
-          <button type="button" class="chip" data-rasgo="alimentacion">Alimentación / Cómo comen</button>
-          <button type="button" class="chip" data-rasgo="vuelo">Vuelo nupcial</button>
-          <button type="button" class="chip" data-rasgo="generala">Generala / Reina</button>
-          <button type="button" class="chip" data-rasgo="soldado">Soldado / Mayor</button>
-          <button type="button" class="chip" data-rasgo="madera">Madera / Nido</button>
-          <button type="button" class="chip" data-rasgo="ubicacion">Ubicación / Chile</button>
-        </div>
-
-        <div class="limite-box">
-          <label for="limiteCartas">Ver por consulta:</label>
-          <select id="limiteCartas">
-            <option value="20" selected>20 cartas</option>
-            <option value="50">50 cartas</option>
-            <option value="9999">Todas</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="barra-acumulacion">
-        <div class="botones-mazo">
-          <button id="btnModoAcumular" type="button" class="btn-secundario activo">
-            Acumular por pregunta: ON
-          </button>
-          <button id="btnVaciarAcumuladas" type="button" class="btn-secundario">
-            Vaciar acumuladas
-          </button>
-        </div>
-        <span id="contadorAcumuladas" class="estado">Cartas acumuladas en mazo: 0</span>
-      </div>
-
-      <div class="fabrica-carta">
-        <div class="fabrica-head">
-          <span class="fabrica-titulo">🌐 Escribe una especie: la máquina arma foto, alimentación, vuelo nupcial y ubicación</span>
-          <span class="estado">Sin especies precargadas al inicio</span>
-        </div>
-
-        <div class="fabrica-form">
-          <input
-            id="invNombre"
-            type="text"
-            placeholder="Escribe el nombre científico o vulgar (ej: Camponotus chilensis)"
-            autocomplete="off"
-          />
-          <select id="invUbicacion" aria-label="Ubicación">
-            <option value="Chile (zona central y sur, suelo, piedras o madera)">Ubicación: Chile central/sur</option>
-            <option value="Chile (zonas abiertas, cerros y precordillera)">Ubicación: Cerros / Precordillera</option>
-            <option value="Chile y zonas urbanas o bordes húmedos">Ubicación: Urbana / Bordes húmedos</option>
-            <option value="Distribución amplia / por confirmar">Ubicación: Amplia / Por confirmar</option>
-          </select>
-          <select id="invDieta" aria-label="Cómo comen">
-            <option value="Omnívora y trofalaxia: recolecta melaza de pulgones, néctar floral e insectos pequeños para alimentar a larvas y reina">Cómo comen: Melaza / Néctar / Insectos</option>
-            <option value="Granívora cosechadora: recolecta semillas, las almacena y complementa con insectos muertos o néctar">Cómo comen: Semillas e insectos</option>
-            <option value="Fungívora cultivadora: corta hojas o vegetales para cultivar hongos que alimentan a la colonia">Cómo comen: Hongos de hojas</option>
-            <option value="Depredadora activa: caza artrópodos vivos, captura presas con mandíbulas o aguijón y reparte alimento">Cómo comen: Depredadora / Presas</option>
-          </select>
-          <select id="invVuelo" aria-label="Vuelo nupcial">
-            <option value="Primavera a inicios de verano (días cálidos, sin viento fuerte y tras humedad o sol)">Vuelo nupcial: Primavera / Inicio verano</option>
-            <option value="Verano a principios de otoño (tardes templadas con alta temperatura y calma)">Vuelo nupcial: Verano / Inicio otoño</option>
-            <option value="Finales de invierno a primavera (días soleados templados)">Vuelo nupcial: Fin invierno / Primavera</option>
-            <option value="Variable según clima local y humedad del suelo">Vuelo nupcial: Variable por clima</option>
-          </select>
-          <button id="btnCrearCarta" type="button" class="btn-primario">
-            Investigar y crear carta
-          </button>
-        </div>
-
-        <div id="invEstado"></div>
-
-        <textarea
-          id="invLineaCodigo"
-          rows="2"
-          readonly
-          placeholder="Aquí aparece la ficha generada por la máquina..."
-        ></textarea>
-      </div>
-    </section>
-
-    <main id="lista" class="lista"></main>
-
-    <div class="acciones-lista">
-      <button id="btnMasCartas" type="button" class="btn-mas" style="display:none;">Mostrar más cartas</button>
-    </div>
-
-    <section id="podioFinal" class="podio-final" aria-label="Top oficial al completar las 22.000 especies">
-      <h2 id="tituloPodioFinal" class="podio-titulo">🔒 Final de partida — Top oficial pendiente (22.000 especies)</h2>
-      <p id="estadoFinal" class="estado">
-        El Top oficial se anunciará cuando estén las 22.000 especies descubiertas (faltan 22.000).
-      </p>
-      <ol id="listaGanadoresFinal" class="podio-lista"></ol>
-    </section>
+    <main id="listaCartas" class="lista"></main>
   </div>
 
   <script>
-    const CLAVE_ESPECIES = "mirmenciclopedia_22000_especies_v1";
-    const CLAVE_DESCUBIERTAS = "mirmenciclopedia_22000_descubiertas_v2";
-    const CLAVE_TOP = "mirmenciclopedia_22000_top_v1";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v1";
-    const META_TOP_OFICIAL = 22000;
-    const CLAVE_ADMIN_TOP = "mirme2026";
-
-    const PALABRAS_INSULTANTES = [
-      "weon", "hueon", "weona", "hueona", "conchetumare", "ctm", "culiao", "culia", "ql",
-      "maricon", "maraka", "maraca", "perra", "puta", "puto", "zorra", "mierda", "bastardo",
-      "imbecil", "idiota", "estupido", "estupida", "tonto", "tonta", "pendejo", "pendeja",
-      "malparido", "gonorrea", "cabron", "cabrona", "gilipollas", "subnormal", "retardado",
-      "basura", "escoria", "asqueroso", "asquerosa", "maldito", "maldita", "fuck", "bitch",
-      "asshole", "shit", "dick", "whore", "slut", "nazi", "hitler"
+    const META = 22000;
+    const CLAVE_ESTADO = "mirmenciclopedia_otros_jugadores_v1";
+    const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
+    const EJEMPLOS_OTROS = [
+      { apodo: "NicoMirmeco", especie: "Camponotus morosus", subfamilia: "Formicinae", nota: "Encontrada bajo piedra húmeda" },
+      { apodo: "ValeHormigas", especie: "Linepithema humile", subfamilia: "Dolichoderinae", nota: "Observada siguiendo rastro dulce" },
+      { apodo: "RafaCampo", especie: "Pogonomyrmex bispinosus", subfamilia: "Myrmicinae", nota: "Recolectando semillas en cerro" }
     ];
 
-    const SINONIMOS_EXPERTOS = {
-      alimentacion: ["alimentacion", "comer", "comen", "dieta", "melaza", "nectar", "semilla", "semillas", "hongo", "hongos", "presa", "presas", "omnivora", "depredadora", "trofalaxia"],
-      vuelo: ["vuelo", "nupcial", "alados", "reinas", "machos", "primavera", "verano", "otono", "invierno", "clima", "humedad"],
-      generala: ["generala", "reina", "gine", "fundacion", "claustral", "semiclaustral", "reproductiva"],
-      soldado: ["soldado", "mayor", "cabezona", "cabezones", "mandibula", "mandibulas", "defensa", "defensores"],
-      madera: ["madera", "tronco", "troncos", "rama", "ramas", "carpintera", "nido", "suelo", "piedras"],
-      ubicacion: ["chile", "zona central", "sur", "precordillera", "cerros", "urbana", "urbanas", "bosques"]
-    };
+    let identidad = { correo: "", apodo: "" };
+    let soloOtros = false;
+    let indiceEjemplo = 0;
 
-    const NOMBRES_VULGARES = {
-      "hormiga ortiga": ["pogonomyrmex bispinosus", "pogonomyrmex vermiculatus", "pogonomyrmex angustus"],
-      "hormiga ortiga negra": ["pogonomyrmex angustus"],
-      "hormiga de gay": ["solenopsis gayi"],
-      "hormiga argentina": ["linepithema humile"],
-      "hormigon": ["camponotus distinguendus", "camponotus chilensis", "camponotus morosus"],
-      "carpintera": ["camponotus pennsylvanicus", "camponotus chilensis", "camponotus distinguendus"],
-      "cortadora de hojas": ["atta cephalotes", "acromyrmex lobicornis"],
-      "legionaria": ["eciton burchellii", "neivamyrmex nigrescens"]
-    };
+    // Cada registro: { especie, subfamilia, nota, apodo, esOtro }
+    let descubrimientos = cargarEstado();
 
-    const GENERO_A_SUBFAMILIA = {
-      camponotus: "Formicinae",
-      formica: "Formicinae",
-      lasius: "Formicinae",
-      cataglyphis: "Formicinae",
-      polyrhachis: "Formicinae",
-      oecophylla: "Formicinae",
-      prenolepis: "Formicinae",
-      brachymyrmex: "Formicinae",
-      lasiophanes: "Formicinae",
-      myrmelachista: "Formicinae",
-      pheidole: "Myrmicinae",
-      messor: "Myrmicinae",
-      pogonomyrmex: "Myrmicinae",
-      solenopsis: "Myrmicinae",
-      monomorium: "Myrmicinae",
-      crematogaster: "Myrmicinae",
-      tetramorium: "Myrmicinae",
-      myrmica: "Myrmicinae",
-      atta: "Myrmicinae",
-      acromyrmex: "Myrmicinae",
-      cephalotes: "Myrmicinae",
-      aphaenogaster: "Myrmicinae",
-      linepithema: "Dolichoderinae",
-      tapinoma: "Dolichoderinae",
-      dorymyrmex: "Dolichoderinae",
-      iridomyrmex: "Dolichoderinae",
-      azteca: "Dolichoderinae",
-      odontomachus: "Ponerinae",
-      dinoponera: "Ponerinae",
-      neoponera: "Ponerinae",
-      harpegnathos: "Ponerinae",
-      eciton: "Dorylinae",
-      neivamyrmex: "Dorylinae",
-      pseudomyrmex: "Pseudomyrmecinae",
-      ectatomma: "Ectatomminae",
-      stigmatomma: "Amblyoponinae",
-      fulakora: "Amblyoponinae"
-    };
-
-    const buscador = document.getElementById("buscador");
-    const btnLimpiar = document.getElementById("btnLimpiar");
-    const chips = Array.from(document.querySelectorAll("#chipsRasgos .chip"));
-    const limiteSelect = document.getElementById("limiteCartas");
-    const btnModoAcumular = document.getElementById("btnModoAcumular");
-    const btnVaciarAcumuladas = document.getElementById("btnVaciarAcumuladas");
-    const contadorAcumuladasEl = document.getElementById("contadorAcumuladas");
-    const invNombre = document.getElementById("invNombre");
-    const invUbicacion = document.getElementById("invUbicacion");
-    const invDieta = document.getElementById("invDieta");
-    const invVuelo = document.getElementById("invVuelo");
-    const invEstado = document.getElementById("invEstado");
-    const invLineaCodigo = document.getElementById("invLineaCodigo");
-    const btnCrearCarta = document.getElementById("btnCrearCarta");
-    const listaEl = document.getElementById("lista");
-    const estadoFiltroEl = document.getElementById("estadoFiltro");
-    const totalBaseEl = document.getElementById("totalBase");
-    const btnMasCartas = document.getElementById("btnMasCartas");
-
-    const progresoJuegoEl = document.getElementById("progresoJuego");
-    const contadorPublicoFaltanEl = document.getElementById("contadorPublicoFaltan");
-    const detallePublicoMetaEl = document.getElementById("detallePublicoMeta");
-    const barraRellenoEl = document.getElementById("barraRelleno");
-    const avisoVictoriaEl = document.getElementById("avisoVictoria");
-    const btnModoJuego = document.getElementById("btnModoJuego");
+    const inputCorreo = document.getElementById("inputCorreo");
+    const inputApodo = document.getElementById("inputApodo");
+    const btnVincular = document.getElementById("btnVincular");
+    const btnSimularOtro = document.getElementById("btnSimularOtro");
     const btnFiltroOtros = document.getElementById("btnFiltroOtros");
-    const jugadorCorreoInput = document.getElementById("jugadorCorreo");
-    const jugadorNombreInput = document.getElementById("jugadorNombre");
-    const btnVincularIdentidad = document.getElementById("btnVincularIdentidad");
-    const mensajeIdentidadEl = document.getElementById("mensajeIdentidad");
-    const btnGuardarTop = document.getElementById("btnGuardarTop");
-    const btnReiniciarPartida = document.getElementById("btnReiniciarPartida");
-    const btnLimpiarTop = document.getElementById("btnLimpiarTop");
-    const etiquetaFeedOtrosEl = document.getElementById("etiquetaFeedOtros");
-    const listaFeedOtrosEl = document.getElementById("listaFeedOtros");
-    const etiquetaTopEl = document.getElementById("etiquetaTop");
-    const listaTopEl = document.getElementById("listaTop");
-    const resumenClasificacionEl = document.getElementById("resumenClasificacion");
-    const cuerpoClasificacionEl = document.getElementById("cuerpoClasificacion");
-    const podioFinalEl = document.getElementById("podioFinal");
-    const tituloPodioFinalEl = document.getElementById("tituloPodioFinal");
-    const estadoFinalEl = document.getElementById("estadoFinal");
-    const listaGanadoresFinalEl = document.getElementById("listaGanadoresFinal");
+    const msgIdentidad = document.getElementById("msgIdentidad");
+    const listaOtros = document.getElementById("listaOtros");
+    const cuerpoTabla = document.getElementById("cuerpoTabla");
+    const inputEspecie = document.getElementById("inputEspecie");
+    const inputFiltro = document.getElementById("inputFiltro");
+    const btnAgregarEspecie = document.getElementById("btnAgregarEspecie");
+    const listaCartas = document.getElementById("listaCartas");
+    const resumenMeta = document.getElementById("resumenMeta");
 
-    let rasgoActivo = "";
-    let extraMostradas = 0;
-    let modoAcumular = true;
-    let modoJuego = true;
-    let soloOtrosJugadores = false;
-    let consultasHechas = 0;
-    let adminDesbloqueado = false;
-    let identidadActiva = { correo: "", apodo: "" };
-    const mazoAcumulado = new Map();
-    const ESPECIES = cargarEspecies();
-    const descubiertasMap = new Map(cargarDescubiertas());
-
-    function normalizar(texto) {
-      return String(texto || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
+    function normalizar(str) {
+      return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     }
 
-    function normalizarLeetspeak(texto) {
-      return normalizar(texto)
-        .replace(/0/g, "o")
-        .replace(/1/g, "i")
-        .replace(/3/g, "e")
-        .replace(/4/g, "a")
-        .replace(/5/g, "s")
-        .replace(/7/g, "t")
-        .replace(/@/g, "a")
-        .replace(/\$/g, "s")
-        .replace(/(.)\1{2,}/g, "$1$1");
+    function tieneInsulto(texto) {
+      const lim = normalizar(texto);
+      return INSULTOS.some((p) => lim.includes(p));
     }
 
-    function contieneInsulto(apodo) {
-      const limpio = normalizarLeetspeak(apodo);
-      const compactado = limpio.replace(/[^a-z0-9]/g, "");
-      const palabras = limpio.split(/[^a-z0-9]+/).filter(Boolean);
-
-      return PALABRAS_INSULTANTES.some((insulto) => {
-        const insNorm = normalizarLeetspeak(insulto).replace(/[^a-z0-9]/g, "");
-        if (!insNorm) return false;
-        return palabras.includes(insNorm) || compactado.includes(insNorm);
-      });
-    }
-
-    function esCorreoValido(correo) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(correo || "").trim());
-    }
-
-    function cargarEspecies() {
+    function cargarEstado() {
       try {
-        const raw = localStorage.getItem(CLAVE_ESPECIES);
-        const arr = JSON.parse(raw || "[]");
-        return Array.isArray(arr) ? arr.filter((e) => Array.isArray(e) && e[0]) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function guardarEspecies() {
-      try {
-        localStorage.setItem(CLAVE_ESPECIES, JSON.stringify(ESPECIES));
-      } catch (e) {}
-    }
-
-    function cargarIdentidades() {
-      try {
-        const raw = localStorage.getItem(CLAVE_IDENTIDADES);
-        const obj = JSON.parse(raw || "{}");
-        return {
-          correoToApodo: obj.correoToApodo && typeof obj.correoToApodo === "object" ? obj.correoToApodo : {},
-          apodoToCorreo: obj.apodoToCorreo && typeof obj.apodoToCorreo === "object" ? obj.apodoToCorreo : {}
-        };
-      } catch (e) {
-        return { correoToApodo: {}, apodoToCorreo: {} };
-      }
-    }
-
-    function guardarIdentidades(db) {
-      try {
-        localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db));
-      } catch (e) {}
-    }
-
-    function mostrarMensajeIdentidad(texto, tipo = "") {
-      mensajeIdentidadEl.textContent = texto;
-      mensajeIdentidadEl.className = tipo ? `mensaje-validacion ${tipo}` : "mensaje-validacion";
-    }
-
-    function vincularIdentidad(correoRaw, apodoRaw) {
-      const correo = normalizar(correoRaw);
-      const apodo = String(apodoRaw || "").trim();
-      const apodoClave = normalizar(apodo);
-
-      if (!esCorreoValido(correo)) {
-        mostrarMensajeIdentidad("Ingresa un correo válido (ej: nombre@correo.cl).", "error");
-        return false;
-      }
-      if (!apodo || apodoClave.length < 2) {
-        mostrarMensajeIdentidad("Escribe un apodo de al menos 2 caracteres.", "error");
-        return false;
-      }
-      if (contieneInsulto(apodo)) {
-        mostrarMensajeIdentidad("Ese apodo contiene términos insultantes o bloqueados. Elige otro.", "error");
-        return false;
-      }
-
-      const db = cargarIdentidades();
-      const apodoAsignadoAlCorreo = db.correoToApodo[correo];
-      const correoAsignadoAlApodo = db.apodoToCorreo[apodoClave];
-
-      if (apodoAsignadoAlCorreo && normalizar(apodoAsignadoAlCorreo) !== apodoClave) {
-        mostrarMensajeIdentidad(
-          `El correo ${correo} ya tiene vinculado el apodo único "${apodoAsignadoAlCorreo}".`,
-          "error"
-        );
-        jugadorNombreInput.value = apodoAsignadoAlCorreo;
-        return false;
-      }
-
-      if (correoAsignadoAlApodo && correoAsignadoAlApodo !== correo) {
-        mostrarMensajeIdentidad(
-          `El apodo "${apodo}" ya está tomado por otro correo.`,
-          "error"
-        );
-        return false;
-      }
-
-      db.correoToApodo[correo] = apodo;
-      db.apodoToCorreo[apodoClave] = correo;
-      guardarIdentidades(db);
-
-      identidadActiva = { correo, apodo };
-      jugadorCorreoInput.value = correo;
-      jugadorNombreInput.value = apodo;
-      mostrarMensajeIdentidad(
-        `Identidad activa: correo ${correo} vinculado al apodo único "${apodo}". Tus descubrimientos quedarán firmados por ${apodo}.`,
-        "ok"
-      );
-      actualizarJuegoUI();
-      renderizar();
-      return true;
-    }
-
-    function obtenerApodoDescubridorActual() {
-      if (identidadActiva.apodo) return identidadActiva.apodo;
-      const candidato = String(jugadorNombreInput.value || "").trim();
-      if (candidato && !contieneInsulto(candidato)) return candidato;
-      return "Explorador invitado";
-    }
-
-    function esDescubrimientoDeOtroJugador(metaDescubierta) {
-      if (!metaDescubierta || !metaDescubierta.apodo) return false;
-      const quienNorm = normalizar(metaDescubierta.apodo);
-      if (!quienNorm || quienNorm === "explorador invitado") return Boolean(metaDescubierta.porOtro);
-      if (identidadActiva.apodo) {
-        return quienNorm !== normalizar(identidadActiva.apodo);
-      }
-      return true;
-    }
-
-    function verificarPermisoAdmin() {
-      if (adminDesbloqueado) return true;
-      const ingreso = prompt("🔒 Esta acción está protegida en otras cuentas/sesiones. Ingresa la clave para reiniciar o borrar el Top:");
-      if (ingreso === CLAVE_ADMIN_TOP) {
-        adminDesbloqueado = true;
-        return true;
-      }
-      alert("Clave incorrecta: en esta cuenta o sesión no puedes reiniciar ni borrar el Top.");
-      return false;
-    }
-
-    function crearImagenRespaldo(nombre) {
-      const seguro = String(nombre || "Hormiga").replace(/[<>&"]/g, "");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="98" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
-    function cargarDescubiertas() {
-      try {
-        const raw = localStorage.getItem(CLAVE_DESCUBIERTAS);
+        const raw = localStorage.getItem(CLAVE_ESTADO);
         const parsed = JSON.parse(raw || "[]");
-        if (!Array.isArray(parsed)) return [];
-        return parsed.map((entry) => {
-          if (Array.isArray(entry) && entry.length >= 2) {
-            const meta = typeof entry[1] === "object" && entry[1] ? entry[1] : {};
-            const apodoLimpio = contieneInsulto(meta.apodo) ? "Explorador invitado" : (meta.apodo || "Explorador invitado");
-            return [normalizar(entry[0]), {
-              nombreOriginal: meta.nombreOriginal || entry[0],
-              apodo: apodoLimpio,
-              porOtro: Boolean(meta.porOtro),
-              timestamp: Number(meta.timestamp) || Date.now()
-            }];
-          }
-          return [normalizar(entry), {
-            nombreOriginal: entry,
-            apodo: "Explorador invitado",
-            porOtro: true,
-            timestamp: Date.now()
-          }];
-        }).filter(([k]) => Boolean(k));
-      } catch (e) {
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
         return [];
       }
     }
 
-    function guardarDescubiertas() {
+    function guardarEstado() {
       try {
-        localStorage.setItem(CLAVE_DESCUBIERTAS, JSON.stringify(Array.from(descubiertasMap.entries())));
-      } catch (e) {}
+        localStorage.setItem(CLAVE_ESTADO, JSON.stringify(descubrimientos));
+      } catch {}
     }
 
-    function cargarTop() {
-      try {
-        const raw = localStorage.getItem(CLAVE_TOP);
-        const arr = JSON.parse(raw || "[]");
-        return Array.isArray(arr)
-          ? arr.filter((item) => item && item.oficial === true && Number(item.descubiertas) >= META_TOP_OFICIAL && !contieneInsulto(item.nombre))
-          : [];
-      } catch (e) {
-        return [];
+    function esDeOtroJugador(item) {
+      if (!item || !item.apodo) return false;
+      if (identidad.apodo) {
+        return normalizar(item.apodo) !== normalizar(identidad.apodo);
       }
+      return Boolean(item.esOtro);
     }
 
-    function guardarTopLista(lista) {
-      try {
-        localStorage.setItem(CLAVE_TOP, JSON.stringify(lista));
-      } catch (e) {}
+    function setMsg(texto, tipo = "") {
+      msgIdentidad.textContent = texto;
+      msgIdentidad.className = tipo ? `mensaje ${tipo}` : "mensaje";
     }
 
-    function obtenerEstadoCompletitud() {
-      const descubiertasValidas = descubiertasMap.size;
-      const faltan = Math.max(0, META_TOP_OFICIAL - descubiertasValidas);
-      const pct = Math.min(100, Math.round((descubiertasValidas / META_TOP_OFICIAL) * 100));
-      const topOficialAnunciado = descubiertasValidas >= META_TOP_OFICIAL;
-      return { descubiertasValidas, faltan, pct, topOficialAnunciado };
-    }
+    btnVincular.addEventListener("click", () => {
+      const correo = normalizar(inputCorreo.value);
+      const apodo = inputApodo.value.trim();
 
-    function renderizarFeedOtros() {
-      listaFeedOtrosEl.textContent = "";
-      const items = Array.from(descubiertasMap.entries())
-        .map(([clave, meta]) => ({ clave, ...meta }))
-        .filter((entry) => esDescubrimientoDeOtroJugador(entry))
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-      etiquetaFeedOtrosEl.innerHTML = `<strong>🤝 Descubrimientos de otros jugadores (${items.length}):</strong>`;
-
-      if (items.length === 0) {
-        const li = document.createElement("li");
-        li.textContent = "Aún no aparecen descubrimientos de otros jugadores en este registro. Cuando otro jugador o sesión descubra especies, se mostrarán aquí.";
-        listaFeedOtrosEl.appendChild(li);
+      if (!correo.includes("@") || !correo.includes(".")) {
+        setMsg("Escribe un correo válido para vincular.", "error");
+        return;
+      }
+      if (apodo.length < 2) {
+        setMsg("Escribe un apodo de al menos 2 letras.", "error");
+        return;
+      }
+      if (tieneInsulto(apodo)) {
+        setMsg("Ese apodo tiene palabras bloqueadas. Usa otro.", "error");
         return;
       }
 
-      items.slice(0, 8).forEach((entry) => {
-        const li = document.createElement("li");
-        const especieMostrar = entry.nombreOriginal || entry.clave;
-        li.textContent = `${especieMostrar} — descubierta por ${entry.apodo}`;
-        listaFeedOtrosEl.appendChild(li);
-      });
-    }
-
-    function construirFilasClasificacion(topOficialAnunciado) {
-      const filasPorApodo = new Map();
-
-      function asegurarFila(apodo, consultasBase = 0, oficial = false) {
-        const limpio = String(apodo || "").trim();
-        if (!limpio || contieneInsulto(limpio)) return null;
-        const clave = normalizar(limpio);
-        if (!filasPorApodo.has(clave)) {
-          filasPorApodo.set(clave, {
-            apodo: limpio,
-            descubiertas: 0,
-            consultas: consultasBase,
-            oficial
-          });
-        }
-        const fila = filasPorApodo.get(clave);
-        if (consultasBase > fila.consultas) fila.consultas = consultasBase;
-        if (oficial) fila.oficial = true;
-        return fila;
-      }
-
-      for (const meta of descubiertasMap.values()) {
-        const apodo = (meta && meta.apodo) || "Explorador invitado";
-        const fila = asegurarFila(apodo, consultasHechas, topOficialAnunciado);
-        if (fila) fila.descubiertas += 1;
-      }
-
-      if (identidadActiva.apodo) {
-        asegurarFila(identidadActiva.apodo, consultasHechas, topOficialAnunciado);
-      }
-
-      for (const entry of cargarTop()) {
-        const fila = asegurarFila(entry.nombre, Number(entry.consultas) || 0, true);
-        if (fila) {
-          fila.descubiertas = Math.max(fila.descubiertas, Number(entry.descubiertas) || 0);
-        }
-      }
-
-      return Array.from(filasPorApodo.values()).sort((a, b) => {
-        if (b.descubiertas !== a.descubiertas) return b.descubiertas - a.descubiertas;
-        if (a.consultas !== b.consultas) return a.consultas - b.consultas;
-        return a.apodo.localeCompare(b.apodo, "es");
-      });
-    }
-
-    function renderizarClasificacion(topOficialAnunciado, faltanGlobal) {
-      const filas = construirFilasClasificacion(topOficialAnunciado);
-      resumenClasificacionEl.textContent = `Meta: ${META_TOP_OFICIAL.toLocaleString("es-CL")} especies · Faltan ${faltanGlobal.toLocaleString("es-CL")}`;
-      cuerpoClasificacionEl.textContent = "";
-
-      if (filas.length === 0) {
-        const tr = document.createElement("tr");
-        const td = document.createElement("td");
-        td.colSpan = 6;
-        td.style.color = "var(--muted)";
-        td.style.textAlign = "center";
-        td.textContent = "Aún no hay descubrimientos registrados en la tabla de clasificación.";
-        tr.appendChild(td);
-        cuerpoClasificacionEl.appendChild(tr);
-        return;
-      }
-
-      filas.forEach((fila, index) => {
-        const faltanJugador = Math.max(0, META_TOP_OFICIAL - fila.descubiertas);
-        const tr = document.createElement("tr");
-
-        const tdPos = document.createElement("td");
-        tdPos.textContent = `#${index + 1}`;
-
-        const tdApodo = document.createElement("td");
-        tdApodo.textContent = fila.apodo;
-        tdApodo.style.fontWeight = "700";
-
-        const tdDesc = document.createElement("td");
-        tdDesc.textContent = fila.descubiertas.toLocaleString("es-CL");
-
-        const tdFaltan = document.createElement("td");
-        tdFaltan.textContent = faltanJugador.toLocaleString("es-CL");
-
-        const tdCons = document.createElement("td");
-        tdCons.textContent = String(fila.consultas);
-
-        const tdEstado = document.createElement("td");
-        const badge = document.createElement("span");
-        const esOficial = topOficialAnunciado && fila.descubiertas >= META_TOP_OFICIAL;
-        badge.className = `badge-estado ${esOficial ? "oficial" : "carrera"}`;
-        badge.textContent = esOficial ? "🏆 Top oficial" : "En carrera";
-        tdEstado.appendChild(badge);
-
-        tr.appendChild(tdPos);
-        tr.appendChild(tdApodo);
-        tr.appendChild(tdDesc);
-        tr.appendChild(tdFaltan);
-        tr.appendChild(tdCons);
-        tr.appendChild(tdEstado);
-        cuerpoClasificacionEl.appendChild(tr);
-      });
-    }
-
-    function actualizarJuegoUI() {
-      const { descubiertasValidas, faltan, pct, topOficialAnunciado } = obtenerEstadoCompletitud();
-
-      progresoJuegoEl.textContent = `Descubiertas: ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} (${pct}%) · Consultas: ${consultasHechas}`;
-      contadorPublicoFaltanEl.classList.toggle("listo", topOficialAnunciado);
-      contadorPublicoFaltanEl.textContent = topOficialAnunciado
-        ? "¡Meta alcanzada! 22.000 / 22.000 especies descubiertas · Top oficial disponible"
-        : `Faltan ${faltan.toLocaleString("es-CL")} especies descubiertas para el Top oficial`;
-      detallePublicoMetaEl.textContent = `${descubiertasValidas.toLocaleString("es-CL")} descubiertas · ${faltan.toLocaleString("es-CL")} restantes de ${META_TOP_OFICIAL.toLocaleString("es-CL")} (${pct}%)`;
-      barraRellenoEl.style.width = `${pct}%`;
-      barraRellenoEl.classList.toggle("ganado", topOficialAnunciado);
-      avisoVictoriaEl.style.display = topOficialAnunciado ? "block" : "none";
-
-      btnGuardarTop.disabled = !topOficialAnunciado;
-      btnGuardarTop.textContent = topOficialAnunciado
-        ? "Guardar en Top oficial"
-        : `Faltan ${faltan.toLocaleString("es-CL")} para Top oficial`;
-
-      etiquetaTopEl.innerHTML = topOficialAnunciado
-        ? "<strong>🏆 TOP OFICIAL ANUNCIADO</strong> (22.000 especies descubiertas — ordenado por menos consultas):"
-        : `<strong>🔒 Top oficial pendiente</strong> (se anuncia cuando estén las 22.000 especies descubiertas — faltan ${faltan.toLocaleString("es-CL")}):`;
-
-      renderizarFeedOtros();
-      renderizarTop();
-      renderizarClasificacion(topOficialAnunciado, faltan);
-    }
-
-    function renderizarFinalGanadores(top, topOficialAnunciado, faltan) {
-      const { descubiertasValidas, pct } = obtenerEstadoCompletitud();
-      listaGanadoresFinalEl.textContent = "";
-      podioFinalEl.classList.toggle("activo", topOficialAnunciado || top.length > 0);
-
-      if (!topOficialAnunciado && !top.length) {
-        tituloPodioFinalEl.textContent = `🔒 Final de partida — Faltan ${faltan.toLocaleString("es-CL")} para el Top oficial (22.000 especies)`;
-        estadoFinalEl.textContent = `Avance visible para todos: ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas (${pct}%) · Faltan ${faltan.toLocaleString("es-CL")} especies.`;
-        return;
-      }
-
-      tituloPodioFinalEl.textContent = "🏆 Final de partida — Top oficial anunciado (22.000 especies)";
-      if (!top.length) {
-        estadoFinalEl.textContent = `¡Se anuncia el Top oficial! ${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas (faltan ${faltan.toLocaleString("es-CL")}). Escribe tu apodo arriba y guárdalo para que aparezca aquí al final.`;
-        return;
-      }
-
-      estadoFinalEl.textContent = `Top oficial anunciado (${descubiertasValidas.toLocaleString("es-CL")} / ${META_TOP_OFICIAL.toLocaleString("es-CL")} descubiertas · faltan ${faltan.toLocaleString("es-CL")}):`;
-      top.slice(0, 5).forEach((entry, idx) => {
-        const li = document.createElement("li");
-        li.textContent = `#${idx + 1} ${entry.nombre} — ${Number(entry.descubiertas).toLocaleString("es-CL")} especies descubiertas en ${entry.consultas} consultas`;
-        listaGanadoresFinalEl.appendChild(li);
-      });
-    }
-
-    function renderizarTop() {
-      const { faltan, topOficialAnunciado } = obtenerEstadoCompletitud();
-      const top = cargarTop().sort((a, b) => {
-        if (b.descubiertas !== a.descubiertas) return b.descubiertas - a.descubiertas;
-        return a.consultas - b.consultas;
-      });
-
-      listaTopEl.textContent = "";
-      if (!top.length) {
-        const li = document.createElement("li");
-        li.textContent = topOficialAnunciado
-          ? "¡Se anuncia el Top oficial! Guarda tu apodo para registrarlo."
-          : `Sin Top oficial aún: se anuncia cuando estén las 22.000 especies descubiertas (faltan ${faltan.toLocaleString("es-CL")}).`;
-        listaTopEl.appendChild(li);
-      } else {
-        top.slice(0, 5).forEach((entry, idx) => {
-          const li = document.createElement("li");
-          li.textContent = `#${idx + 1} ${entry.nombre} — ${Number(entry.descubiertas).toLocaleString("es-CL")} especies descubiertas en ${entry.consultas} consultas [TOP OFICIAL]`;
-          listaTopEl.appendChild(li);
-        });
-      }
-
-      renderizarFinalGanadores(top, topOficialAnunciado, faltan);
-    }
-
-    function actualizarTotalBase() {
-      totalBaseEl.textContent = `${ESPECIES.length.toLocaleString("es-CL")} especies creadas`;
-      actualizarJuegoUI();
-    }
-
-    function expandirPalabra(palabra) {
-      const limp = normalizar(palabra);
-      for (const variantes of Object.values(SINONIMOS_EXPERTOS)) {
-        const normalizadas = variantes.map(normalizar);
-        if (normalizadas.includes(limp)) {
-          return normalizadas;
-        }
-      }
-      return [limp];
-    }
-
-    function tieneFiltroActivo() {
-      return Boolean(buscador.value.trim() || rasgoActivo || soloOtrosJugadores);
-    }
-
-    function etiquetaPreguntaActual() {
-      const partes = [];
-      if (soloOtrosJugadores) partes.push("Descubiertas por otros");
-      if (rasgoActivo) partes.push(rasgoActivo);
-      if (buscador.value.trim()) partes.push(buscador.value.trim());
-      return partes.join(" · ") || "Todas";
-    }
-
-    function obtenerCoincidencias() {
-      const textoNormalizado = normalizar(buscador.value);
-      const palabras = textoNormalizado.split(/\s+/).filter(Boolean);
-
-      const cientificosPorVulgar = [];
-      for (const [vulgar, especiesCientificas] of Object.entries(NOMBRES_VULGARES)) {
-        const vulgarNorm = normalizar(vulgar);
-        if (
-          textoNormalizado.includes(vulgarNorm) ||
-          palabras.some((p) => vulgarNorm.split(/\s+/).includes(p))
-        ) {
-          cientificosPorVulgar.push(...especiesCientificas.map(normalizar));
-        }
-      }
-
-      return ESPECIES.filter(([nombre, subfamilia, rasgos, ubicacion = "", comoComen = "", vueloNupcial = ""]) => {
-        const nombreNorm = normalizar(nombre);
-        const metaDesc = descubiertasMap.get(nombreNorm);
-
-        if (soloOtrosJugadores && !esDescubrimientoDeOtroJugador(metaDesc)) {
-          return false;
-        }
-
-        const textoFicha = normalizar(`${nombre} ${subfamilia} ${rasgos} ${ubicacion} ${comoComen} ${vueloNupcial}`);
-
-        if (rasgoActivo && SINONIMOS_EXPERTOS[rasgoActivo]) {
-          const clavesGrupo = SINONIMOS_EXPERTOS[rasgoActivo].map(normalizar);
-          if (!clavesGrupo.some((clave) => textoFicha.includes(clave))) {
-            return false;
-          }
-        }
-
-        if (palabras.length === 0) return true;
-
-        const coincideCientificoVulgar = cientificosPorVulgar.some((cientifico) =>
-          nombreNorm.includes(cientifico)
-        );
-
-        const coincideTextoDirecto = palabras.every((pal) => {
-          const variantes = expandirPalabra(pal);
-          return variantes.some((v) => textoFicha.includes(v));
-        });
-
-        return coincideCientificoVulgar || coincideTextoDirecto;
-      });
-    }
-
-    function registrarDescubiertas(coincidencias) {
-      if (!tieneFiltroActivo() || soloOtrosJugadores) return;
-      let cambio = false;
-      const descubridor = obtenerApodoDescubridorActual();
-
-      for (const item of coincidencias) {
-        const clave = normalizar(item[0]);
-        if (!descubiertasMap.has(clave)) {
-          descubiertasMap.set(clave, {
-            nombreOriginal: item[0],
-            apodo: descubridor,
-            porOtro: !identidadActiva.apodo,
-            timestamp: Date.now()
-          });
-          cambio = true;
-        }
-      }
-      if (cambio) {
-        guardarDescubiertas();
-      }
-      actualizarJuegoUI();
-    }
-
-    function registrarEnMazo(coincidencias) {
-      if (!modoAcumular || !tieneFiltroActivo()) return;
-      const etiqueta = etiquetaPreguntaActual();
-
-      for (const item of coincidencias) {
-        const clave = item[0];
-        if (!mazoAcumulado.has(clave)) {
-          mazoAcumulado.set(clave, { item, pregunta: etiqueta });
-        }
-      }
-    }
-
-    function obtenerListaParaMostrar(coincidencias) {
-      if (modoAcumular && mazoAcumulado.size > 0) {
-        const combinadas = Array.from(mazoAcumulado.values());
-        if (tieneFiltroActivo()) {
-          const setCoincidencias = new Set(coincidencias.map((c) => c[0]));
-          return combinadas.filter((entry) => setCoincidencias.has(entry.item[0]));
-        }
-        return combinadas;
-      }
-      return coincidencias.map((item) => ({ item, pregunta: etiquetaPreguntaActual() }));
-    }
-
-    function investigarSubfamilia(nombreCientifico, extractoWeb = "") {
-      const genero = normalizar(nombreCientifico).split(/\s+/)[0] || "";
-      if (GENERO_A_SUBFAMILIA[genero]) {
-        return GENERO_A_SUBFAMILIA[genero];
-      }
-      const subfamiliasConocidas = Object.values(GENERO_A_SUBFAMILIA);
-      const encontrada = subfamiliasConocidas.find((sf) =>
-        normalizar(extractoWeb).includes(normalizar(sf))
-      );
-      return encontrada || "Subfamilia por confirmar";
-    }
-
-    function inferirAlimentacionDesdeTexto(extractoWeb, dietaSeleccionada) {
-      const txt = normalizar(extractoWeb);
-      const pistas = [];
-      if (txt.includes("nectar") || txt.includes("honeydew") || txt.includes("melaza") || txt.includes("sweet")) {
-        pistas.push("líquidos azucarados/melaza");
-      }
-      if (txt.includes("seed") || txt.includes("semilla") || txt.includes("harvester") || txt.includes("granivor")) {
-        pistas.push("semillas");
-      }
-      if (txt.includes("fung") || txt.includes("hongo") || txt.includes("leafcutter") || txt.includes("cortadora")) {
-        pistas.push("cultivo de hongos");
-      }
-      if (txt.includes("predat") || txt.includes("prey") || txt.includes("insect") || txt.includes("arthropod")) {
-        pistas.push("presas/artrópodos");
-      }
-      if (!pistas.length) return dietaSeleccionada;
-      return `${dietaSeleccionada} (indicios web: ${pistas.join(", ")})`;
-    }
-
-    function inferirVueloNupcialDesdeTexto(extractoWeb, vueloSeleccionado, ubicacion) {
-      const txt = normalizar(`${extractoWeb} ${ubicacion}`);
-      const estaciones = [];
-      if (txt.includes("spring") || txt.includes("primavera")) estaciones.push("primavera");
-      if (txt.includes("summer") || txt.includes("verano")) estaciones.push("verano");
-      if (txt.includes("autumn") || txt.includes("fall") || txt.includes("otono")) estaciones.push("otoño");
-      if (!estaciones.length) return vueloSeleccionado;
-      return `${vueloSeleccionado} (menciones en fuente: ${estaciones.join(", ")})`;
-    }
-
-    async function consultarResumenWiki(termino, idioma) {
-      const url = `https://${idioma}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termino)}`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (!data || !data.extract || data.type === "disambiguation") return null;
-      const fotoUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || "";
-      return {
-        extracto: String(data.extract).trim(),
-        fotoUrl
-      };
-    }
-
-    async function investigarEnWeb(nombre) {
-      const genero = (nombre.trim().split(/\s+/)[0] || "").trim();
-      const intentos = [
-        [nombre, "es"],
-        [nombre, "en"],
-        [genero, "en"],
-        [genero, "es"]
-      ];
-
-      let mejorFoto = "";
-
-      for (const [consulta, lang] of intentos) {
-        if (!consulta) continue;
-        try {
-          const info = await consultarResumenWiki(consulta, lang);
-          if (info) {
-            if (!mejorFoto && info.fotoUrl) {
-              mejorFoto = info.fotoUrl;
-            }
-            const corto = info.extracto.length > 180 ? `${info.extracto.slice(0, 177).trim()}...` : info.extracto;
-            return {
-              extracto: corto,
-              fotoUrl: info.fotoUrl || mejorFoto || crearImagenRespaldo(nombre),
-              fuente: `Wikipedia (${lang.toUpperCase()}: ${consulta})`
-            };
-          }
-        } catch (err) {}
-      }
-
-      return {
-        extracto: "",
-        fotoUrl: mejorFoto || crearImagenRespaldo(nombre),
-        fuente: ""
-      };
-    }
-
-    function armarRasgos(subfamilia, extractoWeb) {
-      if (extractoWeb) {
-        return `Subfamilia ${subfamilia}. Ficha: ${extractoWeb}`;
-      }
-      return `Colonia organizada en ${subfamilia}, con obreras activas en forrajeo y cuidado de cría.`;
-    }
-
-    function escaparComillas(txt) {
-      return String(txt).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    }
-
-    function renderizar() {
-      const coincidencias = obtenerCoincidencias();
-      registrarDescubiertas(coincidencias);
-      registrarEnMazo(coincidencias);
-
-      const pool = obtenerListaParaMostrar(coincidencias);
-      const limiteBase = Number(limiteSelect.value) || 20;
-      const maxVisible = limiteBase + extraMostradas;
-      const visibles = pool.slice(0, maxVisible);
-
-      listaEl.textContent = "";
-
-      if (visibles.length === 0) {
-        const vacio = document.createElement("div");
-        vacio.className = "vacio";
-        vacio.textContent = soloOtrosJugadores
-          ? "No hay especies descubiertas por otros jugadores con este filtro."
-          : ESPECIES.length === 0
-            ? "La base está en blanco: escribe una especie arriba y pulsa 'Investigar y crear carta' para generar tu primera ficha con foto."
-            : "No hay cartas para mostrar con esa consulta. Prueba otro filtro o crea una especie nueva.";
-        listaEl.appendChild(vacio);
-      } else {
-        const fragment = document.createDocumentFragment();
-
-        for (const { item, pregunta } of visibles) {
-          const [
-            nombre,
-            subfamilia,
-            rasgos,
-            ubicacion = "Ubicación por confirmar",
-            comoComen = "Alimentación por confirmar",
-            vueloNupcial = "Vuelo nupcial por confirmar",
-            fotoUrl = ""
-          ] = item;
-
-          const metaDescubierta = descubiertasMap.get(normalizar(nombre));
-          const estaDescubierta = !modoJuego || Boolean(metaDescubierta);
-
-          const card = document.createElement("article");
-          card.className = estaDescubierta ? "carta" : "carta bloqueada";
-
-          const head = document.createElement("div");
-          head.className = "carta-head";
-
-          const titulo = document.createElement("div");
-          titulo.className = "especie";
-          titulo.textContent = estaDescubierta ? nombre : "??? (Carta por descubrir)";
-
-          const tagPregunta = document.createElement("span");
-          tagPregunta.className = "pregunta-tag";
-          tagPregunta.textContent = estaDescubierta ? `Pregunta: ${pregunta}` : "Bloqueada";
-
-          head.appendChild(titulo);
-          head.appendChild(tagPregunta);
-          card.appendChild(head);
-
-          if (estaDescubierta) {
-            const img = document.createElement("img");
-            img.className = "foto-carta";
-            img.src = fotoUrl || crearImagenRespaldo(nombre);
-            img.alt = `Foto de ${nombre}`;
-            img.loading = "lazy";
-            img.addEventListener("error", () => {
-              img.src = crearImagenRespaldo(nombre);
-            }, { once: true });
-            card.appendChild(img);
-          } else {
-            const cajaOculta = document.createElement("div");
-            cajaOculta.className = "foto-oculta";
-            cajaOculta.textContent = "🖼️ Foto oculta hasta descubrir";
-            card.appendChild(cajaOculta);
-          }
-
-          const badge = document.createElement("span");
-          badge.className = "subfamilia";
-          badge.textContent = estaDescubierta ? subfamilia : "Subfamilia oculta";
-
-          const desc = document.createElement("p");
-          desc.className = "rasgos";
-          desc.textContent = estaDescubierta
-            ? rasgos
-            : "Busca por nombre, rasgo, alimentación, vuelo nupcial o ubicación para desbloquear.";
-
-          const pComer = document.createElement("p");
-          pComer.className = "dato-extra";
-          pComer.textContent = estaDescubierta
-            ? `🍽️ Cómo comen: ${comoComen}`
-            : "🍽️ Cómo comen: oculto";
-
-          const pVuelo = document.createElement("p");
-          pVuelo.className = "dato-extra";
-          pVuelo.textContent = estaDescubierta
-            ? `🪽 Vuelo nupcial: ${vueloNupcial}`
-            : "🪽 Vuelo nupcial: oculto";
-
-          const ubi = document.createElement("p");
-          ubi.className = "ubicacion";
-          ubi.textContent = estaDescubierta ? `📍 ${ubicacion}` : "📍 Ubicación oculta";
-
-          const pDescubridor = document.createElement("p");
-          const quien = (metaDescubierta && metaDescubierta.apodo) || obtenerApodoDescubridorActual();
-          const esDeOtro = esDescubrimientoDeOtroJugador(metaDescubierta);
-          pDescubridor.className = esDeOtro ? "descubridor-tag por-otro" : "descubridor-tag";
-          pDescubridor.textContent = estaDescubierta
-            ? (esDeOtro ? `🤝 Descubierta por otro jugador: ${quien}` : `🧭 Descubierta por: ${quien}`)
-            : "🧭 Descubierta por: pendiente";
-
-          card.appendChild(badge);
-          card.appendChild(desc);
-          card.appendChild(pComer);
-          card.appendChild(pVuelo);
-          card.appendChild(ubi);
-          card.appendChild(pDescubridor);
-          fragment.appendChild(card);
-        }
-
-        listaEl.appendChild(fragment);
-      }
-
-      contadorAcumuladasEl.textContent = `Cartas acumuladas en mazo: ${mazoAcumulado.size}`;
-      estadoFiltroEl.textContent = `Mostrando ${visibles.length} de ${pool.length}`;
-
-      if (pool.length > visibles.length) {
-        const restantes = pool.length - visibles.length;
-        btnMasCartas.style.display = "inline-block";
-        btnMasCartas.textContent = `Mostrar más cartas (${restantes} más disponibles)`;
-      } else {
-        btnMasCartas.style.display = "none";
-      }
-    }
-
-    function marcarConsulta() {
-      if (tieneFiltroActivo()) {
-        consultasHechas += 1;
-        actualizarJuegoUI();
-      }
-    }
-
-    buscador.addEventListener("input", () => {
-      extraMostradas = 0;
-      marcarConsulta();
-      renderizar();
+      identidad = { correo, apodo };
+      setMsg(`Vinculado como "${apodo}" (${correo}). Las especies de otros jugadores aparecerán destacadas.`, "ok");
+      render();
     });
 
-    btnLimpiar.addEventListener("click", () => {
-      buscador.value = "";
-      rasgoActivo = "";
-      soloOtrosJugadores = false;
-      btnFiltroOtros.classList.remove("activo");
-      btnFiltroOtros.textContent = "Ver: Todas las descubiertas";
-      extraMostradas = 0;
-      chips.forEach((c) => c.classList.remove("activa"));
-      renderizar();
-      buscador.focus();
-    });
+    btnSimularOtro.addEventListener("click", () => {
+      const base = EJEMPLOS_OTROS[indiceEjemplo % EJEMPLOS_OTROS.length];
+      indiceEjemplo += 1;
+      const nombreEspecie = `${base.especie} #${indiceEjemplo}`;
 
-    chips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const r = chip.dataset.rasgo || "";
-        const eraActiva = rasgoActivo === r;
-        chips.forEach((c) => c.classList.remove("activa"));
-        rasgoActivo = eraActiva ? "" : r;
-        if (!eraActiva) chip.classList.add("activa");
-        extraMostradas = 0;
-        marcarConsulta();
-        renderizar();
+      descubrimientos.unshift({
+        especie: nombreEspecie,
+        subfamilia: base.subfamilia,
+        nota: base.nota,
+        apodo: base.apodo,
+        esOtro: true
       });
-    });
-
-    btnModoJuego.addEventListener("click", () => {
-      modoJuego = !modoJuego;
-      btnModoJuego.classList.toggle("activo", modoJuego);
-      btnModoJuego.textContent = modoJuego
-        ? "Modo juego: ON (ocultas hasta descubrir)"
-        : "Modo enciclopedia: OFF (todas visibles)";
-      renderizar();
+      guardarEstado();
+      setMsg(`Se registró un descubrimiento de otro jugador: ${nombreEspecie} por ${base.apodo}.`, "ok");
+      render();
     });
 
     btnFiltroOtros.addEventListener("click", () => {
-      soloOtrosJugadores = !soloOtrosJugadores;
-      btnFiltroOtros.classList.toggle("activo", soloOtrosJugadores);
-      btnFiltroOtros.textContent = soloOtrosJugadores
-        ? "Ver: Solo descubiertas por otros"
-        : "Ver: Todas las descubiertas";
-      extraMostradas = 0;
-      renderizar();
+      soloOtros = !soloOtros;
+      btnFiltroOtros.classList.toggle("activo", soloOtros);
+      btnFiltroOtros.textContent = soloOtros ? "Viendo: Solo otros jugadores" : "Ver: Solo otros jugadores";
+      render();
     });
 
-    btnVincularIdentidad.addEventListener("click", () => {
-      vincularIdentidad(jugadorCorreoInput.value, jugadorNombreInput.value);
-    });
-
-    jugadorNombreInput.addEventListener("input", () => {
-      const val = jugadorNombreInput.value;
-      if (val && contieneInsulto(val)) {
-        mostrarMensajeIdentidad("Ese apodo contiene términos insultantes o bloqueados. Cambia el apodo.", "error");
+    btnAgregarEspecie.addEventListener("click", () => {
+      const especie = inputEspecie.value.trim();
+      if (!especie) {
+        inputEspecie.focus();
+        return;
       }
-    });
-
-    btnGuardarTop.addEventListener("click", () => {
-      const { descubiertasValidas, topOficialAnunciado } = obtenerEstadoCompletitud();
-      if (!topOficialAnunciado) return;
-
-      const vinculadoOk = vincularIdentidad(jugadorCorreoInput.value, jugadorNombreInput.value);
-      if (!vinculadoOk) return;
-
-      const apodo = identidadActiva.apodo;
-      const top = cargarTop();
-
-      top.push({
-        nombre: apodo,
-        descubiertas: descubiertasValidas,
-        consultas: Math.max(1, consultasHechas),
-        oficial: true
-      });
-
-      guardarTopLista(top);
-      renderizarTop();
-      actualizarJuegoUI();
-    });
-
-    btnReiniciarPartida.addEventListener("click", () => {
-      if (!verificarPermisoAdmin()) return;
-      descubiertasMap.clear();
-      consultasHechas = 0;
-      guardarDescubiertas();
-      actualizarJuegoUI();
-      renderizar();
-    });
-
-    btnLimpiarTop.addEventListener("click", () => {
-      if (!verificarPermisoAdmin()) return;
-      guardarTopLista([]);
-      renderizarTop();
-      actualizarJuegoUI();
-    });
-
-    btnModoAcumular.addEventListener("click", () => {
-      modoAcumular = !modoAcumular;
-      btnModoAcumular.classList.toggle("activo", modoAcumular);
-      btnModoAcumular.textContent = `Acumular por pregunta: ${modoAcumular ? "ON" : "OFF"}`;
-      extraMostradas = 0;
-      renderizar();
-    });
-
-    btnVaciarAcumuladas.addEventListener("click", () => {
-      mazoAcumulado.clear();
-      extraMostradas = 0;
-      renderizar();
-    });
-
-    limiteSelect.addEventListener("change", () => {
-      extraMostradas = 0;
-      renderizar();
-    });
-
-    btnMasCartas.addEventListener("click", () => {
-      extraMostradas += 20;
-      renderizar();
-    });
-
-    btnCrearCarta.addEventListener("click", async () => {
-      const nombre = (invNombre.value || "").trim();
-      if (!nombre) {
-        invNombre.focus();
+      const apodoActual = identidad.apodo || "JugadorLocal";
+      if (tieneInsulto(apodoActual)) {
+        setMsg("Corrige tu apodo antes de registrar.", "error");
         return;
       }
 
-      if (jugadorNombreInput.value.trim() && contieneInsulto(jugadorNombreInput.value)) {
-        mostrarMensajeIdentidad("Corrige tu apodo antes de registrar descubrimientos.", "error");
-        return;
-      }
-
-      btnCrearCarta.disabled = true;
-      invEstado.textContent = `Investigando "${nombre}" (foto, alimentación, vuelo nupcial y ficha)...`;
-
-      const resultadoWeb = await investigarEnWeb(nombre);
-      const extractoWeb = resultadoWeb ? resultadoWeb.extracto : "";
-      const fotoUrl = (resultadoWeb && resultadoWeb.fotoUrl) || crearImagenRespaldo(nombre);
-      const subfamilia = investigarSubfamilia(nombre, extractoWeb);
-      const ubicacion = invUbicacion.value;
-      const comoComen = inferirAlimentacionDesdeTexto(extractoWeb, invDieta.value);
-      const vueloNupcial = inferirVueloNupcialDesdeTexto(extractoWeb, invVuelo.value, ubicacion);
-      const rasgos = armarRasgos(subfamilia, extractoWeb);
-      const nuevaEspecie = [nombre, subfamilia, rasgos, ubicacion, comoComen, vueloNupcial, fotoUrl];
-
-      const yaExiste = ESPECIES.some(
-        (esp) => normalizar(esp[0]) === normalizar(nombre)
-      );
-      if (!yaExiste) {
-        ESPECIES.unshift(nuevaEspecie);
-        guardarEspecies();
-        actualizarTotalBase();
-      }
-
-      const descubridor = obtenerApodoDescubridorActual();
-      descubiertasMap.set(normalizar(nombre), {
-        nombreOriginal: nombre,
-        apodo: descubridor,
-        porOtro: !identidadActiva.apodo,
-        timestamp: Date.now()
+      descubrimientos.unshift({
+        especie,
+        subfamilia: "Formicidae",
+        nota: "Registrada en la máquina de hormigas",
+        apodo: apodoActual,
+        esOtro: !identidad.apodo
       });
-      guardarDescubiertas();
-
-      mazoAcumulado.set(nombre, {
-        item: nuevaEspecie,
-        pregunta: (resultadoWeb && resultadoWeb.fuente) ? "Web + Foto" : "Ficha generada"
-      });
-
-      invLineaCodigo.value = `["${escaparComillas(nombre)}", "${escaparComillas(subfamilia)}", "${escaparComillas(rasgos)}", "${escaparComillas(ubicacion)}", "${escaparComillas(comoComen)}", "${escaparComillas(vueloNupcial)}", "${escaparComillas(fotoUrl)}"],`;
-      invEstado.textContent = (resultadoWeb && resultadoWeb.fuente)
-        ? `Carta creada con foto y datos de ${resultadoWeb.fuente}.`
-        : "Carta creada con imagen de respaldo, alimentación y vuelo nupcial.";
-      invNombre.value = "";
-      extraMostradas = 0;
-      btnCrearCarta.disabled = false;
-      actualizarJuegoUI();
-      renderizar();
+      guardarEstado();
+      inputEspecie.value = "";
+      render();
     });
+
+    inputFiltro.addEventListener("input", render);
 
     window.addEventListener("storage", (e) => {
-      if (e.key === CLAVE_ESPECIES) {
-        const frescas = cargarEspecies();
-        ESPECIES.length = 0;
-        ESPECIES.push(...frescas);
-        actualizarTotalBase();
-        renderizar();
-      } else if (e.key === CLAVE_DESCUBIERTAS) {
-        descubiertasMap.clear();
-        for (const [k, v] of cargarDescubiertas()) {
-          descubiertasMap.set(k, v);
-        }
-        actualizarJuegoUI();
-        renderizar();
-      } else if (e.key === CLAVE_TOP) {
-        renderizarTop();
-        actualizarJuegoUI();
+      if (e.key === CLAVE_ESTADO) {
+        descubrimientos = cargarEstado();
+        render();
       }
     });
 
-    actualizarTotalBase();
-    renderizar();
+    function render() {
+      const totalDesc = descubrimientos.length;
+      const faltanGlobal = Math.max(0, META - totalDesc);
+      resumenMeta.textContent = `Descubiertas: ${totalDesc.toLocaleString("es-CL")} / 22.000 · Faltan: ${faltanGlobal.toLocaleString("es-CL")}`;
+
+      const otros = descubrimientos.filter(esDeOtroJugador);
+      listaOtros.textContent = "";
+      if (otros.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "Todavía no hay descubrimientos de otros jugadores. Pulsa 'Simular descubrimiento de otro jugador' para probarlo.";
+        listaOtros.appendChild(li);
+      } else {
+        otros.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = `${item.especie} — descubierta por ${item.apodo}`;
+          listaOtros.appendChild(li);
+        });
+      }
+
+      const conteoPorJugador = new Map();
+      for (const item of descubrimientos) {
+        const key = normalizar(item.apodo);
+        if (!conteoPorJugador.has(key)) {
+          conteoPorJugador.set(key, { apodo: item.apodo, cantidad: 0 });
+        }
+        conteoPorJugador.get(key).cantidad += 1;
+      }
+
+      const ranking = Array.from(conteoPorJugador.values()).sort((a, b) => b.cantidad - a.cantidad);
+      cuerpoTabla.textContent = "";
+      if (ranking.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="4" style="color:var(--muted);">Sin jugadores registrados aún.</td>`;
+        cuerpoTabla.appendChild(tr);
+      } else {
+        ranking.forEach((fila, idx) => {
+          const faltan = Math.max(0, META - fila.cantidad);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>#${idx + 1}</td>
+            <td><strong>${fila.apodo}</strong></td>
+            <td>${fila.cantidad.toLocaleString("es-CL")}</td>
+            <td>${faltan.toLocaleString("es-CL")}</td>
+          `;
+          cuerpoTabla.appendChild(tr);
+        });
+      }
+
+      const q = normalizar(inputFiltro.value);
+      const filtradas = descubrimientos.filter((item) => {
+        if (soloOtros && !esDeOtroJugador(item)) return false;
+        if (!q) return true;
+        return normalizar(`${item.especie} ${item.apodo} ${item.nota}`).includes(q);
+      });
+
+      listaCartas.textContent = "";
+      if (filtradas.length === 0) {
+        listaCartas.innerHTML = `<div class="carta"><div class="sub">No hay cartas con ese filtro.</div></div>`;
+        return;
+      }
+
+      filtradas.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "carta";
+        card.innerHTML = `
+          <div class="especie">${item.especie}</div>
+          <div class="sub">${item.subfamilia} · ${item.nota}</div>
+          <div class="descubridor">${esDeOtroJugador(item) ? `🤝 Descubierta por otro jugador: ${item.apodo}` : `🧭 Descubierta por: ${item.apodo}`}</div>
+        `;
+        listaCartas.appendChild(card);
+      });
+    }
+
+    render();
   </script>
 </body>
 </html>
