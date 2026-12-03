@@ -376,9 +376,9 @@
       </div>
     </section>
 
-    <section class="bloque">
-      <h2 class="titulo-bloque">🤖 Máquina de especies</h2>
-      <div class="fila">
+    <section id="seccionMaquina" class="bloque">
+      <h2 id="tituloMaquina" class="titulo-bloque">🤖 Máquina de especies</h2>
+      <div id="filaManualEspecie" class="fila">
         <input id="inputEspecie" type="text" placeholder="Especie (ej: Camponotus chilensis)" style="flex: 1; min-width: 200px;" />
         <input id="inputSubfamilia" type="text" placeholder="Subfamilia (opcional)" />
         <input id="inputAlimentacion" type="text" placeholder="Alimentación" />
@@ -387,12 +387,15 @@
         <input id="inputNido" type="text" placeholder="Nido / notas" />
         <button id="btnAgregarEspecie" type="button" class="primario">Guardar especie</button>
       </div>
-      <div class="fila">
+      <div id="filaGeneracionLote" class="fila">
         <button id="btnGen100" type="button">+100 especies</button>
         <button id="btnGen1000" type="button">+1.000 especies</button>
         <button id="btnGen22000" type="button" class="primario">Completar hasta 22.000</button>
         <span id="contadorMostradas" class="sub">Mostrando todas las cartas</span>
       </div>
+      <p id="avisoCompetitivoBloqueado" class="sub" style="display: none; margin: 0;">
+        En Modo Competitivo está desactivado añadir especies a mano y generar especies automáticamente para evitar atajos.
+      </p>
     </section>
 
     <div id="advertenciaRendimiento" class="advertencia" role="alert"></div>
@@ -402,11 +405,11 @@
   <script>
     const META = 22000;
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v15";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v15";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v15";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v15";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v15";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v18";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v18";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v18";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v18";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v18";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -563,6 +566,9 @@
     const btnBuscar = document.getElementById("btnBuscar");
     const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
+    const filaManualEspecie = document.getElementById("filaManualEspecie");
+    const filaGeneracionLote = document.getElementById("filaGeneracionLote");
+    const avisoCompetitivoBloqueado = document.getElementById("avisoCompetitivoBloqueado");
     const inputEspecie = document.getElementById("inputEspecie");
     const inputSubfamilia = document.getElementById("inputSubfamilia");
     const inputAlimentacion = document.getElementById("inputAlimentacion");
@@ -609,7 +615,6 @@
       return partes[0] || "";
     }
 
-    // --- SOLO AJUSTE DE FOTOS: especie -> género -> subfamilia -> ilustración ---
     function dibujarIlustracion(canvas, especie, subfamilia) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -745,7 +750,6 @@
       };
       img.src = urlFoto;
     }
-    // --- FIN DEL AJUSTE DE FOTOS ---
 
     function obtenerSiguienteCorrelativo(lista) {
       let max = 0;
@@ -871,14 +875,18 @@
     }
 
     function generarCantidad(cantidad) {
-      const autor = identidad.apodo || (modoActual === "competitivo" ? "JugadorMirme" : "MaquinaMirme");
+      if (modoActual === "competitivo") {
+        setMsg("La generación automática está deshabilitada en Modo Competitivo.", "error");
+        return;
+      }
+
+      const autor = identidad.apodo || "MaquinaMirme";
       if (tieneInsulto(autor)) {
         setMsg("Apodo no permitido.", "error");
         return;
       }
 
-      const destino = modoActual === "competitivo" ? fichasCompetitivas : fichas;
-      const faltan = Math.max(0, META - destino.length);
+      const faltan = Math.max(0, META - fichas.length);
       const crear = Math.min(cantidad, faltan);
       if (crear <= 0) {
         setMsg("Ya llegaste a las 22.000 especies.", "ok");
@@ -887,14 +895,12 @@
 
       const lote = [];
       for (let i = 0; i < crear; i++) {
-        lote.push(generarFichaLote(destino.length + i, autor));
+        lote.push(generarFichaLote(fichas.length + i, autor));
       }
 
-      destino.unshift(...lote);
-      if (modoActual === "competitivo") guardarCompetitivas();
-      else guardarFichas();
-
-      setMsg(`Se generaron ${crear.toLocaleString("es-CL")} especies (total en ${modoActual}: ${destino.length.toLocaleString("es-CL")} / 22.000).`, "ok");
+      fichas.unshift(...lote);
+      guardarFichas();
+      setMsg(`Se generaron ${crear.toLocaleString("es-CL")} especies (total en enciclopedia: ${fichas.length.toLocaleString("es-CL")} / 22.000).`, "ok");
       render();
     }
 
@@ -909,7 +915,7 @@
       const baseConsulta = fichas.concat(fichasCompetitivas);
       const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
       const fichasMatch = baseConsulta.filter((f) => {
-        const cuerpo = norm(`${f.especie} ${f.subfamilia} ${f.info} ${f.alimentacion} ${f.vueloNupcial} ${f.ubicacion} ${f.nido}`);
+        const cuerpo = norm(`${f.especie || ""} ${f.subfamilia || ""} ${f.info || ""} ${f.alimentacion || ""} ${f.vueloNupcial || ""} ${f.ubicacion || ""} ${f.nido || ""}`);
         return tokens.some((tk) => cuerpo.includes(tk));
       });
 
@@ -920,11 +926,11 @@
       const salida = [];
       if (fichasMatch.length > 0) {
         const f = fichasMatch[0];
-        salida.push(`<p><strong>${esc(f.especie)} (${esc(f.subfamilia)}):</strong> ${esc(f.info)}</p>`);
-        salida.push(`<p>🍽️ <strong>Alimentación:</strong> ${esc(f.alimentacion)}</p>`);
-        salida.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${esc(f.vueloNupcial)}</p>`);
-        salida.push(`<p>📍 <strong>Ubicación:</strong> ${esc(f.ubicacion)}</p>`);
-        salida.push(`<p>🏡 <strong>Nido:</strong> ${esc(f.nido)}</p>`);
+        salida.push(`<p><strong>${esc(f.especie)} (${esc(f.subfamilia || "Formicidae")}):</strong> ${esc(f.info || "Registro de especie.")}</p>`);
+        if (f.alimentacion) salida.push(`<p>🍽️ <strong>Alimentación:</strong> ${esc(f.alimentacion)}</p>`);
+        if (f.vueloNupcial) salida.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${esc(f.vueloNupcial)}</p>`);
+        if (f.ubicacion) salida.push(`<p>📍 <strong>Ubicación:</strong> ${esc(f.ubicacion)}</p>`);
+        if (f.nido) salida.push(`<p>🏡 <strong>Nido:</strong> ${esc(f.nido)}</p>`);
       }
 
       if (temasMatch.length > 0) {
@@ -947,8 +953,11 @@
       tabCompetitivo.classList.toggle("activo", esComp);
       vistaEnciclopedia.style.display = esComp ? "none" : "block";
       vistaCompetitivo.style.display = esComp ? "block" : "none";
+      filaManualEspecie.style.display = esComp ? "none" : "flex";
+      filaGeneracionLote.style.display = esComp ? "none" : "flex";
+      avisoCompetitivoBloqueado.style.display = esComp ? "block" : "none";
       subtituloSeccion.textContent = esComp
-        ? "Modo Competitivo: comienza desde cero hacia 22.000 especies, consultas y ranking"
+        ? "Modo Competitivo: sin generación automática ni fichas manuales, hacia 22.000 especies"
         : "Enciclopedia: fichas completas, fotos y preguntas de mirmecología";
       render();
     }
@@ -1045,6 +1054,10 @@
     });
 
     btnAgregarEspecie.addEventListener("click", async () => {
+      if (modoActual === "competitivo") {
+        setMsg("En Modo Competitivo no se añaden especies manuales.", "error");
+        return;
+      }
       const especie = inputEspecie.value.trim();
       if (!especie) {
         inputEspecie.focus();
@@ -1075,13 +1088,8 @@
         apodo: identidad.apodo
       };
 
-      if (modoActual === "competitivo") {
-        fichasCompetitivas.unshift(nueva);
-        guardarCompetitivas();
-      } else {
-        fichas.unshift(nueva);
-        guardarFichas();
-      }
+      fichas.unshift(nueva);
+      guardarFichas();
 
       inputEspecie.value = "";
       inputSubfamilia.value = "";
@@ -1101,7 +1109,7 @@
       }
 
       btnAgregarEspecie.disabled = false;
-      setMsg(`Guardaste "${especie}" en ${modoActual === "competitivo" ? "Modo Competitivo" : "Enciclopedia"}.`, "ok");
+      setMsg(`Guardaste "${especie}" en Enciclopedia.`, "ok");
       render();
     });
 
@@ -1214,7 +1222,7 @@
       const ranking = Array.from(conteoComp.values()).sort((a, b) => b.cantidad - a.cantidad);
       cuerpoTabla.textContent = "";
       if (ranking.length === 0) {
-        cuerpoTabla.innerHTML = `<tr><td colspan="5" class="sub">Modo competitivo en 0: descubre o genera especies en este modo para aparecer en el ranking.</td></tr>`;
+        cuerpoTabla.innerHTML = `<tr><td colspan="5" class="sub">Modo competitivo en 0: sin generación automática ni fichas manuales.</td></tr>`;
       } else {
         ranking.forEach((f, i) => {
           const faltanJugador = Math.max(0, META - f.cantidad);
@@ -1239,7 +1247,7 @@
         if (genFiltro && norm(obtenerGenero(item.especie)) !== genFiltro) return false;
         if (!q) return true;
         const gen = obtenerGenero(item.especie);
-        return norm(`${item.especie} ${gen} ${item.subfamilia} ${item.info} ${item.alimentacion} ${item.vueloNupcial} ${item.ubicacion} ${item.nido} ${item.apodo}`).includes(q);
+        return norm(`${item.especie} ${gen} ${item.subfamilia || ""} ${item.info || ""} ${item.alimentacion || ""} ${item.vueloNupcial || ""} ${item.ubicacion || ""} ${item.nido || ""} ${item.apodo || ""}`).includes(q);
       });
 
       contadorMostradas.textContent = `Mostrando ${filtradas.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
@@ -1254,7 +1262,7 @@
 
       listaCartas.textContent = "";
       if (filtradas.length === 0) {
-        listaCartas.innerHTML = `<div class="carta"><div class="sub">${modoActual === "competitivo" ? "El Modo Competitivo está en 0 especies. Usa la máquina para agregar o generar especies." : "No hay especies que coincidan con tu búsqueda o género."}</div></div>`;
+        listaCartas.innerHTML = `<div class="carta"><div class="sub">${modoActual === "competitivo" ? "El Modo Competitivo está en 0 especies y no tiene generación automática." : "No hay especies que coincidan con tu búsqueda o género."}</div></div>`;
         return;
       }
 
@@ -1273,18 +1281,19 @@
           `
           : `
             <p class="dato">⚔️ Registro competitivo #${idx + 1} · Faltan ${faltanComp.toLocaleString("es-CL")} para 22.000</p>
-            <p class="dato">🔬 Subfamilia: ${esc(item.subfamilia || "Formicidae")}</p>
           `;
 
         card.innerHTML = `
-          <canvas class="lienzo-especie" width="320" height="170"></canvas>
+          ${modoActual === "enciclopedia" ? `<canvas class="lienzo-especie" width="320" height="170"></canvas>` : ""}
           <div class="especie">${esc(item.especie)}</div>
           <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
           ${cuerpoCarta}
           <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
         `;
 
-        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
+        if (modoActual === "enciclopedia") {
+          dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
+        }
         fragment.appendChild(card);
       });
       listaCartas.appendChild(fragment);
