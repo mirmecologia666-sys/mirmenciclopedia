@@ -421,10 +421,10 @@
   <script>
     const META = 22000;
     const LIMITE_CARTAS = 30;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v6";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v6";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v6";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v6";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v7";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v7";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v7";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v7";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const FICHAS_INICIALES = [
@@ -528,3 +528,580 @@
         claves: ["feromonas", "rastro", "rastros", "comunicacion", "quimica"],
         texto: "Se orientan y comunican mediante feromonas (de rastro, alarma y reconocimiento) y contacto antenal."
       },
+      {
+        claves: ["cria", "huevo", "huevos", "larva", "larvas", "pupa", "pupas", "capullo"],
+        texto: "La cría pasa por huevo, larva y pupa (con o sin capullo según género), moviéndose entre cámaras según humedad y calor."
+      },
+      {
+        claves: ["nido", "nidos", "madera", "suelo", "piedra", "humedad", "defensa", "soldado"],
+        texto: "El nido mantiene cámaras con distintos niveles de humedad; los soldados o mayores ayudan en defensa y tareas pesadas según la especie."
+      }
+    ];
+
+    const MAPA_SUBFAMILIA = Object.fromEntries(GENEROS.map(([g, sf]) => [g.toLowerCase(), sf]));
+
+    let modoActual = "enciclopedia";
+    let endpointUrl = localStorage.getItem(CLAVE_ENDPOINT) || "";
+    let identidad = cargarSesion();
+    let soloOtros = false;
+    let consultasCompetitivas = 0;
+    let timerConsulta = null;
+    let fichas = cargarFichas();
+    let correlativo = obtenerSiguienteCorrelativo(fichas);
+
+    const tabEnciclopedia = document.getElementById("tabEnciclopedia");
+    const tabCompetitivo = document.getElementById("tabCompetitivo");
+    const subtituloSeccion = document.getElementById("subtituloSeccion");
+    const vistaEnciclopedia = document.getElementById("vistaEnciclopedia");
+    const vistaCompetitivo = document.getElementById("vistaCompetitivo");
+
+    const chipsPreguntas = Array.from(document.querySelectorAll("#chipsPreguntas .chip"));
+    const inputPregunta = document.getElementById("inputPregunta");
+    const btnResponderPregunta = document.getElementById("btnResponderPregunta");
+    const respuestaPregunta = document.getElementById("respuestaPregunta");
+    const listaOtros = document.getElementById("listaOtros");
+
+    const estadoMetaComp = document.getElementById("estadoMetaComp");
+    const contadorConsultas = document.getElementById("contadorConsultas");
+    const barraRelleno = document.getElementById("barraRelleno");
+    const btnRegistrarTop = document.getElementById("btnRegistrarTop");
+    const estadoTopComp = document.getElementById("estadoTopComp");
+    const cuerpoTabla = document.getElementById("cuerpoTabla");
+
+    const inputEndpoint = document.getElementById("inputEndpoint");
+    const btnGuardarEndpoint = document.getElementById("btnGuardarEndpoint");
+    const btnSincronizar = document.getElementById("btnSincronizar");
+    const inputCorreo = document.getElementById("inputCorreo");
+    const inputApodo = document.getElementById("inputApodo");
+    const btnVincular = document.getElementById("btnVincular");
+    const btnFiltroOtros = document.getElementById("btnFiltroOtros");
+    const msgEstado = document.getElementById("msgEstado");
+
+    const inputEspecie = document.getElementById("inputEspecie");
+    const inputSubfamilia = document.getElementById("inputSubfamilia");
+    const inputAlimentacion = document.getElementById("inputAlimentacion");
+    const inputVuelo = document.getElementById("inputVuelo");
+    const inputUbicacion = document.getElementById("inputUbicacion");
+    const inputNido = document.getElementById("inputNido");
+    const inputFiltro = document.getElementById("inputFiltro");
+    const btnAgregarEspecie = document.getElementById("btnAgregarEspecie");
+    const btnGen100 = document.getElementById("btnGen100");
+    const btnGen1000 = document.getElementById("btnGen1000");
+    const btnGen22000 = document.getElementById("btnGen22000");
+    const contadorMostradas = document.getElementById("contadorMostradas");
+    const listaCartas = document.getElementById("listaCartas");
+
+    inputEndpoint.value = endpointUrl;
+    if (identidad.correo) inputCorreo.value = identidad.correo;
+    if (identidad.apodo) inputApodo.value = identidad.apodo;
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function norm(v) {
+      return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    function tieneInsulto(v) {
+      const partes = norm(v).split(/[^a-z0-9]+/).filter(Boolean);
+      return partes.some((p) => INSULTOS.includes(p));
+    }
+
+    function setMsg(texto, tipo = "") {
+      msgEstado.textContent = texto;
+      msgEstado.className = tipo ? `mensaje ${tipo}` : "mensaje";
+    }
+
+    function obtenerSiguienteCorrelativo(lista) {
+      let max = 0;
+      for (const item of lista) {
+        const m = String(item?.especie || "").match(/#(\d+)\s*$/);
+        if (m) {
+          const n = Number(m[1]);
+          if (n > max) max = n;
+        }
+      }
+      return max + 1;
+    }
+
+    function cargarFichas() {
+      try {
+        const raw = localStorage.getItem(CLAVE_FICHAS);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch {}
+      return FICHAS_INICIALES.map((x) => ({ ...x }));
+    }
+
+    function guardarFichas() {
+      try {
+        localStorage.setItem(CLAVE_FICHAS, JSON.stringify(fichas));
+      } catch {}
+    }
+
+    function cargarSesion() {
+      try {
+        const s = JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+        if (s && s.correo && s.apodo && !tieneInsulto(s.apodo)) {
+          return { correo: String(s.correo), apodo: String(s.apodo) };
+        }
+      } catch {}
+      return { correo: "", apodo: "" };
+    }
+
+    function guardarSesion(ses) {
+      try {
+        localStorage.setItem(CLAVE_SESION, JSON.stringify(ses));
+      } catch {}
+    }
+
+    function cargarIdentidades() {
+      try {
+        return JSON.parse(localStorage.getItem(CLAVE_IDENTIDADES) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function guardarIdentidades(db) {
+      try {
+        localStorage.setItem(CLAVE_IDENTIDADES, JSON.stringify(db));
+      } catch {}
+    }
+
+    function svgRespaldo(nombre) {
+      const seguro = esc(nombre || "Hormiga");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><text x="200" y="96" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function inferirSubfamilia(especie) {
+      const gen = norm(especie).split(/\s+/)[0] || "";
+      return MAPA_SUBFAMILIA[gen] || "Formicidae";
+    }
+
+    async function buscarWiki(termino, lang) {
+      try {
+        const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termino)}`);
+        if (!r.ok) return null;
+        const d = await r.json();
+        if (!d || !d.extract || d.type === "disambiguation") return null;
+        const foto = d.thumbnail?.source || d.originalimage?.source || "";
+        return { info: String(d.extract).trim(), foto };
+      } catch {
+        return null;
+      }
+    }
+
+    async function obtenerDatosEspecie(especie) {
+      const gen = especie.trim().split(/\s+/)[0] || "";
+      const intentos = [[especie, "es"], [especie, "en"], [gen, "es"], [gen, "en"]];
+      let fotoRespaldo = "";
+
+      for (const [term, lang] of intentos) {
+        if (!term) continue;
+        const res = await buscarWiki(term, lang);
+        if (res) {
+          if (!fotoRespaldo && res.foto) fotoRespaldo = res.foto;
+          return {
+            foto: res.foto || fotoRespaldo || svgRespaldo(especie),
+            info: res.info
+          };
+        }
+      }
+
+      return {
+        foto: fotoRespaldo || svgRespaldo(especie),
+        info: `Ficha de ${especie} registrada en Mirmenciclopedia.`
+      };
+    }
+
+    function generarFichaLote(indice, autor) {
+      const [gen, sf] = GENEROS[indice % GENEROS.length];
+      const epi = EPITETOS[Math.floor(indice / GENEROS.length) % EPITETOS.length];
+      const num = correlativo++;
+      return {
+        especie: `${gen} ${epi} #${num}`,
+        subfamilia: sf,
+        info: `Especie generada por la máquina (${gen}, subfamilia ${sf}).`,
+        alimentacion: "Omnívora: azúcares, melaza e insectos.",
+        vueloNupcial: "Primavera a verano en días templados.",
+        ubicacion: "Zonas templadas y matorrales.",
+        nido: "Cámaras con gradiente de humedad.",
+        foto: "",
+        apodo: autor
+      };
+    }
+
+    function generarCantidad(cantidad) {
+      const autor = identidad.apodo || "MaquinaMirme";
+      if (tieneInsulto(autor)) {
+        setMsg("Apodo no permitido.", "error");
+        return;
+      }
+      const faltan = Math.max(0, META - fichas.length);
+      const crear = Math.min(cantidad, faltan);
+      if (crear <= 0) {
+        setMsg("Ya llegaste a las 22.000 especies.", "ok");
+        return;
+      }
+      const lote = [];
+      for (let i = 0; i < crear; i++) {
+        lote.push(generarFichaLote(fichas.length + i, autor));
+      }
+      fichas.unshift(...lote);
+      guardarFichas();
+      setMsg(`Se generaron ${crear.toLocaleString("es-CL")} especies (total: ${fichas.length.toLocaleString("es-CL")} / 22.000).`, "ok");
+      render();
+    }
+
+    function responderPregunta(textoRaw) {
+      const raw = String(textoRaw || "").trim();
+      const q = norm(raw);
+      if (!q) {
+        respuestaPregunta.innerHTML = "<p>Escribe una pregunta para responderla.</p>";
+        return;
+      }
+
+      const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+      const fichasMatch = fichas.filter((f) => {
+        const cuerpo = norm(`${f.especie} ${f.subfamilia} ${f.info} ${f.alimentacion} ${f.vueloNupcial} ${f.ubicacion} ${f.nido}`);
+        return tokens.some((tk) => cuerpo.includes(tk));
+      });
+
+      const temasMatch = TEMAS_MIRME.filter((t) =>
+        t.claves.some((c) => q.includes(norm(c)) || tokens.includes(norm(c)))
+      );
+
+      const salida = [];
+
+      if (fichasMatch.length > 0) {
+        const f = fichasMatch[0];
+        salida.push(`<p><strong>${esc(f.especie)} (${esc(f.subfamilia)}):</strong> ${esc(f.info)}</p>`);
+        salida.push(`<p>🍽️ <strong>Alimentación:</strong> ${esc(f.alimentacion)}</p>`);
+        salida.push(`<p>🪽 <strong>Vuelo nupcial:</strong> ${esc(f.vueloNupcial)}</p>`);
+        salida.push(`<p>📍 <strong>Ubicación:</strong> ${esc(f.ubicacion)}</p>`);
+        salida.push(`<p>🏡 <strong>Nido:</strong> ${esc(f.nido)}</p>`);
+      }
+
+      if (temasMatch.length > 0) {
+        temasMatch.slice(0, 2).forEach((t) => {
+          salida.push(`<p>🔬 <strong>Mirmecología:</strong> ${esc(t.texto)}</p>`);
+        });
+      }
+
+      if (salida.length === 0) {
+        salida.push(`<p>No encontré un dato directo para "<strong>${esc(raw)}</strong>". Prueba con alimentación, vuelo nupcial, fundación, feromonas, cría, nido o una especie guardada.</p>`);
+      }
+
+      respuestaPregunta.innerHTML = salida.join("");
+    }
+
+    function cambiarModo(nuevo) {
+      modoActual = nuevo;
+      const esComp = nuevo === "competitivo";
+      tabEnciclopedia.classList.toggle("activo", !esComp);
+      tabCompetitivo.classList.toggle("activo", esComp);
+      vistaEnciclopedia.style.display = esComp ? "none" : "block";
+      vistaCompetitivo.style.display = esComp ? "block" : "none";
+      subtituloSeccion.textContent = esComp
+        ? "Modo Competitivo: meta de 22.000 especies, consultas y ranking"
+        : "Enciclopedia: fichas completas y preguntas de mirmecología";
+      render();
+    }
+
+    function esDeOtro(item) {
+      if (!item || !item.apodo) return false;
+      if (identidad.apodo) return norm(item.apodo) !== norm(identidad.apodo);
+      return norm(item.apodo) !== "archivomirmeco" && norm(item.apodo) !== "maquinamirme";
+    }
+
+    tabEnciclopedia.addEventListener("click", () => cambiarModo("enciclopedia"));
+    tabCompetitivo.addEventListener("click", () => cambiarModo("competitivo"));
+
+    chipsPreguntas.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.p || "";
+        inputPregunta.value = p;
+        responderPregunta(p);
+      });
+    });
+
+    btnResponderPregunta.addEventListener("click", () => responderPregunta(inputPregunta.value));
+    inputPregunta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") responderPregunta(inputPregunta.value);
+    });
+
+    btnVincular.addEventListener("click", () => {
+      const correo = norm(inputCorreo.value);
+      const apodo = inputApodo.value.trim();
+      const claveApodo = norm(apodo);
+
+      if (!correo.includes("@") || !correo.includes(".")) {
+        setMsg("Ingresa un correo válido.", "error");
+        return;
+      }
+      if (apodo.length < 2 || tieneInsulto(apodo)) {
+        setMsg("Ingresa un apodo válido sin palabras bloqueadas.", "error");
+        return;
+      }
+
+      const db = cargarIdentidades();
+      db.correoToApodo = db.correoToApodo || {};
+      db.apodoToCorreo = db.apodoToCorreo || {};
+
+      if (db.correoToApodo[correo] && norm(db.correoToApodo[correo]) !== claveApodo) {
+        setMsg(`Ese correo ya está vinculado a "${db.correoToApodo[correo]}".`, "error");
+        return;
+      }
+      if (db.apodoToCorreo[claveApodo] && db.apodoToCorreo[claveApodo] !== correo) {
+        setMsg(`El apodo "${apodo}" ya está en uso por otro correo.`, "error");
+        return;
+      }
+
+      db.correoToApodo[correo] = apodo;
+      db.apodoToCorreo[claveApodo] = correo;
+      guardarIdentidades(db);
+
+      identidad = { correo, apodo };
+      guardarSesion(identidad);
+      setMsg(`Identidad vinculada como "${apodo}".`, "ok");
+      render();
+    });
+
+    btnFiltroOtros.addEventListener("click", () => {
+      soloOtros = !soloOtros;
+      btnFiltroOtros.classList.toggle("activo", soloOtros);
+      btnFiltroOtros.textContent = soloOtros ? "Viendo: Solo otros jugadores" : "Ver: Solo otros jugadores";
+      render();
+    });
+
+    btnAgregarEspecie.addEventListener("click", async () => {
+      const especie = inputEspecie.value.trim();
+      if (!especie) {
+        inputEspecie.focus();
+        return;
+      }
+      if (!identidad.apodo) {
+        setMsg("Vincula tu correo y apodo primero.", "error");
+        return;
+      }
+      if (tieneInsulto(identidad.apodo)) {
+        setMsg("Tu apodo tiene palabras bloqueadas.", "error");
+        return;
+      }
+
+      btnAgregarEspecie.disabled = true;
+      setMsg(`Buscando información de "${especie}"...`);
+
+      const web = await obtenerDatosEspecie(especie);
+      const nueva = {
+        especie,
+        subfamilia: inputSubfamilia.value.trim() || inferirSubfamilia(especie),
+        info: web.info,
+        foto: web.foto,
+        alimentacion: inputAlimentacion.value.trim() || "Omnívora: azúcares, melaza e insectos.",
+        vueloNupcial: inputVuelo.value.trim() || "Primavera a verano en días templados.",
+        ubicacion: inputUbicacion.value.trim() || "Por confirmar.",
+        nido: inputNido.value.trim() || "Por confirmar.",
+        apodo: identidad.apodo
+      };
+
+      fichas.unshift(nueva);
+      guardarFichas();
+
+      inputEspecie.value = "";
+      inputSubfamilia.value = "";
+      inputAlimentacion.value = "";
+      inputVuelo.value = "";
+      inputUbicacion.value = "";
+      inputNido.value = "";
+
+      if (endpointUrl) {
+        try {
+          await fetch(endpointUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nueva)
+          });
+        } catch {}
+      }
+
+      btnAgregarEspecie.disabled = false;
+      setMsg(`Guardaste "${especie}".`, "ok");
+      render();
+    });
+
+    btnGen100.addEventListener("click", () => generarCantidad(100));
+    btnGen1000.addEventListener("click", () => generarCantidad(1000));
+    btnGen22000.addEventListener("click", () => generarCantidad(META));
+
+    btnGuardarEndpoint.addEventListener("click", () => {
+      const url = inputEndpoint.value.trim();
+      if (url && !/^https?:\/\//i.test(url)) {
+        setMsg("La URL debe empezar con http:// o https://", "error");
+        return;
+      }
+      endpointUrl = url;
+      localStorage.setItem(CLAVE_ENDPOINT, endpointUrl);
+      if (endpointUrl) sincronizarNube();
+      else {
+        setMsg("Base desconectada.");
+        render();
+      }
+    });
+
+    async function sincronizarNube() {
+      if (!endpointUrl) return;
+      try {
+        const r = await fetch(endpointUrl, { cache: "no-store" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
+        fichas = lista.filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo));
+        correlativo = obtenerSiguienteCorrelativo(fichas);
+        guardarFichas();
+        setMsg(`Sincronizado (${fichas.length} especies).`, "ok");
+      } catch (err) {
+        setMsg(`Error al sincronizar: ${err.message}`, "error");
+      }
+      render();
+    }
+
+    btnSincronizar.addEventListener("click", sincronizarNube);
+
+    inputFiltro.addEventListener("input", () => {
+      if (modoActual === "competitivo" && inputFiltro.value.trim()) {
+        clearTimeout(timerConsulta);
+        timerConsulta = setTimeout(() => {
+          consultasCompetitivas += 1;
+          render();
+        }, 350);
+      }
+      render();
+    });
+
+    btnRegistrarTop.addEventListener("click", () => {
+      if (fichas.length < META || !identidad.apodo) return;
+      estadoTopComp.textContent = `🏆 Top oficial registrado para ${identidad.apodo} (${fichas.length.toLocaleString("es-CL")} especies · ${consultasCompetitivas} consultas).`;
+    });
+
+    function render() {
+      const total = fichas.length;
+      const faltanGlobal = Math.max(0, META - total);
+      const pct = Math.min(100, Math.round((total / META) * 100));
+      const metaLista = total >= META;
+
+      estadoMetaComp.textContent = `Descubiertas: ${total.toLocaleString("es-CL")} / 22.000 (${pct}%) · Faltan: ${faltanGlobal.toLocaleString("es-CL")}`;
+      contadorConsultas.textContent = `Consultas competitivas: ${consultasCompetitivas}`;
+      barraRelleno.style.width = `${pct}%`;
+      barraRelleno.classList.toggle("completa", metaLista);
+      btnRegistrarTop.disabled = !metaLista || !identidad.apodo;
+      btnRegistrarTop.textContent = metaLista ? "Registrar en Top oficial" : `Faltan ${faltanGlobal.toLocaleString("es-CL")} para Top oficial`;
+
+      const otros = fichas.filter(esDeOtro);
+      listaOtros.textContent = "";
+      if (otros.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "Sin descubrimientos de otros jugadores por ahora.";
+        listaOtros.appendChild(li);
+      } else {
+        otros.slice(0, 10).forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = `${item.especie} (${item.subfamilia || "Formicidae"}) — por ${item.apodo}`;
+          listaOtros.appendChild(li);
+        });
+      }
+
+      const conteo = new Map();
+      for (const item of fichas) {
+        const k = norm(item.apodo);
+        if (!conteo.has(k)) conteo.set(k, { apodo: item.apodo, cantidad: 0 });
+        conteo.get(k).cantidad += 1;
+      }
+
+      const ranking = Array.from(conteo.values()).sort((a, b) => b.cantidad - a.cantidad);
+      cuerpoTabla.textContent = "";
+      if (ranking.length === 0) {
+        cuerpoTabla.innerHTML = `<tr><td colspan="5" class="sub">Sin jugadores registrados.</td></tr>`;
+      } else {
+        ranking.forEach((f, i) => {
+          const faltanJugador = Math.max(0, META - f.cantidad);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>#${i + 1}</td>
+            <td><strong>${esc(f.apodo)}</strong></td>
+            <td>${f.cantidad.toLocaleString("es-CL")}</td>
+            <td>${faltanJugador.toLocaleString("es-CL")}</td>
+            <td>${consultasCompetitivas}</td>
+          `;
+          cuerpoTabla.appendChild(tr);
+        });
+      }
+
+      const q = norm(inputFiltro.value);
+      const filtradas = fichas.filter((item) => {
+        if (soloOtros && !esDeOtro(item)) return false;
+        if (!q) return true;
+        return norm(`${item.especie} ${item.subfamilia} ${item.info} ${item.alimentacion} ${item.vueloNupcial} ${item.ubicacion} ${item.nido} ${item.apodo}`).includes(q);
+      });
+
+      const visibles = filtradas.slice(0, LIMITE_CARTAS);
+      contadorMostradas.textContent = `Mostrando ${visibles.length} de ${filtradas.length.toLocaleString("es-CL")} (total: ${total.toLocaleString("es-CL")})`;
+
+      listaCartas.textContent = "";
+      if (visibles.length === 0) {
+        listaCartas.innerHTML = `<div class="carta"><div class="sub">No hay especies para mostrar.</div></div>`;
+        return;
+      }
+
+      visibles.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "carta";
+        const imgSrc = item.foto || svgRespaldo(item.especie);
+
+        const cuerpoCarta = modoActual === "enciclopedia"
+          ? `
+            <p class="dato">ℹ️ ${esc(item.info || "")}</p>
+            <p class="dato">🍽️ Alimentación: ${esc(item.alimentacion || "")}</p>
+            <p class="dato">🪽 Vuelo nupcial: ${esc(item.vueloNupcial || "")}</p>
+            <p class="dato">📍 Ubicación: ${esc(item.ubicacion || "")}</p>
+            <p class="dato">🏡 Nido: ${esc(item.nido || "")}</p>
+          `
+          : `
+            <p class="dato">⚔️ Registro #${idx + 1} · Faltan ${faltanGlobal.toLocaleString("es-CL")} para 22.000</p>
+            <p class="dato">🔬 Subfamilia: ${esc(item.subfamilia || "Formicidae")}</p>
+          `;
+
+        card.innerHTML = `
+          <img class="foto-especie" src="${esc(imgSrc)}" alt="${esc(item.especie)}" loading="lazy" />
+          <div class="especie">${esc(item.especie)}</div>
+          <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
+          ${cuerpoCarta}
+          <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
+        `;
+
+        const imgEl = card.querySelector("img");
+        if (imgEl) {
+          imgEl.addEventListener("error", () => {
+            imgEl.src = svgRespaldo(item.especie);
+          }, { once: true });
+        }
+
+        listaCartas.appendChild(card);
+      });
+    }
+
+    render();
+    if (endpointUrl) sincronizarNube();
+  </script>
+</body>
+</html>
