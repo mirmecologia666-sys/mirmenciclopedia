@@ -15,6 +15,7 @@
       --accent-text: #111318;
       --border: #2a3140;
       --ok: #2ecc71;
+      --warn: #f1c40f;
     }
 
     * {
@@ -187,6 +188,18 @@
       font-weight: 600;
     }
 
+    .advertencia-rendimiento {
+      display: none;
+      background: rgba(241, 196, 15, 0.12);
+      border: 1px solid var(--warn);
+      color: #ffe885;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
     .barra-meta {
       width: 100%;
       height: 10px;
@@ -310,7 +323,7 @@
     <header>
       <div>
         <h1>Mirmenciclopedia</h1>
-        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas y preguntas de mirmecología</p>
+        <p id="subtituloSeccion" class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
       </div>
       <div class="selector-modo" role="tablist" aria-label="Elegir modo">
         <button id="tabEnciclopedia" type="button" class="activo">📖 Enciclopedia</button>
@@ -429,21 +442,23 @@
         <button id="btnGen100" type="button">+100 especies</button>
         <button id="btnGen1000" type="button">+1.000 especies</button>
         <button id="btnGen22000" type="button" class="primario">Completar hasta 22.000</button>
-        <span id="contadorMostradas" class="sub">Mostrando hasta 30 cartas</span>
+        <span id="contadorMostradas" class="sub">Mostrando todas las cartas</span>
       </div>
     </section>
+
+    <div id="advertenciaRendimiento" class="advertencia-rendimiento" role="alert"></div>
 
     <main id="listaCartas" class="lista"></main>
   </div>
 
   <script>
     const META = 22000;
-    const LIMITE_CARTAS = 30;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v8";
-    const CLAVE_COMP = "mirmenciclopedia_comp_v8";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v8";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v8";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v8";
+    const UMBRAL_ADVERTENCIA = 200;
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v10";
+    const CLAVE_COMP = "mirmenciclopedia_comp_v10";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v10";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v10";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v10";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -510,9 +525,10 @@
         .replace(/'/g, "&#39;");
     }
 
-    function svgRespaldo(nombre) {
+    function svgRespaldo(nombre, subfamilia = "Formicidae") {
       const seguro = esc(nombre || "Hormiga");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#1f2530"/><circle cx="64" cy="54" r="18" fill="#ff6a00" opacity="0.22"/><text x="200" y="96" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">🐜 Mirmenciclopedia</text><text x="200" y="132" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" text-anchor="middle">${seguro}</text></svg>`;
+      const subSegura = esc(subfamilia || "Formicidae");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><rect width="400" height="220" fill="#171b22"/><rect x="14" y="14" width="372" height="192" rx="12" fill="#1f2530" stroke="#2a3140"/><circle cx="200" cy="70" r="24" fill="#ff6a00" opacity="0.18"/><text x="200" y="77" fill="#ff6a00" font-family="system-ui,sans-serif" font-size="24" font-weight="700" text-anchor="middle">🐜</text><text x="200" y="122" fill="#f3f6fa" font-family="system-ui,sans-serif" font-style="italic" font-size="16" font-weight="700" text-anchor="middle">${seguro}</text><text x="200" y="148" fill="#9aa5b8" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">${subSegura}</text></svg>`;
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
 
@@ -525,7 +541,7 @@
         vueloNupcial: "Primavera y comienzos de verano en días templados.",
         ubicacion: "Chile (centro y sur) y sectores limítrofes de Argentina.",
         nido: "Madera en descomposición, cortezas, grietas o bajo piedras y tierra húmeda.",
-        foto: svgRespaldo("Camponotus chilensis"),
+        foto: svgRespaldo("Camponotus chilensis", "Formicinae"),
         apodo: "ArchivoMirmeco"
       },
       {
@@ -536,7 +552,7 @@
         vueloNupcial: "Primavera a verano en jornadas soleadas.",
         ubicacion: "Chile central y norte chico, cerros y matorrales.",
         nido: "Bajo piedras, suelos compactados o cavidades protegidas.",
-        foto: svgRespaldo("Camponotus morosus"),
+        foto: svgRespaldo("Camponotus morosus", "Formicinae"),
         apodo: "ArchivoMirmeco"
       },
       {
@@ -547,7 +563,7 @@
         vueloNupcial: "Primavera/verano, a menudo dentro del nido o en vuelos discretos.",
         ubicacion: "Zonas templadas, jardines, valles y sectores urbanos.",
         nido: "Nidos superficiales bajo maceteros, piedras, hojarasca o grietas.",
-        foto: svgRespaldo("Linepithema humile"),
+        foto: svgRespaldo("Linepithema humile", "Dolichoderinae"),
         apodo: "ArchivoMirmeco"
       },
       {
@@ -558,7 +574,7 @@
         vueloNupcial: "Primavera a verano en días cálidos y secos.",
         ubicacion: "Chile central y norte, laderas y matorral.",
         nido: "Hormigueros en suelo o bajo piedras con cámaras secas y húmedas.",
-        foto: svgRespaldo("Pogonomyrmex bispinosus"),
+        foto: svgRespaldo("Pogonomyrmex bispinosus", "Myrmicinae"),
         apodo: "ArchivoMirmeco"
       },
       {
@@ -569,7 +585,7 @@
         vueloNupcial: "Primavera y verano en jornadas templadas.",
         ubicacion: "Valles centrales, zonas agrícolas y áreas urbanas de Chile.",
         nido: "Galerías en tierra o bajo piedras con humedad media.",
-        foto: svgRespaldo("Solenopsis gayi"),
+        foto: svgRespaldo("Solenopsis gayi", "Myrmicinae"),
         apodo: "ArchivoMirmeco"
       }
     ];
@@ -630,6 +646,7 @@
     const btnGen1000 = document.getElementById("btnGen1000");
     const btnGen22000 = document.getElementById("btnGen22000");
     const contadorMostradas = document.getElementById("contadorMostradas");
+    const advertenciaRendimiento = document.getElementById("advertenciaRendimiento");
     const listaCartas = document.getElementById("listaCartas");
 
     inputEndpoint.value = endpointUrl;
@@ -668,7 +685,7 @@
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
-            return arr.map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie) }));
+            return arr.map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie, f.subfamilia) }));
           }
         }
       } catch {}
@@ -687,7 +704,7 @@
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
-            return arr.map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie) }));
+            return arr.map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie, f.subfamilia) }));
           }
         }
       } catch {}
@@ -772,10 +789,10 @@
       }
     }
 
-    async function obtenerDatosEspecie(especie) {
+    async function obtenerDatosEspecie(especie, subfamilia = "Formicidae") {
       const gen = obtenerGenero(especie);
       const intentos = [[especie, "es"], [especie, "en"], [gen, "es"], [gen, "en"]];
-      const respaldo = svgRespaldo(especie);
+      const respaldo = svgRespaldo(especie, subfamilia);
 
       for (const [term, lang] of intentos) {
         if (!term) continue;
@@ -807,7 +824,7 @@
         vueloNupcial: "Primavera a verano en días templados.",
         ubicacion: "Zonas templadas y matorrales.",
         nido: "Cámaras con gradiente de humedad.",
-        foto: svgRespaldo(nombre),
+        foto: svgRespaldo(nombre, sf),
         apodo: autor
       };
     }
@@ -892,7 +909,7 @@
       vistaCompetitivo.style.display = esComp ? "block" : "none";
       subtituloSeccion.textContent = esComp
         ? "Modo Competitivo: comienza desde cero hacia 22.000 especies, consultas y ranking"
-        : "Enciclopedia: fichas completas y preguntas de mirmecología";
+        : "Enciclopedia: fichas completas, fotos y preguntas de mirmecología";
       render();
     }
 
@@ -1007,14 +1024,15 @@
       }
 
       btnAgregarEspecie.disabled = true;
+      const subfamilia = inputSubfamilia.value.trim() || inferirSubfamilia(especie);
       setMsg(`Buscando información y foto de "${especie}"...`);
 
-      const web = await obtenerDatosEspecie(especie);
+      const web = await obtenerDatosEspecie(especie, subfamilia);
       const nueva = {
         especie,
-        subfamilia: inputSubfamilia.value.trim() || inferirSubfamilia(especie),
+        subfamilia,
         info: web.info,
-        foto: web.foto,
+        foto: web.foto || svgRespaldo(especie, subfamilia),
         alimentacion: inputAlimentacion.value.trim() || "Omnívora: azúcares, melaza e insectos.",
         vueloNupcial: inputVuelo.value.trim() || "Primavera a verano en días templados.",
         ubicacion: inputUbicacion.value.trim() || "Por confirmar.",
@@ -1089,7 +1107,7 @@
         const lista = Array.isArray(data) ? data : (Array.isArray(data.descubrimientos) ? data.descubrimientos : []);
         fichas = lista
           .filter((x) => x && x.especie && x.apodo && !tieneInsulto(x.apodo))
-          .map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie) }));
+          .map((f) => ({ ...f, foto: f.foto || svgRespaldo(f.especie, f.subfamilia) }));
         correlativo = obtenerSiguienteCorrelativo(fichas.concat(fichasCompetitivas));
         guardarFichas();
         setMsg(`Sincronizado (${fichas.length} especies).`, "ok");
@@ -1191,8 +1209,16 @@
         return norm(`${item.especie} ${gen} ${item.subfamilia} ${item.info} ${item.alimentacion} ${item.vueloNupcial} ${item.ubicacion} ${item.nido} ${item.apodo}`).includes(q);
       });
 
-      const visibles = filtradas.slice(0, LIMITE_CARTAS);
-      contadorMostradas.textContent = `Mostrando ${visibles.length} de ${filtradas.length.toLocaleString("es-CL")} (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
+      const visibles = filtradas;
+      contadorMostradas.textContent = `Mostrando ${visibles.length.toLocaleString("es-CL")} de ${filtradas.length.toLocaleString("es-CL")} sin límite (${modoActual === "competitivo" ? "competitivo" : "enciclopedia"}: ${baseActual.length.toLocaleString("es-CL")})`;
+
+      if (visibles.length > UMBRAL_ADVERTENCIA) {
+        advertenciaRendimiento.style.display = "block";
+        advertenciaRendimiento.textContent = `⚠️ Advertencia: se están mostrando ${visibles.length.toLocaleString("es-CL")} especies sin límite. Cargar muchas cartas a la vez puede hacer lento el navegador o tardar en renderizar.`;
+      } else {
+        advertenciaRendimiento.style.display = "none";
+        advertenciaRendimiento.textContent = "";
+      }
 
       listaCartas.textContent = "";
       if (visibles.length === 0) {
@@ -1200,10 +1226,11 @@
         return;
       }
 
+      const fragment = document.createDocumentFragment();
       visibles.forEach((item, idx) => {
         const card = document.createElement("article");
         card.className = "carta";
-        const imgSrc = item.foto || svgRespaldo(item.especie);
+        const imgSrc = item.foto || svgRespaldo(item.especie, item.subfamilia);
 
         const cuerpoCarta = modoActual === "enciclopedia"
           ? `
@@ -1219,7 +1246,7 @@
           `;
 
         card.innerHTML = `
-          <img class="foto-especie" src="${esc(imgSrc)}" alt="${esc(item.especie)}" loading="lazy" />
+          <img class="foto-especie" src="${esc(imgSrc)}" alt="Foto de ${esc(item.especie)}" loading="lazy" />
           <div class="especie">${esc(item.especie)}</div>
           <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
           ${cuerpoCarta}
@@ -1229,12 +1256,13 @@
         const imgEl = card.querySelector("img");
         if (imgEl) {
           imgEl.addEventListener("error", () => {
-            imgEl.src = svgRespaldo(item.especie);
+            imgEl.src = svgRespaldo(item.especie, item.subfamilia);
           }, { once: true });
         }
 
-        listaCartas.appendChild(card);
+        fragment.appendChild(card);
       });
+      listaCartas.appendChild(fragment);
     }
 
     render();
