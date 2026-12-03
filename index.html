@@ -251,6 +251,13 @@
       font-size: 1.04rem;
     }
 
+    .fila-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
     .badge-sub {
       align-self: flex-start;
       background: var(--panel-2);
@@ -259,6 +266,17 @@
       border-radius: 6px;
       padding: 2px 8px;
       font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-aspecto {
+      align-self: flex-start;
+      background: rgba(142, 245, 184, 0.1);
+      color: #8ef5b8;
+      border: 1px solid rgba(142, 245, 184, 0.35);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
       font-weight: 600;
     }
 
@@ -272,6 +290,42 @@
     }
 
     .sub { font-size: 0.82rem; color: var(--muted); }
+
+    /* Modo Pantalla Completa para Ajedrez */
+    #seccionAjedrez.pantalla-completa {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    #seccionAjedrez.pantalla-completa .ajedrez-wrap {
+      grid-template-columns: minmax(0, min(92vw, 72vh)) minmax(260px, 380px);
+      justify-content: center;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    @media (max-width: 820px) {
+      #seccionAjedrez.pantalla-completa .ajedrez-wrap {
+        grid-template-columns: minmax(0, min(94vw, 68vh));
+      }
+    }
+
+    #seccionAjedrez.pantalla-completa .pieza-svg {
+      max-width: 42px;
+    }
+
+    #seccionAjedrez.pantalla-completa .pieza-genero {
+      font-size: 0.62rem;
+    }
 
     .ajedrez-wrap {
       display: grid;
@@ -342,7 +396,7 @@
     <header>
       <div>
         <h1 id="tituloApp" title="Tip: prueba escribir 'reina' o 'ajedrez'">Mirmenciclopedia</h1>
-        <p class="subtitulo">Enciclopedia: fichas completas, fotos y preguntas de mirmecología</p>
+        <p class="subtitulo">Enciclopedia: fichas completas, aspectos por género y preguntas de mirmecología</p>
       </div>
     </header>
 
@@ -402,7 +456,10 @@
     </section>
 
     <section id="seccionAjedrez" class="bloque" style="display: none;">
-      <h2 class="titulo-bloque">♟️ Easter Egg: Ajedrez de Géneros de Formicidae</h2>
+      <div class="fila" style="justify-content: space-between;">
+        <h2 class="titulo-bloque" style="margin: 0;">♟️ Easter Egg: Ajedrez de Géneros de Formicidae</h2>
+        <button id="btnPantallaCompletaAjedrez" type="button">⛶ Pantalla completa</button>
+      </div>
       <div class="fila">
         <button id="btnModo2J" type="button" class="activo">👥 2 Jugadores</button>
         <button id="btnModoIA" type="button">🤖 Contra la Máquina</button>
@@ -471,12 +528,12 @@
 
   <script>
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v34";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v34";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v34";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v34";
-    const CLAVE_EGGS = "mirmenciclopedia_eggs_v34";
-    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v34";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v36";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v36";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v36";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v36";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v36";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v36";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -499,17 +556,83 @@
     ];
 
     const ASPECTOS_POR_GENERO = {
-      Camponotus: { sigla: "R", icono: "👑", rol: "Rey", movimiento: "rey", escala: 1.08, detalle: "corona" },
-      Pogonomyrmex: { sigla: "D", icono: "🛡️", rol: "Dama", movimiento: "dama", escala: 1.02, detalle: "escudo" },
-      Formica: { sigla: "T", icono: "🧱", rol: "Torre", movimiento: "torre", escala: 0.98, detalle: "bloque" },
-      Lasius: { sigla: "T", icono: "🪵", rol: "Torre", movimiento: "torre", escala: 0.94, detalle: "bloque" },
-      Linepithema: { sigla: "A", icono: "⚡", rol: "Alfil", movimiento: "alfil", escala: 0.92, detalle: "chispa" },
-      Temnothorax: { sigla: "A", icono: "🌿", rol: "Alfil", movimiento: "alfil", escala: 0.88, detalle: "chispa" },
-      Odontomachus: { sigla: "C", icono: "🏃", rol: "Caballo", movimiento: "caballo", escala: 0.98, detalle: "salto" },
-      Myrmica: { sigla: "C", icono: "🦘", rol: "Caballo", movimiento: "caballo", escala: 0.92, detalle: "salto" },
-      Pheidole: { sigla: "P", icono: "🐜", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera" },
-      Solenopsis: { sigla: "P", icono: "🔥", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera" }
+      Camponotus: {
+        sigla: "R", icono: "👑", rol: "Rey", movimiento: "rey", escala: 1.08, detalle: "corona",
+        color: "#ff9e2c", acento: "#ffe082", gasterForma: "oval", mandibula: "corta", rasgo: "Cuerpo robusto y pilosidad dorada"
+      },
+      Pogonomyrmex: {
+        sigla: "D", icono: "🛡️", rol: "Dama", movimiento: "dama", escala: 1.02, detalle: "escudo",
+        color: "#ff5722", acento: "#ffccbc", gasterForma: "robusto", mandibula: "cosechadora", rasgo: "Tórax fuerte y perfil cosechador"
+      },
+      Formica: {
+        sigla: "T", icono: "🧱", rol: "Torre", movimiento: "torre", escala: 0.98, detalle: "bloque",
+        color: "#e53935", acento: "#ffcdd2", gasterForma: "oval", mandibula: "media", rasgo: "Gáster oscuro y porte firme"
+      },
+      Lasius: {
+        sigla: "T", icono: "🪵", rol: "Torre", movimiento: "torre", escala: 0.94, detalle: "bloque",
+        color: "#8d6e63", acento: "#d7ccc8", gasterForma: "redondo", mandibula: "corta", rasgo: "Tonos pardos y patas ágiles"
+      },
+      Linepithema: {
+        sigla: "A", icono: "⚡", rol: "Alfil", movimiento: "alfil", escala: 0.92, detalle: "chispa",
+        color: "#4fc3f7", acento: "#e1f5fe", gasterForma: "aguzado", mandibula: "fina", rasgo: "Silueta esbelta y paso veloz"
+      },
+      Temnothorax: {
+        sigla: "A", icono: "🌿", rol: "Alfil", movimiento: "alfil", escala: 0.88, detalle: "chispa",
+        color: "#81c784", acento: "#e8f5e9", gasterForma: "oval", mandibula: "corta", rasgo: "Talla compacta y escultura suave"
+      },
+      Odontomachus: {
+        sigla: "C", icono: "🏃", rol: "Caballo", movimiento: "caballo", escala: 0.98, detalle: "salto",
+        color: "#ba68c8", acento: "#f3e5f5", gasterForma: "alargado", mandibula: "trampa", rasgo: "Mandíbulas largas tipo trampa"
+      },
+      Myrmica: {
+        sigla: "C", icono: "🦘", rol: "Caballo", movimiento: "caballo", escala: 0.92, detalle: "salto",
+        color: "#ffb74d", acento: "#fff3e0", gasterForma: "oval", mandibula: "media", rasgo: "Nudo peciolar marcado y tono ámbar"
+      },
+      Pheidole: {
+        sigla: "P", icono: "🐜", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera",
+        color: "#8ef5b8", acento: "#e8f5e9", gasterForma: "redondo", mandibula: "media", rasgo: "Obrera ágil con casta mayor"
+      },
+      Solenopsis: {
+        sigla: "P", icono: "🔥", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera",
+        color: "#ff7043", acento: "#fbe9e7", gasterForma: "redondo", mandibula: "corta", rasgo: "Coloración rojiza y patrón compacto"
+      },
+      Strumigenys: {
+        sigla: "A", icono: "🔬", rol: "Alfil", movimiento: "alfil", escala: 0.88, detalle: "chispa",
+        color: "#4dd0e1", acento: "#e0f7fa", gasterForma: "corazon", mandibula: "trampa", rasgo: "Cabeza cordiforme y mandíbulas finas"
+      },
+      Aphaenogaster: {
+        sigla: "T", icono: "🌾", rol: "Torre", movimiento: "torre", escala: 0.96, detalle: "bloque",
+        color: "#d4e157", acento: "#f9fbe7", gasterForma: "alargado", mandibula: "media", rasgo: "Patas largas y tórax estilizado"
+      },
+      Monomorium: {
+        sigla: "P", icono: "✨", rol: "Peón", movimiento: "peon", escala: 0.84, detalle: "obrera",
+        color: "#ffd54f", acento: "#fffde7", gasterForma: "oval", mandibula: "corta", rasgo: "Cuerpo pequeño y brillante"
+      },
+      Crematogaster: {
+        sigla: "A", icono: "🫀", rol: "Alfil", movimiento: "alfil", escala: 0.93, detalle: "chispa",
+        color: "#f06292", acento: "#fce4ec", gasterForma: "corazon", mandibula: "corta", rasgo: "Gáster acorazonado móvil hacia arriba"
+      },
+      Nylanderia: {
+        sigla: "C", icono: "🌫️", rol: "Caballo", movimiento: "caballo", escala: 0.9, detalle: "salto",
+        color: "#90caf9", acento: "#e3f2fd", gasterForma: "oval", mandibula: "fina", rasgo: "Antenas largas y movimiento rápido"
+      },
+      Tapinoma: {
+        sigla: "A", icono: "🧭", rol: "Alfil", movimiento: "alfil", escala: 0.9, detalle: "chispa",
+        color: "#a1887f", acento: "#efebe9", gasterForma: "chatos", mandibula: "corta", rasgo: "Gáster bajo y rastros químicos marcados"
+      }
     };
+
+    const ASPECTO_POR_DEFECTO = {
+      sigla: "P", icono: "🐜", rol: "Peón", movimiento: "peon", escala: 0.9, detalle: "obrera",
+      color: "#ff6a00", acento: "#ffd180", gasterForma: "oval", mandibula: "media", rasgo: "Morfología general de Formicidae"
+    };
+
+    function obtenerAspectoGenero(especie) {
+      const gen = obtenerGenero(especie);
+      if (!gen) return ASPECTO_POR_DEFECTO;
+      const claveExacta = Object.keys(ASPECTOS_POR_GENERO).find((k) => norm(k) === norm(gen));
+      return claveExacta ? ASPECTOS_POR_GENERO[claveExacta] : ASPECTO_POR_DEFECTO;
+    }
 
     const EPITETOS = [
       "australis", "borealis", "montana", "silvestris", "campestris",
@@ -619,6 +742,7 @@
     let correlativo = obtenerSiguienteCorrelativo(fichas);
     let clicsTitulo = 0;
     let ajedrezActivo = false;
+    let pantallaCompletaAjedrez = false;
     let modoAjedrez = "2j";
     let turnoAjedrez = "a";
     let seleccionAjedrez = null;
@@ -628,7 +752,6 @@
     let tableroAjedrezEstado = crearTableroInicial();
     let eggsDesbloqueados = cargarEggs();
     let opiniones = cargarOpiniones();
-    const cacheFotosWiki = new Map();
 
     const tituloApp = document.getElementById("tituloApp");
     const seccionEasterEggsJugador = document.getElementById("seccionEasterEggsJugador");
@@ -654,6 +777,7 @@
     const btnLimpiarFiltros = document.getElementById("btnLimpiarFiltros");
 
     const seccionAjedrez = document.getElementById("seccionAjedrez");
+    const btnPantallaCompletaAjedrez = document.getElementById("btnPantallaCompletaAjedrez");
     const btnModo2J = document.getElementById("btnModo2J");
     const btnModoIA = document.getElementById("btnModoIA");
     const tableroAjedrezEl = document.getElementById("tableroAjedrez");
@@ -696,6 +820,36 @@
       opt.value = gen;
       opt.textContent = `${gen} (${ASPECTOS_POR_GENERO[gen].rol})`;
       selectGeneroAjedrez.appendChild(opt);
+    });
+
+    function actualizarEstadoPantallaCompleta() {
+      seccionAjedrez.classList.toggle("pantalla-completa", pantallaCompletaAjedrez);
+      btnPantallaCompletaAjedrez.classList.toggle("activo", pantallaCompletaAjedrez);
+      btnPantallaCompletaAjedrez.textContent = pantallaCompletaAjedrez
+        ? "🗗 Salir pantalla completa"
+        : "⛶ Pantalla completa";
+    }
+
+    async function alternarPantallaCompletaAjedrez() {
+      pantallaCompletaAjedrez = !pantallaCompletaAjedrez;
+      actualizarEstadoPantallaCompleta();
+
+      try {
+        if (pantallaCompletaAjedrez && !document.fullscreenElement && seccionAjedrez.requestFullscreen) {
+          await seccionAjedrez.requestFullscreen();
+        } else if (!pantallaCompletaAjedrez && document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {}
+    }
+
+    btnPantallaCompletaAjedrez.addEventListener("click", alternarPantallaCompletaAjedrez);
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && pantallaCompletaAjedrez) {
+        pantallaCompletaAjedrez = false;
+        actualizarEstadoPantallaCompleta();
+      }
     });
 
     function cargarOpiniones() {
@@ -785,9 +939,10 @@
     });
 
     function svgPiezaHormiga(pieza) {
-      const color = pieza.bando === "a" ? "#8ef5b8" : "#ff8c3b";
-      const det = pieza.detalle || "obrera";
-      const sc = pieza.escala || 1;
+      const asp = ASPECTOS_POR_GENERO[pieza.genero] || ASPECTO_POR_DEFECTO;
+      const color = pieza.bando === "a" ? "#8ef5b8" : asp.color;
+      const det = pieza.detalle || asp.detalle || "obrera";
+      const sc = pieza.escala || asp.escala || 1;
       let extra = "";
 
       if (det === "corona") {
@@ -851,9 +1006,13 @@
         btnAje.textContent = "♟️ Abrir Ajedrez de Géneros";
         btnAje.addEventListener("click", () => {
           ajedrezActivo = !ajedrezActivo;
-          if (!ajedrezActivo && timerBotAjedrez) {
-            clearTimeout(timerBotAjedrez);
-            timerBotAjedrez = null;
+          if (!ajedrezActivo) {
+            pantallaCompletaAjedrez = false;
+            actualizarEstadoPantallaCompleta();
+            if (timerBotAjedrez) {
+              clearTimeout(timerBotAjedrez);
+              timerBotAjedrez = null;
+            }
           }
           renderAjedrez();
           renderEggsJugador();
@@ -875,7 +1034,7 @@
     }
 
     function crearPiezaPorGenero(bando, genero) {
-      const asp = ASPECTOS_POR_GENERO[genero] || ASPECTOS_POR_GENERO.Pheidole;
+      const asp = ASPECTOS_POR_GENERO[genero] || ASPECTO_POR_DEFECTO;
       return {
         bando,
         genero,
@@ -1205,6 +1364,7 @@
       seccionAjedrez.style.display = ajedrezActivo ? "block" : "none";
       if (!ajedrezActivo) return;
       actualizarBotonesModo();
+      actualizarEstadoPantallaCompleta();
 
       const reyAJaque = reyEnJaque(tableroAjedrezEstado, "a");
       const reyBJaque = reyEnJaque(tableroAjedrezEstado, "b");
@@ -1337,10 +1497,19 @@
       reiniciarPartidaAjedrez("Tablero reiniciado.");
     });
 
-    btnCerrarAjedrez.addEventListener("click", () => {
+    btnCerrarAjedrez.addEventListener("click", async () => {
       if (timerBotAjedrez) {
         clearTimeout(timerBotAjedrez);
         timerBotAjedrez = null;
+      }
+      if (pantallaCompletaAjedrez) {
+        pantallaCompletaAjedrez = false;
+        actualizarEstadoPantallaCompleta();
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch {}
       }
       ajedrezActivo = false;
       renderAjedrez();
@@ -1375,44 +1544,47 @@
       return partes[0] || "";
     }
 
-    function dibujarIlustracion(canvas, especie, subfamilia, cargarFotoReal = true) {
+    function dibujarIlustracion(canvas, especie, subfamilia) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      const asp = obtenerAspectoGenero(especie);
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = "#1a202b";
+      ctx.fillStyle = "#171c26";
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = "#2b3344";
+      ctx.strokeStyle = asp.color;
       ctx.lineWidth = 2;
       ctx.strokeRect(6, 6, w - 12, h - 12);
 
       ctx.save();
       ctx.translate(w / 2, 58);
-      ctx.strokeStyle = "#ff8c3b";
-      ctx.fillStyle = "#ff6a00";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = asp.color;
+      ctx.fillStyle = asp.color;
+      ctx.lineWidth = 2.4;
 
+      const largoPata = (asp.gasterForma === "alargado" || asp.gasterForma === "aguzado") ? 1.2 : 1;
       const patas = [-14, 0, 14];
       patas.forEach((px, i) => {
-        const dir = i === 1 ? 1.3 : 1;
+        const dir = i === 1 ? 1.25 : 1;
         ctx.beginPath();
         ctx.moveTo(px, 2);
-        ctx.lineTo(px - 10, -14 * dir);
-        ctx.lineTo(px - 20, -6);
+        ctx.lineTo(px - 10 * largoPata, -13 * dir);
+        ctx.lineTo(px - 20 * largoPata, -6);
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(px, 2);
-        ctx.lineTo(px - 10, 16 * dir);
-        ctx.lineTo(px - 22, 22);
+        ctx.lineTo(px - 10 * largoPata, 15 * dir);
+        ctx.lineTo(px - 21 * largoPata, 21);
         ctx.stroke();
       });
 
+      ctx.strokeStyle = asp.acento;
       ctx.beginPath();
       ctx.moveTo(22, -2);
       ctx.lineTo(36, -15);
@@ -1422,8 +1594,39 @@
       ctx.lineTo(45, 10);
       ctx.stroke();
 
+      if (asp.mandibula === "trampa") {
+        ctx.strokeStyle = asp.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(26, -3);
+        ctx.lineTo(39, -5);
+        ctx.moveTo(26, 3);
+        ctx.lineTo(39, 5);
+        ctx.stroke();
+      } else if (asp.mandibula === "cosechadora") {
+        ctx.fillStyle = asp.acento;
+        ctx.beginPath();
+        ctx.arc(28, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = asp.color;
       ctx.beginPath();
-      ctx.ellipse(-28, 0, 15, 10, 0, 0, Math.PI * 2);
+      if (asp.gasterForma === "corazon") {
+        ctx.moveTo(-26, 0);
+        ctx.bezierCurveTo(-24, -13, -42, -13, -42, 0);
+        ctx.bezierCurveTo(-42, 9, -31, 13, -26, 15);
+        ctx.bezierCurveTo(-21, 13, -10, 9, -10, 0);
+        ctx.bezierCurveTo(-10, -13, -28, -13, -26, 0);
+      } else if (asp.gasterForma === "robusto") {
+        ctx.ellipse(-28, 0, 17, 12, 0, 0, Math.PI * 2);
+      } else if (asp.gasterForma === "aguzado" || asp.gasterForma === "alargado") {
+        ctx.ellipse(-29, 0, 16, 8, 0, 0, Math.PI * 2);
+      } else if (asp.gasterForma === "chatos") {
+        ctx.ellipse(-28, 0, 15, 6.5, 0, 0, Math.PI * 2);
+      } else {
+        ctx.ellipse(-28, 0, 14, 10, 0, 0, Math.PI * 2);
+      }
       ctx.fill();
 
       ctx.beginPath();
@@ -1431,86 +1634,20 @@
       ctx.fill();
 
       ctx.beginPath();
-      ctx.ellipse(17, 0, 8, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(17, 0, 8, asp.gasterForma === "robusto" ? 8.5 : 7, 0, 0, Math.PI * 2);
       ctx.fill();
+
       ctx.restore();
 
+      const genLabel = obtenerGenero(especie) || "Formicidae";
       ctx.fillStyle = "#f3f6fa";
-      ctx.font = "italic bold 16px system-ui, sans-serif";
+      ctx.font = "italic bold 15px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(String(especie || "Hormiga"), w / 2, 114, w - 28);
 
-      ctx.fillStyle = "#ff8c3b";
+      ctx.fillStyle = asp.color;
       ctx.font = "600 12px system-ui, sans-serif";
-      ctx.fillText(String(subfamilia || "Formicidae"), w / 2, 136, w - 28);
-
-      if (cargarFotoReal) {
-        cargarFotoEnCanvas(canvas, especie, subfamilia);
-      }
-    }
-
-    async function buscarFotoWikiCandidatos(candidatos) {
-      for (const term of candidatos) {
-        if (!term) continue;
-        for (const lang of ["en", "es"]) {
-          try {
-            const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
-            if (!r.ok) continue;
-            const d = await r.json();
-            const src = d?.thumbnail?.source || d?.originalimage?.source || "";
-            if (src && d?.type !== "disambiguation") {
-              return src;
-            }
-          } catch {}
-        }
-      }
-      return null;
-    }
-
-    async function cargarFotoEnCanvas(canvas, especie, subfamilia) {
-      const especieLimpia = String(especie || "").replace(/#\d+\s*$/, "").trim();
-      const generoLimpio = obtenerGenero(especieLimpia);
-      const subLimpia = String(subfamilia || "").trim();
-      const claveCache = `${norm(especieLimpia)}|${norm(generoLimpio)}|${norm(subLimpia)}`;
-
-      let urlFoto = cacheFotosWiki.get(claveCache);
-      if (urlFoto === undefined) {
-        const candidatos = [especieLimpia, generoLimpio, subLimpia, "Formicidae"]
-          .map((x) => x.trim())
-          .filter(Boolean);
-        urlFoto = await buscarFotoWikiCandidatos(candidatos);
-        cacheFotosWiki.set(claveCache, urlFoto || null);
-      }
-
-      if (!urlFoto || !canvas.isConnected) return;
-
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        if (!canvas.isConnected) return;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = "#171b22";
-        ctx.fillRect(0, 0, w, h);
-
-        const escala = Math.max(w / img.width, h / img.height);
-        const nw = img.width * escala;
-        const nh = img.height * escala;
-        const nx = (w - nw) / 2;
-        const ny = (h - nh) / 2;
-        ctx.drawImage(img, nx, ny, nw, nh);
-
-        ctx.fillStyle = "rgba(15, 18, 23, 0.72)";
-        ctx.fillRect(0, h - 28, w, 28);
-        ctx.fillStyle = "#f3f6fa";
-        ctx.font = "italic 600 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${especie} · ${subfamilia}`, w / 2, h - 10, w - 16);
-      };
-      img.src = urlFoto;
+      ctx.fillText(`${asp.icono} ${genLabel} · ${subfamilia || "Formicidae"}`, w / 2, 135, w - 28);
     }
 
     function obtenerSiguienteCorrelativo(lista) {
@@ -1617,9 +1754,10 @@
     function generarFichaLote(indice, autor) {
       const base = crearSoloNombre(indice, autor);
       const gen = obtenerGenero(base.especie);
+      const asp = obtenerAspectoGenero(base.especie);
       return {
         ...base,
-        info: `Especie generada por la máquina (${gen}, subfamilia ${base.subfamilia}).`,
+        info: `Especie generada por la máquina (${gen}, ${asp.rasgo.toLowerCase()}).`,
         alimentacion: "Omnívora: azúcares, melaza e insectos.",
         vueloNupcial: "Primavera a verano en días templados.",
         ubicacion: "Zonas templadas y matorrales.",
@@ -1781,6 +1919,8 @@
       selectGenero.value = "";
       soloOtros = false;
       ajedrezActivo = false;
+      pantallaCompletaAjedrez = false;
+      actualizarEstadoPantallaCompleta();
       if (timerBotAjedrez) {
         clearTimeout(timerBotAjedrez);
         timerBotAjedrez = null;
@@ -1964,16 +2104,20 @@
         return;
       }
 
-      const cargarFotoReal = filtradas.length <= 60;
       const fragment = document.createDocumentFragment();
       filtradas.forEach((item) => {
         const card = document.createElement("article");
         card.className = "carta";
+        const asp = obtenerAspectoGenero(item.especie);
+        const genNombre = obtenerGenero(item.especie) || "Formicidae";
 
         card.innerHTML = `
           <canvas class="lienzo-especie" width="320" height="170"></canvas>
           <div class="especie">${esc(item.especie)}</div>
-          <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
+          <div class="fila-badges">
+            <span class="badge-sub">${esc(item.subfamilia || "Formicidae")}</span>
+            <span class="badge-aspecto">${esc(asp.icono)} Género ${esc(genNombre)}: ${esc(asp.rasgo)}</span>
+          </div>
           <p class="dato">ℹ️ ${esc(item.info || "")}</p>
           <p class="dato">🍽️ Alimentación: ${esc(item.alimentacion || "")}</p>
           <p class="dato">🪽 Vuelo nupcial: ${esc(item.vueloNupcial || "")}</p>
@@ -1982,7 +2126,7 @@
           <div class="descubridor">${esDeOtro(item) ? `🤝 Otro jugador: ${esc(item.apodo)}` : `🧭 Por: ${esc(item.apodo)}`}</div>
         `;
 
-        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae", cargarFotoReal);
+        dibujarIlustracion(card.querySelector("canvas"), item.especie, item.subfamilia || "Formicidae");
         fragment.appendChild(card);
       });
       listaCartas.appendChild(fragment);
