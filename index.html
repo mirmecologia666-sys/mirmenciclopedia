@@ -313,6 +313,7 @@
     .casilla.seleccionada { outline: 3px solid var(--accent); z-index: 1; }
     .casilla.valida { box-shadow: inset 0 0 0 2px #2ecc71; background: #1e352a; }
     .casilla.valida-captura { box-shadow: inset 0 0 0 2px #ff8a80; background: #3b2025; }
+    .casilla.en-jaque { box-shadow: inset 0 0 0 3px #ff5252; background: #4a1c24; }
     .casilla.bando-a { border-bottom: 2px solid #8ef5b8; }
     .casilla.bando-b { border-bottom: 2px solid #ff8c3b; }
 
@@ -390,7 +391,7 @@
         <button id="btnModo2J" type="button" class="activo">👥 2 Jugadores</button>
         <button id="btnModoIA" type="button">🤖 Contra la Máquina</button>
       </div>
-      <p id="estadoAjedrez" class="sub" style="margin: 0 0 10px;">Cada pieza usa un género distinto de la familia Formicidae. Toca una hormiga y luego una casilla válida.</p>
+      <p id="estadoAjedrez" class="sub" style="margin: 0 0 10px;">Reglas reales de ajedrez con géneros de Formicidae. Toca una hormiga y luego una casilla válida.</p>
       <div class="ajedrez-wrap">
         <div id="tableroAjedrez" class="tablero-ajedrez" role="grid" aria-label="Tablero de ajedrez de hormigas"></div>
         <div class="respuesta">
@@ -400,13 +401,13 @@
             <button id="btnAplicarGeneroPieza" type="button" class="primario">Aplicar a pieza</button>
             <button id="btnAplicarGeneroBando" type="button">Aplicar a turno actual</button>
           </div>
-          <p style="margin-top: 10px;"><strong>Aspecto y movimiento por género distinto:</strong></p>
-          <p class="dato">👑R <strong><em>Camponotus</em>:</strong> Reina fundadora — 1 casilla en cualquier dirección.</p>
-          <p class="dato">🛡️D <strong><em>Pogonomyrmex</em>:</strong> Mayor cosechadora — recta y diagonal.</p>
-          <p class="dato">🧱T <strong><em>Formica</em> / <em>Lasius</em>:</strong> Carpintera — fila y columna.</p>
-          <p class="dato">⚡A <strong><em>Linepithema</em> / <em>Temnothorax</em>:</strong> Exploradora — diagonal.</p>
-          <p class="dato">🏃C <strong><em>Odontomachus</em> / <em>Myrmica</em>:</strong> Saltarina — salto en "L".</p>
-          <p class="dato">🐜O <strong><em>Pheidole</em> / <em>Solenopsis</em>:</strong> Obrera — avanza y come en diagonal; corona a <em>Pogonomyrmex</em>.</p>
+          <p style="margin-top: 10px;"><strong>Movimientos reales de ajedrez por género:</strong></p>
+          <p class="dato">👑R <strong><em>Camponotus</em> (Rey):</strong> 1 casilla en cualquier dirección.</p>
+          <p class="dato">🛡️D <strong><em>Pogonomyrmex</em> (Dama):</strong> filas, columnas y diagonales sin límite.</p>
+          <p class="dato">🧱T <strong><em>Formica</em> / <em>Lasius</em> (Torre):</strong> filas y columnas sin límite.</p>
+          <p class="dato">⚡A <strong><em>Linepithema</em> / <em>Temnothorax</em> (Alfil):</strong> diagonales sin límite.</p>
+          <p class="dato">🏃C <strong><em>Odontomachus</em> / <em>Myrmica</em> (Caballo):</strong> salto en "L" (2+1), puede saltar piezas.</p>
+          <p class="dato">🐜P <strong><em>Pheidole</em> / <em>Solenopsis</em> (Peón):</strong> avanza 1 casilla (2 desde salida), come 1 en diagonal; corona a Dama (<em>Pogonomyrmex</em>).</p>
           <div class="fila" style="margin-top: 10px;">
             <button id="btnReiniciarAjedrez" type="button" class="primario">Reiniciar tablero</button>
             <button id="btnCerrarAjedrez" type="button">Cerrar ajedrez</button>
@@ -452,12 +453,12 @@
 
   <script>
     const UMBRAL_ADVERTENCIA = 200;
-    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v30";
-    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v30";
-    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v30";
-    const CLAVE_SESION = "mirmenciclopedia_sesion_v30";
-    const CLAVE_EGGS = "mirmenciclopedia_eggs_v30";
-    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v30";
+    const CLAVE_FICHAS = "mirmenciclopedia_fichas_v32";
+    const CLAVE_ENDPOINT = "mirmenciclopedia_endpoint_v32";
+    const CLAVE_IDENTIDADES = "mirmenciclopedia_identidades_v32";
+    const CLAVE_SESION = "mirmenciclopedia_sesion_v32";
+    const CLAVE_EGGS = "mirmenciclopedia_eggs_v32";
+    const CLAVE_OPINIONES = "mirmenciclopedia_opiniones_v32";
     const INSULTOS = ["weon", "hueon", "ctm", "culiao", "ql", "maricon", "puta", "mierda", "idiota", "tonto", "pendejo", "estupido"];
 
     const GENEROS = [
@@ -480,16 +481,16 @@
     ];
 
     const ASPECTOS_POR_GENERO = {
-      Camponotus: { sigla: "R", icono: "👑", rol: "Reina fundadora", movimiento: "rey", escala: 1.08, detalle: "corona" },
-      Pogonomyrmex: { sigla: "D", icono: "🛡️", rol: "Mayor cosechadora", movimiento: "dama", escala: 1.02, detalle: "escudo" },
-      Formica: { sigla: "T", icono: "🧱", rol: "Carpintera", movimiento: "torre", escala: 0.98, detalle: "bloque" },
-      Lasius: { sigla: "T", icono: "🪵", rol: "Lignícola", movimiento: "torre", escala: 0.94, detalle: "bloque" },
-      Linepithema: { sigla: "A", icono: "⚡", rol: "Exploradora", movimiento: "alfil", escala: 0.92, detalle: "chispa" },
-      Temnothorax: { sigla: "A", icono: "🌿", rol: "Rastreadora", movimiento: "alfil", escala: 0.88, detalle: "chispa" },
-      Odontomachus: { sigla: "C", icono: "🏃", rol: "Mandíbula-salto", movimiento: "caballo", escala: 0.98, detalle: "salto" },
-      Myrmica: { sigla: "C", icono: "🦘", rol: "Saltarina", movimiento: "caballo", escala: 0.92, detalle: "salto" },
-      Pheidole: { sigla: "O", icono: "🐜", rol: "Obrera minor", movimiento: "peon", escala: 0.82, detalle: "obrera" },
-      Solenopsis: { sigla: "O", icono: "🔥", rol: "Obrera ágil", movimiento: "peon", escala: 0.82, detalle: "obrera" }
+      Camponotus: { sigla: "R", icono: "👑", rol: "Rey", movimiento: "rey", escala: 1.08, detalle: "corona" },
+      Pogonomyrmex: { sigla: "D", icono: "🛡️", rol: "Dama", movimiento: "dama", escala: 1.02, detalle: "escudo" },
+      Formica: { sigla: "T", icono: "🧱", rol: "Torre", movimiento: "torre", escala: 0.98, detalle: "bloque" },
+      Lasius: { sigla: "T", icono: "🪵", rol: "Torre", movimiento: "torre", escala: 0.94, detalle: "bloque" },
+      Linepithema: { sigla: "A", icono: "⚡", rol: "Alfil", movimiento: "alfil", escala: 0.92, detalle: "chispa" },
+      Temnothorax: { sigla: "A", icono: "🌿", rol: "Alfil", movimiento: "alfil", escala: 0.88, detalle: "chispa" },
+      Odontomachus: { sigla: "C", icono: "🏃", rol: "Caballo", movimiento: "caballo", escala: 0.98, detalle: "salto" },
+      Myrmica: { sigla: "C", icono: "🦘", rol: "Caballo", movimiento: "caballo", escala: 0.92, detalle: "salto" },
+      Pheidole: { sigla: "P", icono: "🐜", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera" },
+      Solenopsis: { sigla: "P", icono: "🔥", rol: "Peón", movimiento: "peon", escala: 0.82, detalle: "obrera" }
     };
 
     const EPITETOS = [
@@ -604,6 +605,8 @@
     let turnoAjedrez = "a";
     let seleccionAjedrez = null;
     let mensajeAjedrez = "";
+    let partidaTerminadaAjedrez = false;
+    let timerBotAjedrez = null;
     let tableroAjedrezEstado = crearTableroInicial();
     let eggsDesbloqueados = cargarEggs();
     let opiniones = cargarOpiniones();
@@ -830,6 +833,10 @@
         btnAje.textContent = "♟️ Abrir Ajedrez de Géneros";
         btnAje.addEventListener("click", () => {
           ajedrezActivo = !ajedrezActivo;
+          if (!ajedrezActivo && timerBotAjedrez) {
+            clearTimeout(timerBotAjedrez);
+            timerBotAjedrez = null;
+          }
           renderAjedrez();
           renderEggsJugador();
         });
@@ -867,7 +874,19 @@
       return r >= 0 && r < 8 && c >= 0 && c < 8;
     }
 
-    function obtenerMovimientosValidos(grid, r, c) {
+    function buscarPosicionRey(grid, bando) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = grid[r][c];
+          if (p && p.bando === bando && p.movimiento === "rey") {
+            return { r, c };
+          }
+        }
+      }
+      return null;
+    }
+
+    function obtenerMovimientosPseudoLegales(grid, r, c) {
       const pieza = grid[r][c];
       if (!pieza) return [];
       const validas = [];
@@ -948,6 +967,68 @@
       return validas;
     }
 
+    function casillaAtacadaPor(grid, tr, tc, bandoAtacante) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = grid[r][c];
+          if (!p || p.bando !== bandoAtacante) continue;
+          const pseudo = obtenerMovimientosPseudoLegales(grid, r, c);
+          if (pseudo.some((m) => m.r === tr && m.c === tc)) return true;
+        }
+      }
+      return false;
+    }
+
+    function reyEnJaque(grid, bando) {
+      const posRey = buscarPosicionRey(grid, bando);
+      if (!posRey) return false;
+      const rival = bando === "a" ? "b" : "a";
+      return casillaAtacadaPor(grid, posRey.r, posRey.c, rival);
+    }
+
+    function obtenerMovimientosValidos(grid, r, c) {
+      const pieza = grid[r][c];
+      if (!pieza) return [];
+      const candidatos = obtenerMovimientosPseudoLegales(grid, r, c);
+      return candidatos.filter((m) => {
+        const copia = grid.map((fila) => fila.slice());
+        let movida = copia[r][c];
+        if (movida.movimiento === "peon" && ((movida.bando === "a" && m.r === 0) || (movida.bando === "b" && m.r === 7))) {
+          movida = crearPiezaPorGenero(movida.bando, "Pogonomyrmex");
+        }
+        copia[m.r][m.c] = movida;
+        copia[r][c] = null;
+        return !reyEnJaque(copia, pieza.bando);
+      });
+    }
+
+    function tieneAlgunMovimientoLegal(grid, bando) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = grid[r][c];
+          if (p && p.bando === bando && obtenerMovimientosValidos(grid, r, c).length > 0) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function esMaterialInsuficiente(grid) {
+      const piezas = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (grid[r][c]) piezas.push(grid[r][c]);
+        }
+      }
+      const noReyes = piezas.filter((p) => p.movimiento !== "rey");
+      if (noReyes.length === 0) return true;
+      if (noReyes.length === 1 && (noReyes[0].movimiento === "alfil" || noReyes[0].movimiento === "caballo")) {
+        return true;
+      }
+      return false;
+    }
+
     function crearTableroInicial() {
       const filaAtras = (bando) => [
         crearPiezaPorGenero(bando, "Formica"),
@@ -959,17 +1040,18 @@
         crearPiezaPorGenero(bando, "Myrmica"),
         crearPiezaPorGenero(bando, "Lasius")
       ];
-      const filaObreras = (bando, genero) => Array.from({ length: 8 }, () => crearPiezaPorGenero(bando, genero));
+      const filaPeones = (bando, genero) => Array.from({ length: 8 }, () => crearPiezaPorGenero(bando, genero));
 
       const grid = Array.from({ length: 8 }, () => Array(8).fill(null));
       grid[0] = filaAtras("b");
-      grid[1] = filaObreras("b", "Solenopsis");
-      grid[6] = filaObreras("a", "Pheidole");
+      grid[1] = filaPeones("b", "Solenopsis");
+      grid[6] = filaPeones("a", "Pheidole");
       grid[7] = filaAtras("a");
       return grid;
     }
 
     function ejecutarMovimiento(fromR, fromC, toR, toC) {
+      if (partidaTerminadaAjedrez) return;
       let origen = tableroAjedrezEstado[fromR][fromC];
       const objetivo = tableroAjedrezEstado[toR][toC];
       let corono = false;
@@ -983,17 +1065,33 @@
       tableroAjedrezEstado[fromR][fromC] = null;
       seleccionAjedrez = null;
 
-      if (objetivo && objetivo.movimiento === "rey") {
-        mensajeAjedrez = `¡${origen.genero} capturó a la Reina rival! Fin de la partida.`;
-      } else if (corono) {
-        mensajeAjedrez = `¡Obrera coronó a género Pogonomyrmex (Mayor cosechadora)!`;
-      } else if (objetivo) {
-        mensajeAjedrez = `${origen.genero} capturó a ${objetivo.genero}.`;
-      } else {
-        mensajeAjedrez = `${origen.genero} avanzó.`;
-      }
+      const siguienteTurno = turnoAjedrez === "a" ? "b" : "a";
+      turnoAjedrez = siguienteTurno;
 
-      turnoAjedrez = turnoAjedrez === "a" ? "b" : "a";
+      const enJaque = reyEnJaque(tableroAjedrezEstado, siguienteTurno);
+      const tieneJugadas = tieneAlgunMovimientoLegal(tableroAjedrezEstado, siguienteTurno);
+
+      let baseMsg = corono
+        ? `¡Peón coronó a Dama (${origen.genero})!`
+        : objetivo
+          ? `${origen.genero} (${origen.rol}) capturó a ${objetivo.genero}.`
+          : `${origen.genero} (${origen.rol}) movió.`;
+
+      if (esMaterialInsuficiente(tableroAjedrezEstado)) {
+        partidaTerminadaAjedrez = true;
+        mensajeAjedrez = `${baseMsg} Tablas por material insuficiente.`;
+      } else if (!tieneJugadas && enJaque) {
+        partidaTerminadaAjedrez = true;
+        const ganador = siguienteTurno === "a" ? "Colonia Naranja" : "Colonia Verde";
+        mensajeAjedrez = `${baseMsg} ¡JAQUE MATE! Gana ${ganador}.`;
+      } else if (!tieneJugadas && !enJaque) {
+        partidaTerminadaAjedrez = true;
+        mensajeAjedrez = `${baseMsg} Tablas por ahogado.`;
+      } else if (enJaque) {
+        mensajeAjedrez = `${baseMsg} ¡JAQUE!`;
+      } else {
+        mensajeAjedrez = baseMsg;
+      }
     }
 
     function valorPieza(pieza) {
@@ -1006,7 +1104,7 @@
     }
 
     function jugarTurnoMaquina() {
-      if (modoAjedrez !== "ia" || turnoAjedrez !== "b") return;
+      if (!ajedrezActivo || modoAjedrez !== "ia" || turnoAjedrez !== "b" || partidaTerminadaAjedrez) return;
       const jugadas = [];
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
@@ -1015,18 +1113,57 @@
           const dests = obtenerMovimientosValidos(tableroAjedrezEstado, r, c);
           for (const d of dests) {
             const cap = tableroAjedrezEstado[d.r][d.c];
-            const score = cap ? valorPieza(cap) * 10 : Math.random();
+            const copia = tableroAjedrezEstado.map((fila) => fila.slice());
+            copia[d.r][d.c] = p;
+            copia[r][c] = null;
+            const daJaque = reyEnJaque(copia, "a") ? 4 : 0;
+            const avance = d.r - r;
+            const score = (cap ? valorPieza(cap) * 10 : 0) + daJaque + avance * 0.4 + Math.random() * 0.35;
             jugadas.push({ fromR: r, fromC: c, toR: d.r, toC: d.c, score });
           }
         }
       }
-      if (jugadas.length === 0) return;
+      if (jugadas.length === 0) {
+        partidaTerminadaAjedrez = true;
+        mensajeAjedrez = reyEnJaque(tableroAjedrezEstado, "b")
+          ? "¡JAQUE MATE! Gana Colonia Verde."
+          : "Tablas por ahogado.";
+        return;
+      }
       jugadas.sort((a, b) => b.score - a.score);
       const mejorScore = jugadas[0].score;
       const empatadas = jugadas.filter((j) => Math.abs(j.score - mejorScore) < 0.001);
       const elegida = empatadas[Math.floor(Math.random() * empatadas.length)];
       ejecutarMovimiento(elegida.fromR, elegida.fromC, elegida.toR, elegida.toC);
-      mensajeAjedrez = `Máquina: ${mensajeAjedrez}`;
+      mensajeAjedrez = `Bot: ${mensajeAjedrez}`;
+    }
+
+    function programarTurnoMaquinaSiCorresponde() {
+      if (timerBotAjedrez) {
+        clearTimeout(timerBotAjedrez);
+        timerBotAjedrez = null;
+      }
+      if (ajedrezActivo && modoAjedrez === "ia" && turnoAjedrez === "b" && !partidaTerminadaAjedrez) {
+        timerBotAjedrez = setTimeout(() => {
+          timerBotAjedrez = null;
+          jugarTurnoMaquina();
+          renderAjedrez();
+        }, 250);
+      }
+    }
+
+    function reiniciarPartidaAjedrez(msg = "Tablero reiniciado.") {
+      if (timerBotAjedrez) {
+        clearTimeout(timerBotAjedrez);
+        timerBotAjedrez = null;
+      }
+      tableroAjedrezEstado = crearTableroInicial();
+      turnoAjedrez = "a";
+      seleccionAjedrez = null;
+      partidaTerminadaAjedrez = false;
+      mensajeAjedrez = msg;
+      renderAjedrez();
+      programarTurnoMaquinaSiCorresponde();
     }
 
     function actualizarBotonesModo() {
@@ -1037,21 +1174,13 @@
     btnModo2J.addEventListener("click", () => {
       modoAjedrez = "2j";
       actualizarBotonesModo();
-      tableroAjedrezEstado = crearTableroInicial();
-      turnoAjedrez = "a";
-      seleccionAjedrez = null;
-      mensajeAjedrez = "Modo 2 Jugadores activado.";
-      renderAjedrez();
+      reiniciarPartidaAjedrez("Modo 2 Jugadores activado.");
     });
 
     btnModoIA.addEventListener("click", () => {
       modoAjedrez = "ia";
       actualizarBotonesModo();
-      tableroAjedrezEstado = crearTableroInicial();
-      turnoAjedrez = "a";
-      seleccionAjedrez = null;
-      mensajeAjedrez = "Modo Contra la Máquina activado. Empiezas con Colonia Verde.";
-      renderAjedrez();
+      reiniciarPartidaAjedrez("Modo Contra la Máquina activado. Empiezas con Colonia Verde.");
     });
 
     function renderAjedrez() {
@@ -1059,12 +1188,17 @@
       if (!ajedrezActivo) return;
       actualizarBotonesModo();
 
-      const baseTurno = modoAjedrez === "ia"
-        ? (turnoAjedrez === "a" ? "Tu turno (Colonia Verde)." : "Turno de la Máquina (Colonia Naranja).")
-        : (turnoAjedrez === "a" ? "Turno de Colonia Verde." : "Turno de Colonia Naranja.");
-      estadoAjedrez.textContent = mensajeAjedrez ? `${baseTurno} ${mensajeAjedrez}` : `${baseTurno} Cada pieza usa un género distinto de Formicidae.`;
+      const reyAJaque = reyEnJaque(tableroAjedrezEstado, "a");
+      const reyBJaque = reyEnJaque(tableroAjedrezEstado, "b");
 
-      const movsValidos = seleccionAjedrez
+      const baseTurno = partidaTerminadaAjedrez
+        ? "Partida finalizada."
+        : (modoAjedrez === "ia"
+          ? (turnoAjedrez === "a" ? "Tu turno (Colonia Verde)." : "Turno del Bot (Colonia Naranja).")
+          : (turnoAjedrez === "a" ? "Turno de Colonia Verde." : "Turno de Colonia Naranja."));
+      estadoAjedrez.textContent = mensajeAjedrez ? `${baseTurno} ${mensajeAjedrez}` : `${baseTurno} Reglas reales de ajedrez.`;
+
+      const movsValidos = (!partidaTerminadaAjedrez && seleccionAjedrez)
         ? obtenerMovimientosValidos(tableroAjedrezEstado, seleccionAjedrez.r, seleccionAjedrez.c)
         : [];
       const setValidos = new Set(movsValidos.map((m) => `${m.r},${m.c}`));
@@ -1079,7 +1213,9 @@
           const estaSel = seleccionAjedrez && seleccionAjedrez.r === r && seleccionAjedrez.c === c;
           const esValida = setValidos.has(`${r},${c}`);
           const esCaptura = esValida && pieza && pieza.bando !== turnoAjedrez;
-          btn.className = `casilla ${esClara ? "clara" : "oscura"}${pieza ? ` bando-${pieza.bando}` : ""}${estaSel ? " seleccionada" : ""}${esValida ? (esCaptura ? " valida-captura" : " valida") : ""}`;
+          const reyAtacado = pieza && pieza.movimiento === "rey" && ((pieza.bando === "a" && reyAJaque) || (pieza.bando === "b" && reyBJaque));
+
+          btn.className = `casilla ${esClara ? "clara" : "oscura"}${pieza ? ` bando-${pieza.bando}` : ""}${estaSel ? " seleccionada" : ""}${esValida ? (esCaptura ? " valida-captura" : " valida") : ""}${reyAtacado ? " en-jaque" : ""}`;
           btn.title = pieza ? `${pieza.genero} · ${pieza.rol}` : `Casilla ${r + 1},${c + 1}`;
 
           if (pieza) {
@@ -1089,6 +1225,7 @@
           }
 
           btn.addEventListener("click", () => {
+            if (partidaTerminadaAjedrez) return;
             if (modoAjedrez === "ia" && turnoAjedrez === "b") return;
 
             if (!seleccionAjedrez) {
@@ -1113,20 +1250,14 @@
               return;
             }
             if (!setValidos.has(`${r},${c}`)) {
-              mensajeAjedrez = "Movimiento inválido para ese género.";
+              mensajeAjedrez = "Movimiento inválido o deja a tu Rey en jaque.";
               renderAjedrez();
               return;
             }
 
             ejecutarMovimiento(seleccionAjedrez.r, seleccionAjedrez.c, r, c);
             renderAjedrez();
-
-            if (modoAjedrez === "ia" && turnoAjedrez === "b") {
-              setTimeout(() => {
-                jugarTurnoMaquina();
-                renderAjedrez();
-              }, 220);
-            }
+            programarTurnoMaquinaSiCorresponde();
           });
 
           tableroAjedrezEl.appendChild(btn);
@@ -1169,6 +1300,7 @@
       desbloquearEgg("ajedrez");
       ajedrezActivo = true;
       renderAjedrez();
+      programarTurnoMaquinaSiCorresponde();
       seccionAjedrez.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
@@ -1184,14 +1316,14 @@
     });
 
     btnReiniciarAjedrez.addEventListener("click", () => {
-      tableroAjedrezEstado = crearTableroInicial();
-      turnoAjedrez = "a";
-      seleccionAjedrez = null;
-      mensajeAjedrez = "Tablero reiniciado.";
-      renderAjedrez();
+      reiniciarPartidaAjedrez("Tablero reiniciado.");
     });
 
     btnCerrarAjedrez.addEventListener("click", () => {
+      if (timerBotAjedrez) {
+        clearTimeout(timerBotAjedrez);
+        timerBotAjedrez = null;
+      }
       ajedrezActivo = false;
       renderAjedrez();
       renderEggsJugador();
@@ -1629,6 +1761,10 @@
       selectGenero.value = "";
       soloOtros = false;
       ajedrezActivo = false;
+      if (timerBotAjedrez) {
+        clearTimeout(timerBotAjedrez);
+        timerBotAjedrez = null;
+      }
       btnFiltroOtros.classList.remove("activo");
       btnFiltroOtros.textContent = "Ver: Solo otros jugadores";
       renderAjedrez();
@@ -1735,6 +1871,7 @@
         desbloquearEgg("ajedrez");
         ajedrezActivo = true;
         renderAjedrez();
+        programarTurnoMaquinaSiCorresponde();
       }
       if (val.includes("reina")) {
         desbloquearEgg("reina");
